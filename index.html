@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện thi HSCA Ngữ văn – ĐH Sư phạm TP.HCM (HCMUE)</title>
+  <meta name="description" content="Phòng luyện thi Đánh giá năng lực chuyên biệt môn Ngữ văn Đại học Sư phạm TP.HCM (HSCA - HCMUE) chuẩn phòng thi máy tính.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('hsca_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- HEADER CHÍNH (ẩn khi vào phòng thi split-screen) -->
+    <header id="main-header" class="site-header">
+      <div class="wrap header-inner">
+        <a href="#home" class="brand" id="brand-home-link">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span class="brand-name">HSCA Ngữ văn · HCMUE</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Điều hướng chính">
+          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home">
+            Luyện đề Đọc hiểu
+          </button>
+          <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay">
+            Tự luận HSCA (tham khảo)
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn-icon theme-toggle" id="btn-theme-main" aria-label="Chuyển chế độ Sáng hoặc Tối" title="Chuyển chế độ Sáng / Tối">
+            <span class="theme-icon" aria-hidden="true"></span>
+            <span class="theme-label">Giao diện tối</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: TRANG CHỦ -->
+    <main id="view-home" class="view view-home">
+      <div class="wrap home-container">
+        <section class="home-intro" aria-labelledby="home-title">
+          <h1 id="home-title" class="home-title">Luyện thi Đánh giá năng lực chuyên biệt Ngữ văn (HSCA)</h1>
+          <p class="home-lead">
+            Mô phỏng giao diện phòng thi máy tính Đại học Sư phạm TP.HCM: đọc hiểu 3 ngữ liệu độc lập với 20 câu trắc nghiệm, công cụ tô sáng văn bản, phóng to sơ đồ và chẩn đoán điểm xuất phát theo thể loại.
+          </p>
+        </section>
+
+        <section class="section-block" aria-labelledby="test-list-heading">
+          <div class="section-head">
+            <h2 id="test-list-heading" class="section-title">Danh sách đề luyện tập</h2>
+          </div>
+          <div id="test-list" class="test-grid"></div>
+        </section>
+
+        <section class="section-block" aria-labelledby="history-heading">
+          <div class="section-head">
+            <h2 id="history-heading" class="section-title">Lịch sử làm bài</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-history" hidden>Xóa lịch sử</button>
+          </div>
+          <div id="history-panel" class="history-panel"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: PHÒNG THI SPLIT-SCREEN -->
+    <section id="view-exam" class="view view-exam" hidden aria-label="Phòng thi Đọc hiểu HSCA">
+      <header class="exam-topbar">
+        <div class="exam-topbar-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-exam-exit" title="Lưu tiến độ và quay về trang chủ">
+            Lưu &amp; Thoát
+          </button>
+          <div class="exam-title-wrap">
+            <h1 id="exam-title-text" class="exam-title-text">Đề 01</h1>
+          </div>
+        </div>
+
+        <div class="exam-topbar-right">
+          <div class="exam-progress-pill" id="exam-progress-pill" aria-live="polite">
+            <span id="exam-answered-count">0</span>/20 câu
+          </div>
+          <div class="timer-badge" id="exam-timer" role="timer" aria-live="off">
+            <span class="timer-dot" aria-hidden="true"></span>
+            <span id="exam-timer-text">30:00</span>
+          </div>
+          <button type="button" class="btn-icon theme-toggle" id="btn-theme-exam" aria-label="Chuyển chế độ Sáng hoặc Tối" title="Chuyển chế độ Sáng / Tối">
+            <span class="theme-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-submit-exam">Nộp bài</button>
+        </div>
+      </header>
+
+      <!-- Thanh chuyển panel trên tablet/mobile -->
+      <div class="mobile-pane-bar" role="tablist" aria-label="Chuyển vùng hiển thị">
+        <button type="button" class="mobile-pane-tab is-active" data-pane="passage" id="mobile-tab-passage" role="tab" aria-selected="true">
+          Ngữ liệu đọc
+        </button>
+        <button type="button" class="mobile-pane-tab" data-pane="questions" id="mobile-tab-questions" role="tab" aria-selected="false">
+          Câu hỏi &amp; Bảng câu (<span id="mobile-answered-count">0</span>/20)
+        </button>
+      </div>
+
+      <div class="exam-workspace" data-mobile-pane="passage" id="exam-workspace">
+        <!-- CỘT TRÁI (55%): NGỮ LIỆU -->
+        <div class="pane pane-passage" id="pane-passage">
+          <div class="passage-toolbar">
+            <div class="passage-tabs" id="passage-tabs" role="tablist" aria-label="Chuyển ngữ liệu"></div>
+
+            <div class="reading-tools" aria-label="Công cụ đọc văn bản">
+              <div class="font-controls" role="group" aria-label="Cỡ chữ ngữ liệu">
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-font-dec" aria-label="Giảm cỡ chữ" title="Giảm cỡ chữ">A−</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-font-reset" aria-label="Cỡ chữ mặc định" title="Cỡ chữ mặc định">18px</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-font-inc" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ">A+</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" id="btn-highlight-selection" title="Bôi đen đoạn văn rồi bấm để tô sáng">
+                Tô sáng vùng chọn
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-clear-highlights" title="Xóa toàn bộ tô sáng ở ngữ liệu hiện tại" hidden>
+                Xóa tô sáng (<span id="highlight-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <article class="passage-sheet" id="passage-sheet" aria-live="polite">
+            <div class="passage-meta-row">
+              <span class="passage-genre-tag" id="passage-genre-tag">Văn bản thông tin</span>
+              <span class="passage-range-tag" id="passage-range-tag">Câu 1–5</span>
+            </div>
+            <p class="passage-instruction" id="passage-instruction"></p>
+            <h2 class="passage-work-title" id="passage-work-title" hidden></h2>
+            <div class="passage-body" id="passage-body"></div>
+            <p class="passage-source" id="passage-source"></p>
+          </article>
+        </div>
+
+        <!-- CỘT PHẢI (45%): CÂU HỎI & ĐIỀU HƯỚNG -->
+        <div class="pane pane-questions" id="pane-questions">
+          <div class="navigator-panel">
+            <div class="navigator-header">
+              <span class="navigator-title">Bảng câu hỏi (1–20)</span>
+              <div class="navigator-legend">
+                <span class="legend-item"><span class="legend-dot is-unanswered"></span>Chưa làm</span>
+                <span class="legend-item"><span class="legend-dot is-answered"></span>Đã làm</span>
+                <span class="legend-item"><span class="legend-dot is-flagged"></span>Gắn cờ</span>
+              </div>
+            </div>
+            <div class="question-grid" id="question-navigator" role="navigation" aria-label="Điều hướng 20 câu hỏi"></div>
+          </div>
+
+          <div class="questions-header">
+            <h2 class="questions-section-title" id="questions-section-title">Câu hỏi Ngữ liệu 1</h2>
+            <span class="questions-hint" id="questions-hint">Chọn một phương án đúng nhất</span>
+          </div>
+
+          <div class="question-list" id="question-list"></div>
+
+          <div class="passage-footer-nav">
+            <button type="button" class="btn btn-outline" id="btn-prev-passage">Ngữ liệu trước</button>
+            <button type="button" class="btn btn-primary" id="btn-next-passage">Ngữ liệu tiếp theo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nút nổi tô sáng khi bôi đen trên văn bản -->
+      <button type="button" class="floating-highlight-btn" id="floating-highlight-btn" hidden>
+        Tô sáng
+      </button>
+    </section>
+
+    <!-- VIEW 3: KẾT QUẢ & CHẨN ĐOÁN -->
+    <main id="view-result" class="view view-result" hidden>
+      <div class="wrap result-container">
+        <div class="result-top-bar">
+          <div>
+            <h1 class="result-heading" id="result-test-title">Kết quả bài làm</h1>
+            <p class="result-timestamp" id="result-timestamp"></p>
+          </div>
+          <div class="result-top-actions">
+            <button type="button" class="btn btn-outline" id="btn-result-home">Về trang chủ</button>
+            <button type="button" class="btn btn-primary" id="btn-result-retry">Làm lại từ đầu</button>
+          </div>
+        </div>
+
+        <section class="result-summary-grid" aria-label="Tổng quan điểm số">
+          <div class="metric-card">
+            <span class="metric-label">Số câu đúng</span>
+            <strong class="metric-value tabular" id="res-correct-count">0/20</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Điểm quy đổi (thang 10)</span>
+            <strong class="metric-value tabular" id="res-score-10">0,0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Thời gian làm thực tế</span>
+            <strong class="metric-value tabular" id="res-duration">00:00</strong>
+          </div>
+          <div class="metric-card metric-card-level" id="res-level-card">
+            <span class="metric-label">Xếp loại điểm xuất phát</span>
+            <strong class="metric-level-badge" id="res-level-badge">Mức A</strong>
+            <p class="metric-level-desc" id="res-level-desc"></p>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="breakdown-heading">
+          <h2 id="breakdown-heading" class="section-title">Phân tích theo 3 loại ngữ liệu HSCA</h2>
+          <div class="table-wrap">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Loại ngữ liệu</th>
+                  <th>Phạm vi câu</th>
+                  <th>Số câu đúng</th>
+                  <th>Tỉ lệ</th>
+                  <th>Đánh giá nhanh</th>
+                </tr>
+              </thead>
+              <tbody id="res-breakdown-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="review-heading">
+          <div class="review-header">
+            <h2 id="review-heading" class="section-title">Xem lại chi tiết từng câu</h2>
+            <div class="filter-pills" id="review-filters" role="group" aria-label="Lọc câu hỏi">
+              <button type="button" class="filter-pill is-active" data-filter="all">Tất cả (<span id="cnt-all">20</span>)</button>
+              <button type="button" class="filter-pill" data-filter="wrong">Câu sai (<span id="cnt-wrong">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="correct">Câu đúng (<span id="cnt-correct">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="flagged">Câu gắn cờ (<span id="cnt-flagged">0</span>)</button>
+            </div>
+          </div>
+          <div id="review-list" class="review-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 4: TAB PHỤ TỰ LUẬN HSCA (THAM KHẢO) -->
+    <main id="view-essay" class="view view-essay" hidden>
+      <div class="wrap essay-container">
+        <section class="essay-intro">
+          <h1 class="home-title">Tự luận HSCA (tham khảo)</h1>
+          <p class="home-lead">
+            Phần II (Nghị luận) của Đề minh họa HSCA 2025, tách riêng khỏi bài thi trắc nghiệm 20 câu. Bản nháp gõ máy được tự động lưu trong trình duyệt của bạn.
+          </p>
+        </section>
+
+        <div id="essay-list" class="essay-list"></div>
+      </div>
+    </main>
+
+    <!-- MODAL PHÓNG TO HÌNH MINH HỌA (LIGHTBOX) -->
+    <div id="lightbox-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <div class="lightbox-dialog">
+        <div class="lightbox-toolbar">
+          <span class="lightbox-title">Xem chi tiết sơ đồ minh họa</span>
+          <div class="lightbox-controls">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-zoom-out" aria-label="Thu nhỏ">Thu nhỏ (−)</button>
+            <span class="zoom-level-label tabular" id="zoom-level-label">100%</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-zoom-in" aria-label="Phóng to">Phóng to (+)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-zoom-reset">Đặt lại</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-lightbox-close">Đóng (Esc)</button>
+          </div>
+        </div>
+        <div class="lightbox-viewport" id="lightbox-viewport">
+          <img id="lightbox-img" src="" alt="" class="lightbox-img">
+        </div>
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN NỘP BÀI -->
+    <div id="submit-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+      <div class="confirm-dialog">
+        <h2 id="submit-modal-title" class="confirm-title">Xác nhận nộp bài</h2>
+        <p id="submit-modal-summary" class="confirm-desc"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-submit">Tiếp tục làm bài</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-submit">Nộp bài và chấm điểm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL XEM LẠI NGỮ LIỆU TỪ MÀN HÌNH KẾT QUẢ -->
+    <div id="passage-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="passage-modal-title">
+      <div class="passage-modal-dialog">
+        <div class="lightbox-toolbar">
+          <span class="lightbox-title" id="passage-modal-title">Ngữ liệu</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-passage-modal-close">Đóng</button>
+        </div>
+        <div class="passage-modal-body" id="passage-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/tests.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
