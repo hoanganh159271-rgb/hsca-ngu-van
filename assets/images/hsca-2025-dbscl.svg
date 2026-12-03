@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D4ECFA"/>
+      <stop offset="100%" stop-color="#F7FBFE"/>
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ECAE6"/>
+      <stop offset="55%" stop-color="#4B9CD3"/>
+      <stop offset="100%" stop-color="#2D74A8"/>
+    </linearGradient>
+    <linearGradient id="saltWedge" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#E79E85" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#F0B59E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F0B59E" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="sandDots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#F4E7B4"/>
+      <circle cx="3" cy="4" r="0.9" fill="#C9A86A" opacity="0.65"/>
+      <circle cx="10" cy="9" r="0.8" fill="#B89352" opacity="0.55"/>
+      <circle cx="7" cy="2" r="0.7" fill="#C9A86A" opacity="0.5"/>
+    </pattern>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D92D20"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1570EF"/>
+    </marker>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475467"/>
+    </marker>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="980" height="225" fill="url(#skyGrad)"/>
+
+  <!-- Sun & Thermometer (Biến đổi khí hậu) -->
+  <g transform="translate(240,56)">
+    <circle cx="0" cy="0" r="24" fill="#FDB022"/>
+    <g stroke="#FDB022" stroke-width="3" stroke-linecap="round">
+      <line x1="0" y1="-35" x2="0" y2="-28"/>
+      <line x1="0" y1="28" x2="0" y2="35"/>
+      <line x1="-35" y1="0" x2="-28" y2="0"/>
+      <line x1="28" y1="0" x2="35" y2="0"/>
+      <line x1="-25" y1="-25" x2="-20" y2="-20"/>
+      <line x1="20" y1="20" x2="25" y2="25"/>
+      <line x1="25" y1="-25" x2="20" y2="-20"/>
+      <line x1="-20" y1="20" x2="-25" y2="25"/>
+    </g>
+    <!-- Thermometer -->
+    <g transform="translate(55,-34)">
+      <rect x="6" y="0" width="12" height="52" rx="6" fill="#FFFFFF" stroke="#98A2B3" stroke-width="2"/>
+      <circle cx="12" cy="54" r="10" fill="#D92D20" stroke="#98A2B3" stroke-width="2"/>
+      <rect x="9" y="14" width="6" height="40" rx="3" fill="#D92D20"/>
+      <circle cx="12" cy="54" r="7" fill="#D92D20"/>
+      <g stroke="#667085" stroke-width="1">
+        <line x1="12" y1="10" x2="16" y2="10"/>
+        <line x1="12" y1="18" x2="16" y2="18"/>
+        <line x1="12" y1="26" x2="16" y2="26"/>
+        <line x1="12" y1="34" x2="16" y2="34"/>
+      </g>
+    </g>
+    <text x="86" y="5" font-size="16" font-style="italic" font-weight="600" fill="#101828">Biến đổi khí hậu</text>
+  </g>
+
+  <!-- Hills / Upstream -->
+  <path d="M0,105 Q95,95 190,132 L250,152 L0,152 Z" fill="#82B366"/>
+  <path d="M0,132 Q80,122 175,148 L0,155 Z" fill="#6AA84F"/>
+
+  <!-- Delta Land Surface -->
+  <path d="M0,150 L740,150 Q785,152 820,175 L865,205 L0,205 Z" fill="#A9CF7C"/>
+  <!-- Agricultural fields -->
+  <polygon points="165,165 365,160 390,198 135,198" fill="#BFE2E8" stroke="#85B89A" stroke-width="1.2"/>
+  <polygon points="380,160 465,160 495,198 405,198" fill="#D3E7A1" stroke="#85B89A" stroke-width="1.2"/>
+  <polygon points="565,158 675,158 690,175 580,175" fill="#AEDBF0" stroke="#76A5AF" stroke-width="1"/>
+  <polygon points="595,178 695,178 708,195 612,195" fill="#9FD3EA" stroke="#76A5AF" stroke-width="1"/>
+
+  <!-- Ocean (right side) -->
+  <path d="M775,168 L980,168 L980,455 L740,455 Q790,340 815,245 L775,168 Z" fill="url(#seaGrad)"/>
+
+  <!-- Underground strata -->
+  <path d="M0,198 L715,198 Q770,205 835,255 L865,280 L0,280 Z" fill="#C48950"/>
+  <path d="M0,275 L845,275 L980,350 L980,500 L0,500 Z" fill="url(#sandDots)"/>
+
+  <!-- Clay lenses (Đất sét) -->
+  <path d="M0,335 Q120,322 250,342 Q325,355 410,338 Q465,330 485,352 Q430,378 300,382 Q150,392 0,385 Z" fill="#CD935C" opacity="0.9"/>
+  <path d="M555,332 Q690,308 825,338 Q865,352 845,368 Q715,380 570,358 Q540,348 555,332 Z" fill="#CD935C" opacity="0.9"/>
+  <path d="M475,455 Q620,425 775,445 Q840,458 785,480 Q625,495 480,478 Z" fill="#CD935C" opacity="0.9"/>
+  <path d="M68,288 Q180,282 260,298 Q225,314 115,308 Q50,302 68,288 Z" fill="#CD935C" opacity="0.88"/>
+
+  <!-- Saltwater wedge intrusion -->
+  <path d="M350,498 Q420,435 585,425 Q765,380 865,275 L980,275 L980,500 Z" fill="url(#saltWedge)"/>
+
+  <!-- Upstream reservoir & dam -->
+  <ellipse cx="62" cy="144" rx="22" ry="7" fill="#1C7ED6"/>
+  <polygon points="56,144 76,140 84,158 62,162" fill="#98A2B3" stroke="#475467" stroke-width="1"/>
+  <text x="155" y="102" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">Thủy điện ở thượng</text>
+  <text x="155" y="120" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">nguồn làm giảm lưu</text>
+  <text x="155" y="138" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">lượng nước và phù sa</text>
+
+  <!-- Winding Mekong River -->
+  <path d="M84,154 Q180,152 265,148 Q330,145 385,156 Q445,168 495,155 Q545,142 605,156 L665,156" fill="none" stroke="#2B8CBE" stroke-width="6" stroke-linecap="round"/>
+  <path d="M580,154 Q625,168 670,164" fill="none" stroke="#2B8CBE" stroke-width="4"/>
+  <path d="M585,156 Q620,175 660,175" fill="none" stroke="#2B8CBE" stroke-width="3.5"/>
+
+  <!-- Small houses -->
+  <g transform="translate(105,164)">
+    <rect x="0" y="6" width="22" height="12" fill="#FFF8EC" stroke="#475467" stroke-width="0.9"/>
+    <polygon points="-2,6 11,-2 24,6" fill="#D9482B"/>
+  </g>
+  <g transform="translate(138,154)">
+    <rect x="0" y="6" width="22" height="12" fill="#FFF8EC" stroke="#475467" stroke-width="0.9"/>
+    <polygon points="-2,6 11,-2 24,6" fill="#D9482B"/>
+  </g>
+  <g transform="translate(445,172)">
+    <rect x="0" y="6" width="24" height="13" fill="#FFF8EC" stroke="#475467" stroke-width="0.9"/>
+    <polygon points="-2,6 12,-2 26,6" fill="#D9482B"/>
+  </g>
+  <g transform="translate(505,180)">
+    <rect x="0" y="6" width="26" height="14" fill="#FFF8EC" stroke="#475467" stroke-width="0.9"/>
+    <polygon points="-2,6 13,-3 28,6" fill="#D9482B"/>
+  </g>
+
+  <!-- City buildings (Gia tăng dân số và đô thị hóa) -->
+  <g transform="translate(540,122)" fill="#E4E7EC" stroke="#475467" stroke-width="1">
+    <rect x="0" y="14" width="12" height="22"/>
+    <rect x="14" y="4" width="14" height="32" fill="#D0D5DD"/>
+    <rect x="30" y="10" width="11" height="26"/>
+    <line x1="-18" y1="22" x2="-4" y2="22" stroke="#475467" stroke-width="1.5" marker-start="url(#arrowDark)"/>
+    <line x1="45" y1="22" x2="60" y2="22" stroke="#475467" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+  </g>
+  <text x="562" y="96" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">Gia tăng dân số</text>
+  <text x="562" y="114" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">và đô thị hóa</text>
+
+  <!-- Khai thác cát -->
+  <path d="M275,152 Q280,136 294,132" fill="none" stroke="#D92D20" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <text x="315" y="128" text-anchor="middle" font-size="15" font-style="italic" font-weight="600" fill="#101828">Khai thác cát</text>
+
+  <!-- Ngập -->
+  <path d="M405,155 Q412,140 422,138" fill="none" stroke="#1570EF" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <path d="M455,158 Q448,144 438,142" fill="none" stroke="#1570EF" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <text x="430" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#101828">Ngập</text>
+
+  <!-- Thay đổi mục đích sử dụng đất -->
+  <rect x="180" y="172" width="235" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="297" y="189" text-anchor="middle" font-size="13.5" font-style="italic" font-weight="600" fill="#101828">Thay đổi mục đích sử dụng đất</text>
+
+  <!-- Coast consequences (Mặn hóa, Ngập úng ven biển, Xói mòn bờ biển) -->
+  <line x1="692" y1="154" x2="652" y2="154" stroke="#D92D20" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <rect x="696" y="141" width="90" height="22" rx="3" fill="#FFFFFF" fill-opacity="0.88"/>
+  <text x="702" y="157" font-size="15" font-weight="700" fill="#101828">Mặn hóa</text>
+
+  <line x1="692" y1="176" x2="656" y2="176" stroke="#1570EF" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="696" y="163" width="155" height="22" rx="3" fill="#FFFFFF" fill-opacity="0.88"/>
+  <text x="702" y="179" font-size="15" font-weight="700" fill="#101828">Ngập úng ven biển</text>
+
+  <line x1="692" y1="198" x2="660" y2="198" stroke="#039855" stroke-width="2"/>
+  <rect x="696" y="185" width="150" height="22" rx="3" fill="#FFFFFF" fill-opacity="0.88"/>
+  <text x="702" y="201" font-size="15" font-weight="700" fill="#101828">Xói mòn bờ biển</text>
+
+  <!-- Mangroves -->
+  <g fill="#4F8A4B">
+    <circle cx="628" cy="196" r="5"/><circle cx="645" cy="199" r="5"/><circle cx="662" cy="201" r="4.5"/>
+  </g>
+
+  <!-- Nước biển dâng arrow + fish -->
+  <g transform="translate(888,200)">
+    <polygon points="15,0 32,22 22,22 22,68 8,68 8,22 -2,22" fill="#0B72B9"/>
+    <rect x="-40" y="72" width="118" height="24" rx="4" fill="#3B8AC4"/>
+    <text x="19" y="89" text-anchor="middle" font-size="14.5" font-style="italic" font-weight="700" fill="#FFFFFF">Nước biển dâng</text>
+  </g>
+  <!-- Fish -->
+  <g transform="translate(910,332)">
+    <ellipse cx="14" cy="8" rx="14" ry="8" fill="#8E9BA8" stroke="#475467" stroke-width="1"/>
+    <polygon points="27,8 37,2 37,14" fill="#8E9BA8" stroke="#475467" stroke-width="1"/>
+    <circle cx="7" cy="6" r="1.5" fill="#101828"/>
+  </g>
+
+  <!-- Big red Sụt lún arrow -->
+  <g transform="translate(210,248)">
+    <polygon points="18,118 38,94 27,94 27,0 9,0 9,94 -2,94" fill="#E53E3E"/>
+    <rect x="-42" y="122" width="120" height="28" rx="4" fill="#EE5D55"/>
+    <text x="18" y="141" text-anchor="middle" font-size="16" font-weight="700" fill="#101828">Sụt lún</text>
+  </g>
+
+  <!-- Groundwater wells / faucets -->
+  <!-- Well 1 (left) -->
+  <g transform="translate(70,185)">
+    <rect x="12" y="16" width="8" height="175" fill="#101828"/>
+    <rect x="12" y="150" width="8" height="40" fill="#38BDF8"/>
+    <path d="M4,18 Q4,8 16,8 L24,8" fill="none" stroke="#101828" stroke-width="7" stroke-linecap="round"/>
+    <line x1="7" y1="2" x2="25" y2="2" stroke="#344054" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-24,186 Q-4,186 8,175" fill="none" stroke="#1570EF" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+    <path d="M56,186 Q36,186 24,175" fill="none" stroke="#1570EF" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  </g>
+
+  <!-- Well 2 (center, deeper, saline intrusion) -->
+  <g transform="translate(362,190)">
+    <rect x="12" y="16" width="8" height="248" fill="#101828"/>
+    <rect x="12" y="218" width="8" height="46" fill="#EF4444"/>
+    <path d="M4,18 Q4,8 16,8 L24,8" fill="none" stroke="#101828" stroke-width="7" stroke-linecap="round"/>
+    <line x1="7" y1="2" x2="25" y2="2" stroke="#344054" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="3" fill="#EF4444"/>
+    <path d="M-12,250 Q2,248 10,238" fill="none" stroke="#D92D20" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+    <path d="M44,250 Q30,248 22,238" fill="none" stroke="#D92D20" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+  </g>
+
+  <!-- Well 3 (right-center, Khai thác nước ngầm) -->
+  <g transform="translate(486,186)">
+    <rect x="12" y="16" width="8" height="160" fill="#101828"/>
+    <rect x="12" y="135" width="8" height="40" fill="#38BDF8"/>
+    <path d="M4,18 Q4,8 16,8 L24,8" fill="none" stroke="#101828" stroke-width="7" stroke-linecap="round"/>
+    <line x1="7" y1="2" x2="25" y2="2" stroke="#344054" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="3" fill="#38BDF8"/>
+    <path d="M-20,172 Q-2,170 8,160" fill="none" stroke="#1570EF" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+    <path d="M52,172 Q34,170 24,160" fill="none" stroke="#1570EF" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  </g>
+
+  <!-- Label: Khai thác nước ngầm -->
+  <rect x="442" y="366" width="122" height="42" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="503" y="384" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">Khai thác</text>
+  <text x="503" y="402" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="#101828">nước ngầm</text>
+
+  <!-- Label: Nước ngầm bị nhiễm mặn -->
+  <rect x="305" y="446" width="154" height="48" rx="4" fill="#F2AE93" fill-opacity="0.92"/>
+  <text x="382" y="466" text-anchor="middle" font-size="15" font-weight="700" fill="#101828">Nước ngầm bị</text>
+  <text x="382" y="486" text-anchor="middle" font-size="15" font-weight="700" fill="#101828">nhiễm mặn</text>
+
+  <!-- Label: Xâm nhập mặn -->
+  <line x1="802" y1="472" x2="725" y2="472" stroke="#D92D20" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+  <rect x="808" y="454" width="150" height="32" rx="4" fill="#F2AE93" fill-opacity="0.92"/>
+  <text x="883" y="476" text-anchor="middle" font-size="15.5" font-weight="700" fill="#101828">Xâm nhập mặn</text>
+
+  <!-- Geological strata labels + credit -->
+  <text x="48" y="365" font-size="13.5" fill="#101828">Đất sét</text>
+  <text x="48" y="442" font-size="13.5" fill="#101828">Cát</text>
+  <text x="10" y="492" font-size="10.5" font-style="italic" fill="#344054">Minderhoud, 2019</text>
+</svg>
