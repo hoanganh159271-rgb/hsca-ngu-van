@@ -32,10 +32,16 @@
 
         <nav class="main-nav" aria-label="Điều hướng chính">
           <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home">
-            Luyện đề Đọc hiểu
+            Phòng thi thử H-SCA
+          </button>
+          <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study">
+            Chuyên đề Đọc hiểu
+          </button>
+          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar">
+            Bản đồ năng lực &amp; Chống bẫy
           </button>
           <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay">
-            Tự luận HSCA (tham khảo)
+            Tự luận (tham khảo)
           </button>
         </nav>
 
@@ -89,7 +95,7 @@
 
         <div class="exam-topbar-right">
           <div class="exam-progress-pill" id="exam-progress-pill" aria-live="polite">
-            <span id="exam-answered-count">0</span>/20 câu
+            <span id="exam-answered-count">0</span>/<span id="exam-total-count">20</span> câu
           </div>
           <div class="timer-badge" id="exam-timer" role="timer" aria-live="off">
             <span class="timer-dot" aria-hidden="true"></span>
@@ -108,7 +114,7 @@
           Ngữ liệu đọc
         </button>
         <button type="button" class="mobile-pane-tab" data-pane="questions" id="mobile-tab-questions" role="tab" aria-selected="false">
-          Câu hỏi &amp; Bảng câu (<span id="mobile-answered-count">0</span>/20)
+          Câu hỏi &amp; Bảng câu (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">20</span>)
         </button>
       </div>
 
@@ -149,7 +155,7 @@
         <div class="pane pane-questions" id="pane-questions">
           <div class="navigator-panel">
             <div class="navigator-header">
-              <span class="navigator-title">Bảng câu hỏi (1–20)</span>
+              <span class="navigator-title" id="navigator-title-text">Bảng câu hỏi (1–20)</span>
               <div class="navigator-legend">
                 <span class="legend-item"><span class="legend-dot is-unanswered"></span>Chưa làm</span>
                 <span class="legend-item"><span class="legend-dot is-answered"></span>Đã làm</span>
@@ -250,14 +256,32 @@
     <main id="view-essay" class="view view-essay" hidden>
       <div class="wrap essay-container">
         <section class="essay-intro">
-          <h1 class="home-title">Tự luận HSCA (tham khảo)</h1>
+          <h1 class="home-title">Tự luận H-SCA &amp; SPT (tham khảo)</h1>
           <p class="home-lead">
-            Phần II (Nghị luận) của Đề minh họa HSCA 2025, tách riêng khỏi bài thi trắc nghiệm 20 câu. Bản nháp gõ máy được tự động lưu trong trình duyệt của bạn.
+            Đề Nghị luận văn học (200 chữ) và Nghị luận xã hội (600 chữ) từ Đề minh họa HSCA 2025 và Đề chính thức SPT 2025. Bản nháp gõ máy được tự động lưu trong trình duyệt của bạn.
           </p>
         </section>
 
         <div id="essay-list" class="essay-list"></div>
       </div>
+    </main>
+
+    <!-- VIEW 5: CHUYÊN ĐỀ ĐỌC HIỂU (8 MODULE) -->
+    <main id="view-study" class="view view-study" hidden aria-label="Chuyên đề Đọc hiểu H-SCA">
+      <div id="study-home-root" class="wrap study-container"></div>
+    </main>
+
+    <!-- VIEW 6: CHI TIẾT CHUYÊN ĐỀ ĐỌC HIỂU -->
+    <main id="view-study-detail" class="view view-study-detail" hidden aria-label="Chi tiết Chuyên đề Đọc hiểu">
+      <div id="study-detail-root" class="wrap study-detail-container"></div>
+      <button type="button" class="floating-highlight-btn" id="study-floating-highlight-btn" hidden>
+        Tô sáng ngữ liệu
+      </button>
+    </main>
+
+    <!-- VIEW 7: BẢN ĐỒ NĂNG LỰC & CHỐNG BẪY + BACKUP JSON -->
+    <main id="view-radar" class="view view-radar" hidden aria-label="Bản đồ năng lực và Chống bẫy">
+      <div id="radar-root" class="wrap radar-container"></div>
     </main>
 
     <!-- MODAL PHÓNG TO HÌNH MINH HỌA (LIGHTBOX) -->
@@ -306,5 +330,7 @@
 
   <script src="data/tests.js"></script>
   <script src="js/app.js"></script>
+  <script src="data/reading-modules.js"></script>
+  <script src="js/study.js"></script>
 </body>
 </html>

@@ -6,17 +6,20 @@ Website tĩnh (thuần HTML5, CSS3, Vanilla JS ES6+, không cần build) mô ph�
 
 ```text
 hsca-ngu-van/
-├── index.html                  # Giao diện trang chủ, phòng thi split-screen, kết quả, tự luận
+├── index.html                    # Giao diện 4 khu vực: Phòng thi thử, 8 Chuyên đề, Bản đồ năng lực, Tự luận
 ├── css/
-│   └── style.css               # Hỗ trợ Light / Dark mode và responsive tablet/mobile
+│   └── style.css                 # Hỗ trợ Light / Dark mode và responsive desktop/tablet/mobile
 ├── js/
-│   └── app.js                  # Bộ máy làm bài, đồng hồ, highlight, lưu localStorage, chấm & chẩn đoán
+│   ├── app.js                    # Bộ máy thi thử, đồng hồ, highlight, localStorage, chấm & chẩn đoán
+│   └── study.js                  # Logic 8 chuyên đề đọc hiểu, radar bẫy, đồng bộ năng lực, sao lưu JSON
 ├── data/
-│   └── tests.js                # Ngân hàng đề thi (mảng window.HSCA_TESTS)
+│   ├── tests.js                  # Ngân hàng đề thi (mảng window.HSCA_TESTS: Đề 01 HSCA & Đề 02 SPT)
+│   └── reading-modules.js        # Dữ liệu 8 Chuyên đề Đọc hiểu (mảng window.HSCA_READING_MODULES)
 ├── assets/
 │   └── images/
-│       └── hsca-2025-dbscl.svg # Hình minh họa gốc Ngữ liệu 1 (Đề 01)
-├── .gitignore                  # Loại trừ thư mục source_pdfs/ khi push lên GitHub
+│       ├── hsca-2025-dbscl.svg   # Sơ đồ sụt lún ĐBSCL (Đề 01 - HSCA 2025)
+│       └── spt-2025-rac-vu-tru.svg # Sơ đồ rác vũ trụ (Đề 02 - SPT 2025)
+├── .gitignore                    # Loại trừ thư mục source_pdfs/ khi push lên GitHub
 └── README.md
 ```
 
@@ -68,6 +71,41 @@ window.HSCA_TESTS.push({
   essays: [] // Tùy chọn cho phần tự luận tham khảo
 });
 ```
+
+## Cách thêm câu hỏi / ngữ liệu mới vào `data/reading-modules.js`
+
+Mở tệp `data/reading-modules.js` và tìm đúng đối tượng chuyên đề trong mảng `window.HSCA_READING_MODULES` (ví dụ `id: "cd1-tho"`):
+
+1. Nếu có **ngữ liệu đọc mới**, thêm vào mảng `practice.passages`:
+```js
+{
+  id: "cd1-p7",
+  title: "TÊN BÀI THƠ / VĂN BẢN — Tác giả",
+  source: "(Nguồn trích dẫn)",
+  paragraphs: ["Đoạn hoặc khổ 1...", "Đoạn hoặc khổ 2..."]
+}
+```
+2. Thêm **câu hỏi trắc nghiệm** tương ứng vào mảng `practice.questions`:
+```js
+{
+  id: 9,
+  passageId: "cd1-p7",
+  level: "Thông hiểu",
+  prompt: "Nội dung câu hỏi?",
+  options: { A: "...", B: "...", C: "...", D: "..." },
+  answer: "B",
+  explanation: "Giải thích đáp án đúng...",
+  distractorNote: "Phân tích bẫy nhiễu của phương án sai..."
+}
+```
+3. Để bổ sung tài liệu PDF / link Google Drive vào **Checklist học liệu nguồn**, thêm phần tử vào mảng `checklist`:
+```js
+{ id: "cd1-chk-5", label: "Tên tài liệu", source: "EMPIRE / PEDA", defaultUrl: "https://drive.google.com/..." }
+```
+
+## Sao lưu & Khôi phục tiến độ (Export / Import JSON)
+
+Toàn bộ lịch sử làm bài (`hsca_history_v1`), bản nháp Tự luận và tiến độ 8 Chuyên đề (`hsca_study_v1`) lưu trực tiếp trong `localStorage` của trình duyệt. Vào tab **Bản đồ năng lực & Chống bẫy** → chọn **Xuất sao lưu JSON** để lưu tệp `.json` dự phòng hoặc **Nhập từ JSON** để khôi phục trên máy khác.
 
 ## Chạy kiểm tra cục bộ
 
