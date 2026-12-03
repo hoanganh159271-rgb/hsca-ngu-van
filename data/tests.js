@@ -457,5 +457,253 @@ window.HSCA_TESTS = [
         ]
       }
     ]
+  },
+  {
+    id: "spt-2025-chinh-thuc",
+    code: "Đề 02",
+    title: "Đề thi chính thức SPT 2025 – Phần Đọc hiểu (10 câu)",
+    subtitle: "Đề thi ĐGNL Chuyên biệt ĐH Sư phạm Hà Nội (SPT) 2025 • Nguồn lưu trữ PEDA EDU",
+    defaultMinutes: 25,
+    timeOptions: [20, 25, 30, 0],
+    totalQuestions: 10,
+    passages: [
+      {
+        id: "nl1",
+        label: "Văn bản 1",
+        shortLabel: "Văn bản 1 (Câu 1–5)",
+        category: "Văn bản nghị luận xã hội",
+        questionRange: [1, 5],
+        instruction: "Thí sinh đọc văn bản 1 và trả lời các câu hỏi từ 1 đến 5.",
+        title: "THỜI ĐẠI AI VÀ TƯƠNG LAI LOÀI NGƯỜI CHÚNG TA",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "(1) AI và những chân trời mới tiếp cận bằng AI đang mở ra trước mặt chúng ta. Trước đây, giới hạn của tâm trí con người đã hạn chế khả năng tổng hợp và phân tích dữ liệu, lọc và xử lí tin tức, các cuộc đối thoại cũng như tương tác xã hội trong địa hạt kĩ thuật số. AI giúp chúng ta làm chủ các địa hạt này một cách hiệu quả hơn. Nó tìm kiếm thông tin và xác định những xu hướng mà các thuật toán truyền thống không thể - hoặc ít nhất là không thực hiện hiệu quả và dễ dàng bằng. Khi làm như vậy, nó không chỉ mở rộng thực tại vật lí mà còn cho phép mở rộng và tổ chức thế giới kĩ thuật số đang ngày càng phát triển."
+          },
+          {
+            type: "paragraph",
+            text: "(2) Tuy nhiên, cùng lúc đó, AI cũng đang thực hiện một phép trừ. Nó đẩy nhanh những động lực làm xói mòn lí trí của con người khi chúng ta bắt đầu hiểu về nó: mạng xã hội, vốn làm suy giảm không gian dành cho việc suy nghĩ, và tìm kiếm trực tuyến, vốn làm suy giảm động lực cho việc khái niệm hóa. Nếu các thuật toán tiền AI rất giỏi trong việc cung cấp những nội dung “gây nghiện” cho con người thì AI phải gọi là xuất sắc. Khi việc đọc sâu và phân tích sụt giảm, các phần thưởng truyền thống cho việc thực hiện các quy trình này cũng sẽ nhỏ đi."
+          },
+          {
+            type: "paragraph",
+            text: "(3) Nhân loại lúc nào cũng sẽ có ba lựa chọn chính: hạn chế AI, cộng tác với nó hoặc tuân theo nó. Ba lựa chọn này sẽ xác định việc ứng dụng AI cho các nhiệm vụ hoặc lĩnh vực cụ thể, phản ảnh các khía cạnh triết học cũng như thực tiễn. Ví dụ, trong các trường hợp khẩn cấp trên máy bay và xe hơi, một phi công phụ AI nên tuân theo một phi công con người hay ngược lại? Đối với mỗi ứng dụng, con người sẽ phải vạch ra một đường lối hành động, trong một số trường hợp, đường lối hành động này sẽ tiến hoá, vì các năng lực của AI và các giao thức của con người để kiểm tra kết quả của AI cũng sẽ tiến hoá. Đôi khi, con người nên tuân theo AI – nếu AI có thể phát hiện ung thư vú trong một nhũ ảnh sớm hơn và chính xác hơn con người thì việc sử dụng nó sẽ cứu mạng được nhiều người. Đôi khi, cộng tác với AI sẽ là lựa chọn tối ưu, như trong các phương tiện tự hành vẫn hoạt động tương tự như hệ thống lái tự động của máy bay ngày nay. Tuy nhiên, trong những trường hợp khác như trong bối cảnh quân sự, các hạn chế nghiêm ngặt, được xác định rõ ràng và được hiểu rõ, sẽ rất quan trọng."
+          }
+        ],
+        source: "(Theo Henry A. Kissinger, Eric Schmidt, Daniel Huttenlocher, Thời đại AI và tương lai loài người chúng ta, Mai Chí Trung dịch, NXB Trẻ, 2023, tr. 183–185)"
+      },
+      {
+        id: "nl2",
+        label: "Văn bản 2",
+        shortLabel: "Văn bản 2 (Câu 6–10)",
+        category: "Văn bản thông tin",
+        questionRange: [6, 10],
+        instruction: "Thí sinh đọc văn bản 2 và trả lời các câu hỏi từ 6 đến 10.",
+        title: "RÁC THẢI TRÊN QUỸ ĐẠO GẦN TRÁI ĐẤT",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Năm Quốc tế Du hành Vũ trụ (2011) đã kết thúc, một số chuyên gia về vũ trụ đánh giá rằng, khối lượng rác trên quỹ đạo gần Trái Đất đã đạt tới mức báo động. Trên quỹ đạo gần Trái Đất hiện nay có hơn 16.000 vật thể có nguồn gốc nhân tạo. Trong số này có 3.000 vệ tinh đang hoặc không hoạt động, hơn 12.000 tầng động cơ, khối và mảnh vụn tên lửa đẩy. Số lượng những vật thể kích thước bé hơn, từ 1–10 cm, theo ước tính khác nhau, vào khoảng 200.000–600.000. Những loại rác nhỏ hơn nữa được giới chuyên gia cho là lên tới hàng chục triệu."
+          },
+          {
+            type: "figure",
+            src: "assets/images/spt-2025-rac-vu-tru.svg",
+            alt: "Sơ đồ trực quan hóa rác vũ trụ trên quỹ đạo gần Trái Đất ở các tầng độ cao dưới 600 km và từ 800 km trở lên",
+            caption: "Hình minh họa rác vũ trụ ở các tầng độ cao quỹ đạo gần Trái Đất (600 km và 800 km)."
+          },
+          {
+            type: "paragraph",
+            text: "Yếu tố duy nhất cứu vùng không gian gần Trái Đất tránh khỏi nguy cơ hoàn toàn trở thành bãi rác thải là những mảnh vụn đang bay ở độ cao dưới 600 km, sau một thời gian, sẽ cháy trong khí quyển. Nhưng ở quỹ đạo 800 km và cao hơn, các vật thể sẽ lơ lửng tồn tại với vài thập kỉ. Đã xảy ra không ít trường hợp mảnh vụn làm vô hiệu hoá vệ tinh truyền thông và định vị. Trạm Không gian Quốc tế (ISS) hàng trăm lần phải đổi đường bay để tránh va chạm với các mảnh vụn vô chủ."
+          },
+          {
+            type: "paragraph",
+            text: "Giải phóng không gian vũ trụ khỏi các đối tượng rác thải là vấn đề rất cấp bách và đang được nhiều nước nghiên cứu phương án thực hiện. Cơ quan Không gian Nhật Bản dự định sử dụng lưới đánh cá để làm sạch vũ trụ. Những chiếc lưới khổng lồ được đề xuất đưa lên một vệ tinh trên quỹ đạo. Tấm lưới vài ki-lô-mét tung ra nhờ bộ điều khiển đặc biệt, sau khi hoàn thành nhiệm vụ, lưới tự động tháo gỡ khỏi vệ tinh. Các mảnh vụn thu thập được sẽ cùng lưới lọt vào bầu khí quyển để được thiêu huỷ hoàn toàn."
+          },
+          {
+            type: "paragraph",
+            text: "Hãng tin Ruvr cho rằng, đến thời điểm này, phương tiện vạn năng đối phó với rác thải không gian vẫn chưa ra đời. Điều an ủi duy nhất là, theo các nhà khoa học, xác suất thống kê mảnh vụn rơi xuống Trái Đất hoặc va chạm thiết bị vũ trụ rất không đáng kể. Với đà gia tăng hoạt động trong vũ trụ hiện nay của con người, khả năng rác vũ trụ rơi xuống Trái Đất ngày càng nhiều là điều không tránh khỏi."
+          }
+        ],
+        source: "(Then Almanach - Những nền văn minh thế giới, NXB Hồng Đức, 2018)"
+      }
+    ],
+    questions: [
+      {
+        id: 1,
+        passageId: "nl1",
+        prompt: "Những thao tác nghị luận chính nào sau đây được sử dụng trong đoạn (3)?",
+        options: {
+          A: "Phân tích, chứng minh",
+          B: "Bình luận, so sánh",
+          C: "Giải thích, bình luận",
+          D: "So sánh, phân tích"
+        },
+        answer: "A",
+        explanation:
+          "Đoạn (3) phân tích ba lựa chọn ứng xử với AI (hạn chế, cộng tác, tuân theo) theo từng bối cảnh cụ thể, đồng thời chứng minh bằng các ví dụ thực tế (y tế phát hiện ung thư vú, phương tiện tự hành, quân sự)."
+      },
+      {
+        id: 2,
+        passageId: "nl1",
+        prompt: "Vấn đề nghị luận trong văn bản được triển khai theo trình tự nào sau đây?",
+        options: {
+          A: "Vai trò của AI, tác động kép của AI, cơ sở lựa chọn công cụ AI",
+          B: "Tiềm năng của AI, hạn chế của AI, những hệ luỵ khi lạm dụng AI",
+          C: "Lợi ích của AI, tác động tiêu cực của AI, định hướng sử dụng AI",
+          D: "Triển vọng của AI, AI và con người, AI và các khía cạnh triết học"
+        },
+        answer: "C",
+        explanation:
+          "Đoạn (1) nêu lợi ích của AI trong xử lí dữ liệu và tổ chức thế giới số; đoạn (2) nêu mặt trái/tác động tiêu cực làm xói mòn lí trí; đoạn (3) nêu ba định hướng ứng xử và sử dụng AI."
+      },
+      {
+        id: 3,
+        passageId: "nl1",
+        prompt: "Trong đoạn (2), cụm từ “các phần thưởng truyền thống” chỉ điều gì sau đây?",
+        options: {
+          A: "Các giải thưởng cao trong những cuộc thi truyền thống.",
+          B: "Các thành tích xuất sắc trong đọc sâu và phân tích.",
+          C: "Các nội dung hấp dẫn thu được từ quy trình phân tích.",
+          D: "Các lợi ích đạt được từ hoạt động tư duy trừu tượng."
+        },
+        answer: "D",
+        explanation:
+          "Trong mạch câu trước nói về việc suy giảm không gian suy nghĩ, động lực khái niệm hóa, đọc sâu và phân tích — tức là những lợi ích/giá trị trí tuệ thu được từ hoạt động tư duy trừu tượng."
+      },
+      {
+        id: 4,
+        passageId: "nl1",
+        prompt: "Khả năng nào sau đây của AI giúp mở rộng và tổ chức thế giới kĩ thuật số?",
+        options: {
+          A: "Tiếp cận những giới hạn của tâm trí con người.",
+          B: "Lọc và xử lí các tương tác trong xã hội thực tại.",
+          C: "Tăng tốc độ và hiệu quả xử lí dữ liệu thông tin.",
+          D: "Thực hiện dễ dàng các thuật toán truyền thống."
+        },
+        answer: "C",
+        explanation:
+          "Đoạn (1) viết AI giúp tổng hợp và phân tích dữ liệu, lọc và xử lí tin tức hiệu quả hơn, tìm kiếm thông tin và xác định xu hướng nhanh/dễ dàng hơn thuật toán truyền thống, từ đó mở rộng và tổ chức thế giới kĩ thuật số."
+      },
+      {
+        id: 5,
+        passageId: "nl1",
+        prompt: "Trong đoạn (3), thông tin “các năng lực của AI và các giao thức của con người để kiểm tra kết quả của AI cũng sẽ tiến hoá” hỗ trợ làm rõ mục đích nào sau đây?",
+        options: {
+          A: "Đánh giá hiệu suất của AI khi sử dụng trong các phương tiện tự hành.",
+          B: "Xác định các hạn chế nghiêm ngặt khi sử dụng AI ở bối cảnh đặc thù.",
+          C: "Khuyến nghị quan điểm mở và linh hoạt khi lựa chọn sử dụng AI.",
+          D: "Đề xuất lĩnh vực mà AI cung cấp kết quả chính xác hơn con người."
+        },
+        answer: "C",
+        explanation:
+          "Câu văn đặt trong mạch lập luận rằng 'đường lối hành động này sẽ tiến hoá' theo từng ứng dụng, nhấn mạnh cần giữ thái độ mở và điều chỉnh linh hoạt thay vì cứng nhắc một công thức cố định."
+      },
+      {
+        id: 6,
+        passageId: "nl2",
+        prompt: "Nhận định nào sau đây phù hợp với quan điểm của tác giả trong văn bản?",
+        options: {
+          A: "Việc xử lí rác vũ trụ chưa cấp thiết vì rác ở độ cao dưới 600 km sẽ tự thiêu huỷ trong khí quyển.",
+          B: "Việc xử lí rác vũ trụ cần được quan tâm ngay vì hoạt động khám phá vũ trụ đang phát triển mạnh.",
+          C: "Việc xử lí rác vũ trụ bất khả thi vì phương tiện vạn năng đối phó với rác vũ trụ vẫn chưa ra đời.",
+          D: "Việc xử lí rác vũ trụ không đáng lo vì xác suất thống kê rác rơi xuống Trái Đất không đáng kể."
+        },
+        answer: "B",
+        explanation:
+          "Văn bản khẳng định trực tiếp giải phóng không gian vũ trụ khỏi rác thải là 'vấn đề rất cấp bách' và cảnh báo đà gia tăng hoạt động vũ trụ làm nguy cơ rơi xuống Trái Đất ngày càng nhiều."
+      },
+      {
+        id: 7,
+        passageId: "nl2",
+        prompt: "Hình minh hoạ trong văn bản trực quan hoá thông tin nào sau đây về rác vũ trụ?",
+        options: {
+          A: "Số lượng và vị trí của rác vũ trụ",
+          B: "Sự hình thành và thiêu hủy của rác vũ trụ",
+          C: "Hình dạng và độ cao của rác vũ trụ",
+          D: "Đường bay và hướng bay của rác vũ trụ"
+        },
+        answer: "C",
+        explanation:
+          "Sơ đồ minh họa đặt cạnh đoạn 2 thể hiện hình dạng các loại mảnh vụn/vệ tinh/tầng tên lửa phân bố theo các mốc độ cao quỹ đạo 600 km và 800 km."
+      },
+      {
+        id: 8,
+        passageId: "nl2",
+        prompt: "Phương án nào sau đây nêu đúng trật tự tổ chức thông tin trong văn bản?",
+        options: {
+          A: "Nguyên nhân - Kết quả - Biện pháp - Liên hệ",
+          B: "Thực trạng - Tác hại - Giải pháp - Cảnh báo",
+          C: "Nêu vấn đề - Minh hoạ - Giải quyết vấn đề - Khuyến nghị",
+          D: "Hiện trạng - Nguyên nhân - Hậu quả - Giải pháp"
+        },
+        answer: "B",
+        explanation:
+          "Đoạn 1: Thực trạng khối lượng rác báo động; Đoạn 2: Tác hại/nguy cơ với vệ tinh và ISS; Đoạn 3: Giải pháp lưới thu gom của Nhật Bản; Đoạn 4: Cảnh báo gia tăng nguy cơ rơi xuống Trái Đất."
+      },
+      {
+        id: 9,
+        passageId: "nl2",
+        prompt: "Các số liệu được in đậm trong văn bản (16.000, 3.000, 12.000, 1–10 cm, 200.000–600.000) có tác dụng làm rõ cho thông tin nào sau đây?",
+        options: {
+          A: "Số lượng rác vũ trụ trên bề mặt Trái Đất đã nhiều đến mức báo động.",
+          B: "Sự đa dạng của các loại vật thể nhân tạo trên quỹ đạo gần Trái Đất.",
+          C: "Tổng số lượng rác vũ trụ từ tên lửa nhiều hơn rác vũ trụ từ vệ tinh.",
+          D: "Lượng rác vũ trụ trên không gian gần Trái Đất đã tới mức cảnh báo."
+        },
+        answer: "D",
+        explanation:
+          "Các số liệu minh chứng trực tiếp cho câu chủ đề mở đầu: khối lượng rác trên quỹ đạo gần Trái Đất đã đạt tới mức báo động. Phương án A bẫy bằng chi tiết 'trên bề mặt Trái Đất'."
+      },
+      {
+        id: 10,
+        passageId: "nl2",
+        prompt: "Rác vũ trụ trên quỹ đạo gần Trái Đất có thể gây ra những nguy cơ nào sau đây?",
+        options: {
+          A: "Nguy cơ làm chệch hướng thiết bị vũ trụ, va chạm với tên lửa đẩy; cháy và tỏa nhiệt làm nóng khí quyển Trái Đất.",
+          B: "Nguy cơ tự phân mảnh thành vật thể kích thước nhỏ; biến trạm không gian thành bãi rác thải; va chạm với Trái Đất.",
+          C: "Nguy cơ khiến vệ tinh truyền thông và định vị ngừng hoạt động, va chạm với trạm không gian; rơi xuống Trái Đất.",
+          D: "Nguy cơ vô hiệu hoá hoạt động của vệ tinh, tầng động cơ của trạm không gian; thay đổi quỹ đạo quay của Trái Đất."
+        },
+        answer: "C",
+        explanation:
+          "Đoạn 2 và đoạn 4 nêu rõ 3 nguy cơ: vô hiệu hóa vệ tinh truyền thông và định vị, buộc Trạm Không gian Quốc tế (ISS) đổi đường bay tránh va chạm, và khả năng rác rơi xuống Trái Đất ngày càng nhiều."
+      }
+    ],
+    essays: [
+      {
+        id: "spt2025-essay-1",
+        label: "Phần II – Câu 1 (2,0 điểm)",
+        typeLabel: "Nghị luận xã hội (200 chữ)",
+        targetRange: [180, 230],
+        prompt: "“luôn có đủ thời gian\ncho những điều ta yêu”\n(nhược lạc, trích luôn đủ, in trong cơm nhà nói chung là êm, NXB Thế Giới – Công ty Văn hóa và Truyền thông Nhã Nam, 2024, tr. 154)\n\nAnh/Chị có đồng ý với quan điểm trên không? Hãy viết đoạn văn nghị luận (khoảng 200 chữ) làm rõ ý kiến của anh/chị.",
+        guidelines: [
+          "Đảm bảo hình thức đoạn văn nghị luận khoảng 200 chữ; mở đoạn nêu trực diện lập trường (đồng ý hoặc đồng ý có bổ sung giới hạn khách quan).",
+          "Giải thích ngắn gọn: thời gian quỹ hữu hạn nhưng khi dành trọn tâm huyết cho điều mình yêu thương/coi trọng, ta biết sắp xếp thứ tự ưu tiên để thực hiện.",
+          "Phân tích lí lẽ + dẫn chứng thuyết phục; phản biện nhẹ nhàng thái độ sống hời hợt, luôn than 'không có thời gian'."
+        ],
+        rubric: [
+          "Hình thức đoạn văn và dung lượng khoảng 200 chữ.",
+          "Xác định đúng vấn đề nghị luận và lập trường rõ ràng.",
+          "Lí lẽ sắc sảo, dẫn chứng phù hợp, diễn đạt lưu loát."
+        ]
+      },
+      {
+        id: "spt2025-essay-2",
+        label: "Phần III – Câu 2 (5,0 điểm)",
+        typeLabel: "Nghị luận văn học (600 chữ)",
+        targetRange: [550, 650],
+        prompt: "Hãy viết bài văn (khoảng 600 chữ) phân tích bài thơ “Đối thoại” (Vũ Quần Phương, Giấy mênh mông trắng, NXB Văn học, 2007, tr. 37–38):\n\nThành phố bây giờ ít tiếng chim\nNgười bận cúi tìm trên mặt đất\nMấy ai ngẩng lên và lắng nghe\n\nHiệu sách bây giờ ngại bán thơ\nSuốt ngày tất tả ai mơ mộng\nHoa chẳng còn thơm đến bất ngờ\n\nThành phố còn ai ngồi ghế đá\nLặng nhìn trăng rộng phía hồ xa\nCòn ai mỗi bận cây thay lá\nNghe lòng xao xác dưới chân qua\n\nKìa lắng cành xanh rơi tiếng chim\nTay ai lật sách giữa phòng im\nCó chi xao xuyến. Hương hoa bưởi\nvẫn ngát như ngày anh biết em",
+        guidelines: [
+          "Mở bài: giới thiệu tác giả Vũ Quần Phương và bài thơ 'Đối thoại' — lời tự vấn về nhịp sống đô thị vội vã và vẻ đẹp tâm hồn còn được giữ gìn.",
+          "Luận điểm 1 (3 khổ đầu): Bức tranh phố thị tất bật ('cúi tìm trên mặt đất', 'hiệu sách ngại bán thơ', 'hoa chẳng còn thơm đến bất ngờ') và câu hỏi tu từ day dứt ('Mấy ai', 'còn ai').",
+          "Luận điểm 2 (Khổ cuối): Điểm tựa bình yên và sự hồi đáp ấm áp ('cành xanh rơi tiếng chim', 'lật sách giữa phòng im', 'hương hoa bưởi vẫn ngát').",
+          "Đánh giá nghệ thuật: thể thơ tự do linh hoạt kết hợp thất ngôn, đối lập không gian – tâm thế, câu hỏi tu từ và giọng điệu tâm tình."
+        ],
+        rubric: [
+          "Cấu trúc bài văn hoàn chỉnh (Mở – Thân – Kết), khoảng 600 chữ.",
+          "Phân tích sâu sự vận động mạch cảm xúc và hình ảnh đối lập trong bài thơ.",
+          "Liên kết câu/đoạn chặt chẽ, ngôn ngữ giàu cảm xúc, chuẩn chính tả."
+        ]
+      }
+    ]
   }
 ];
