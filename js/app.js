@@ -66,15 +66,17 @@
     return score.toFixed(1).replace('.', ',');
   }
 
-  function getDiagnosticLevel(correctCount) {
-    if (correctCount < 12) {
+  function getDiagnosticLevel(correctCount, totalQuestions) {
+    var total = totalQuestions || 20;
+    var ratio = correctCount / total;
+    if (ratio < 0.6) {
       return {
         code: 'A',
         label: 'Mức A',
         description: 'Cần củng cố nền tảng thể loại và kỹ năng đọc lọc thông tin.'
       };
     }
-    if (correctCount <= 15) {
+    if (ratio < 0.8) {
       return {
         code: 'B',
         label: 'Mức B',
@@ -189,11 +191,15 @@
     $('view-exam').hidden = viewName !== 'exam';
     $('view-result').hidden = viewName !== 'result';
     $('view-essay').hidden = viewName !== 'essay';
+    if ($('view-study')) $('view-study').hidden = viewName !== 'study';
+    if ($('view-study-detail')) $('view-study-detail').hidden = viewName !== 'study-detail';
+    if ($('view-radar')) $('view-radar').hidden = viewName !== 'radar';
 
+    var activeTabKey = viewName === 'study-detail' ? 'study' : viewName;
     var tabs = document.querySelectorAll('.nav-tab');
     for (var i = 0; i < tabs.length; i++) {
       var navTarget = tabs[i].getAttribute('data-nav');
-      tabs[i].classList.toggle('is-active', navTarget === viewName);
+      tabs[i].classList.toggle('is-active', navTarget === activeTabKey);
     }
 
     if (!isExam) {
@@ -245,7 +251,7 @@
       html += '  </ul>';
 
       if (latest) {
-        var lvl = getDiagnosticLevel(latest.correctCount);
+        var lvl = getDiagnosticLevel(latest.correctCount, latest.totalQuestions);
         html += '  <div class="latest-attempt-bar">';
         html += '    <div class="latest-stats">';
         html += '      <span>Bài gần nhất: <strong>' + latest.correctCount + '/' + latest.totalQuestions + ' câu</strong></span>';
@@ -305,7 +311,7 @@
 
     for (var i = 0; i < history.length; i++) {
       var item = history[i];
-      var lvl = getDiagnosticLevel(item.correctCount);
+      var lvl = getDiagnosticLevel(item.correctCount, item.totalQuestions);
       html += '<tr>';
       html += '<td>' + escapeHtml(formatDateTime(item.submittedAt)) + '</td>';
       html += '<td>' + escapeHtml(item.testTitle) + '</td>';
@@ -361,6 +367,9 @@
 
   function openExamView(test) {
     $('exam-title-text').textContent = test.code + ': ' + test.title;
+    if ($('exam-total-count')) $('exam-total-count').textContent = String(test.totalQuestions);
+    if ($('mobile-total-count')) $('mobile-total-count').textContent = String(test.totalQuestions);
+    if ($('navigator-title-text')) $('navigator-title-text').textContent = 'Bảng câu hỏi (1–' + test.totalQuestions + ')';
     setMobilePane('passage');
     switchView('exam');
     renderPassageTabs(test);
@@ -852,6 +861,12 @@
     state.lastAttempt = attempt;
     state.reviewFilter = 'all';
 
+    try {
+      window.dispatchEvent(new CustomEvent('hsca:attempt-saved', { detail: attempt }));
+    } catch (e) {
+      // Ignore if CustomEvent is unavailable
+    }
+
     renderResultView(attempt);
   }
 
@@ -871,7 +886,7 @@
     $('res-score-10').textContent = formatScore10(attempt.correctCount, attempt.totalQuestions);
     $('res-duration').textContent = formatDuration(attempt.elapsedSeconds);
 
-    var lvl = getDiagnosticLevel(attempt.correctCount);
+    var lvl = getDiagnosticLevel(attempt.correctCount, attempt.totalQuestions);
     var levelCard = $('res-level-card');
     levelCard.classList.remove('level-A', 'level-B', 'level-C');
     levelCard.classList.add('level-' + lvl.code);
@@ -1019,10 +1034,25 @@
     return trimmed.split(/\s+/).filter(Boolean).length;
   }
 
+  function findEssayById(essayId) {
+    for (var t = 0; t < TESTS.length; t++) {
+      var list = TESTS[t].essays || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === essayId) return list[i];
+      }
+    }
+    return null;
+  }
+
   function renderEssayView() {
     var container = $('essay-list');
-    var test = TESTS[0];
-    if (!test || !test.essays) {
+    var allGroups = [];
+    for (var t = 0; t < TESTS.length; t++) {
+      if (TESTS[t].essays && TESTS[t].essays.length) {
+        allGroups.push({ test: TESTS[t], essays: TESTS[t].essays });
+      }
+    }
+    if (!allGroups.length) {
       container.innerHTML = '<p class="empty-state">Chưa có đề tự luận tham khảo.</p>';
       return;
     }
@@ -1030,48 +1060,56 @@
     var drafts = readJson(STORAGE_KEYS.essayDrafts, {});
     var html = '';
 
-    for (var i = 0; i < test.essays.length; i++) {
-      var essay = test.essays[i];
-      var savedText = drafts[essay.id] || '';
-      var wc = countWords(savedText);
-      var rangeCls = getWordCountClass(wc, essay.targetRange);
+    for (var gIdx = 0; gIdx < allGroups.length; gIdx++) {
+      var group = allGroups[gIdx];
+      html += '<section class="essay-test-group">';
+      html += '  <h2 class="essay-group-heading">' + escapeHtml(group.test.code + ': ' + group.test.title) + '</h2>';
 
-      html += '<article class="essay-card" data-essay-id="' + escapeHtml(essay.id) + '">';
-      html += '  <div class="essay-card-head">';
-      html += '    <span class="passage-genre-tag">' + escapeHtml(essay.label + ' · ' + essay.typeLabel) + '</span>';
-      html += '    <span class="passage-range-tag">Dung lượng mục tiêu: ' + essay.targetRange[0] + '–' + essay.targetRange[1] + ' chữ</span>';
-      html += '  </div>';
-      html += '  <p class="essay-prompt">' + escapeHtml(essay.prompt) + '</p>';
+      for (var i = 0; i < group.essays.length; i++) {
+        var essay = group.essays[i];
+        var savedText = drafts[essay.id] || '';
+        var wc = countWords(savedText);
+        var rangeCls = getWordCountClass(wc, essay.targetRange);
 
-      html += '  <div class="essay-editor-bar">';
-      html += '    <div class="word-counter-group">';
-      html += '      <span class="word-count-badge ' + rangeCls + '" id="wc-badge-' + escapeHtml(essay.id) + '"><span id="wc-val-' + escapeHtml(essay.id) + '">' + wc + '</span> chữ</span>';
-      html += '      <span class="questions-hint" id="cc-val-' + escapeHtml(essay.id) + '">' + savedText.length + ' ký tự</span>';
-      html += '    </div>';
-      html += '    <div class="test-actions">';
-      html += '      <button type="button" class="btn btn-outline btn-xs" data-action="copy-essay" data-essay-id="' + escapeHtml(essay.id) + '">Sao chép bài viết</button>';
-      html += '      <button type="button" class="btn btn-ghost btn-xs" data-action="clear-essay" data-essay-id="' + escapeHtml(essay.id) + '">Xóa nháp</button>';
-      html += '    </div>';
-      html += '  </div>';
+        html += '<article class="essay-card" data-essay-id="' + escapeHtml(essay.id) + '">';
+        html += '  <div class="essay-card-head">';
+        html += '    <span class="passage-genre-tag">' + escapeHtml(essay.label + ' · ' + essay.typeLabel) + '</span>';
+        html += '    <span class="passage-range-tag">Dung lượng mục tiêu: ' + essay.targetRange[0] + '–' + essay.targetRange[1] + ' chữ</span>';
+        html += '  </div>';
+        html += '  <p class="essay-prompt">' + escapeHtml(essay.prompt) + '</p>';
 
-      html += '  <textarea class="essay-textarea" id="essay-input-' + escapeHtml(essay.id) + '" data-essay-id="' + escapeHtml(essay.id) + '" placeholder="Nhập bài viết của bạn tại đây để đếm số từ trực tiếp...">' + escapeHtml(savedText) + '</textarea>';
+        html += '  <div class="essay-editor-bar">';
+        html += '    <div class="word-counter-group">';
+        html += '      <span class="word-count-badge ' + rangeCls + '" id="wc-badge-' + escapeHtml(essay.id) + '"><span id="wc-val-' + escapeHtml(essay.id) + '">' + wc + '</span> chữ</span>';
+        html += '      <span class="questions-hint" id="cc-val-' + escapeHtml(essay.id) + '">' + savedText.length + ' ký tự</span>';
+        html += '    </div>';
+        html += '    <div class="test-actions">';
+        html += '      <button type="button" class="btn btn-outline btn-xs" data-action="copy-essay" data-essay-id="' + escapeHtml(essay.id) + '">Sao chép bài viết</button>';
+        html += '      <button type="button" class="btn btn-ghost btn-xs" data-action="clear-essay" data-essay-id="' + escapeHtml(essay.id) + '">Xóa nháp</button>';
+        html += '    </div>';
+        html += '  </div>';
 
-      html += '  <details class="essay-details">';
-      html += '    <summary>Gợi ý triển khai &amp; Bảng kiểm đánh giá (tham khảo)</summary>';
-      html += '    <div class="essay-guide-cols">';
-      html += '      <div><h3>Gợi ý triển khai</h3><ul>';
-      for (var g = 0; g < essay.guidelines.length; g++) {
-        html += '<li>' + escapeHtml(essay.guidelines[g]) + '</li>';
+        html += '  <textarea class="essay-textarea" id="essay-input-' + escapeHtml(essay.id) + '" data-essay-id="' + escapeHtml(essay.id) + '" placeholder="Nhập bài viết của bạn tại đây để đếm số từ trực tiếp...">' + escapeHtml(savedText) + '</textarea>';
+
+        html += '  <details class="essay-details">';
+        html += '    <summary>Gợi ý triển khai &amp; Bảng kiểm đánh giá (tham khảo)</summary>';
+        html += '    <div class="essay-guide-cols">';
+        html += '      <div><h3>Gợi ý triển khai</h3><ul>';
+        for (var g = 0; g < essay.guidelines.length; g++) {
+          html += '<li>' + escapeHtml(essay.guidelines[g]) + '</li>';
+        }
+        html += '      </ul></div>';
+        html += '      <div><h3>Bảng kiểm đánh giá</h3><ul>';
+        for (var r = 0; r < essay.rubric.length; r++) {
+          html += '<li>' + escapeHtml(essay.rubric[r]) + '</li>';
+        }
+        html += '      </ul></div>';
+        html += '    </div>';
+        html += '  </details>';
+        html += '</article>';
       }
-      html += '      </ul></div>';
-      html += '      <div><h3>Bảng kiểm đánh giá</h3><ul>';
-      for (var r = 0; r < essay.rubric.length; r++) {
-        html += '<li>' + escapeHtml(essay.rubric[r]) + '</li>';
-      }
-      html += '      </ul></div>';
-      html += '    </div>';
-      html += '  </details>';
-      html += '</article>';
+
+      html += '</section>';
     }
 
     container.innerHTML = html;
@@ -1197,6 +1235,11 @@
       if (window.confirm('Xóa toàn bộ lịch sử các lượt làm bài đã lưu trên trình duyệt này?')) {
         writeJson(STORAGE_KEYS.history, []);
         renderHome();
+        try {
+          window.dispatchEvent(new CustomEvent('hsca:attempt-saved', { detail: null }));
+        } catch (e) {
+          // Ignore
+        }
       }
     });
 
@@ -1436,16 +1479,7 @@
       writeJson(STORAGE_KEYS.essayDrafts, drafts);
 
       var wc = countWords(text);
-      var test = TESTS[0];
-      var essayObj = null;
-      if (test && test.essays) {
-        for (var i = 0; i < test.essays.length; i++) {
-          if (test.essays[i].id === essayId) {
-            essayObj = test.essays[i];
-            break;
-          }
-        }
-      }
+      var essayObj = findEssayById(essayId);
       var wcVal = $('wc-val-' + essayId);
       var ccVal = $('cc-val-' + essayId);
       var badge = $('wc-badge-' + essayId);
@@ -1517,6 +1551,71 @@
       }
     });
   }
+
+  // =========================================================
+  // PUBLIC BRIDGE API (for study.js)
+  // =========================================================
+  function getGenreStats() {
+    var history = getHistory();
+    if (!history.length) {
+      return {
+        isBaseline: true,
+        sourceLabel: 'Hồ sơ chẩn đoán đầu vào (tham chiếu Test đầu vào H-SCA)',
+        genres: [
+          { category: 'Văn bản thông tin', correct: 5, total: 5, pct: 100 },
+          { category: 'Văn bản nghị luận xã hội', correct: 5, total: 7, pct: 71.4 },
+          { category: 'Văn bản nghệ thuật - Thơ', correct: 5, total: 8, pct: 62.5 }
+        ]
+      };
+    }
+
+    var map = {};
+    for (var i = 0; i < history.length; i++) {
+      var att = history[i];
+      var rows = att.breakdown || [];
+      for (var b = 0; b < rows.length; b++) {
+        var r = rows[b];
+        if (!map[r.category]) {
+          map[r.category] = { category: r.category, correct: 0, total: 0 };
+        }
+        map[r.category].correct += r.correct || 0;
+        map[r.category].total += r.total || 0;
+      }
+    }
+
+    var genres = Object.keys(map).map(function (cat) {
+      var item = map[cat];
+      var pct = item.total ? Math.round((item.correct / item.total) * 1000) / 10 : 0;
+      return {
+        category: item.category,
+        correct: item.correct,
+        total: item.total,
+        pct: pct
+      };
+    });
+
+    return {
+      isBaseline: false,
+      sourceLabel: 'Tổng hợp từ ' + history.length + ' lượt thi thử đã nộp',
+      genres: genres
+    };
+  }
+
+  window.HSCA_APP = {
+    startTestById: function (testId) {
+      clearDraft(testId);
+      startNewTest(testId);
+    },
+    getHistory: getHistory,
+    getTests: function () {
+      return TESTS;
+    },
+    getGenreStats: getGenreStats,
+    switchView: switchView,
+    refreshHome: renderHome,
+    openLightbox: openLightbox,
+    escapeHtml: escapeHtml
+  };
 
   // =========================================================
   // INIT
