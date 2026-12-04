@@ -12,6 +12,7 @@
     formsLevelFilter: 'all',
     vnSubTab: 'tu',
     activePassageId: null,
+    practiceSetByModule: {},
     gradedModules: {},
     radarSearch: '',
     radarModuleFilter: 'all',
@@ -103,7 +104,7 @@
       }
     }
 
-    var chkList = mod.checklist || [];
+    var chkList = mod.localLessons || [];
     var chkDone = 0;
     for (var c = 0; c < chkList.length; c++) {
       if (studyState.checklists[chkList[c].id]) chkDone += 1;
@@ -180,7 +181,7 @@
     var html = '';
     html += '<section class="study-hero">';
     html += '  <h1 class="home-title">Chuyên đề Đọc hiểu chuẩn H-SCA &amp; SPT</h1>';
-    html += '  <p class="home-lead">Tổng hợp hệ thống 8 chuyên đề từ giáo trình EMPIRE HSCA và PEDA EDU: bảng 20 dạng thơ, mô hình lập luận, bẫy kinh điển, luyện nhanh có tô sáng văn bản và checklist học liệu nguồn.</p>';
+    html += '  <p class="home-lead">Hệ thống 8 chuyên đề với nội dung học và bài tập tích hợp: bảng 20 dạng thơ, mô hình lập luận, bẫy kinh điển, luyện nhanh có tô sáng văn bản và checklist bài học tự lưu; tài liệu nguồn là tham khảo tùy chọn.</p>';
     html += '</section>';
 
     // Personalized Recommendation Banner
@@ -540,7 +541,7 @@
       { id: 'theory', label: 'Lý thuyết & Sơ đồ' },
       { id: 'traps', label: 'Trap Radar (' + (mod.traps || []).length + ')' },
       { id: 'practice', label: 'Luyện nhanh (' + prog.qTotal + ' câu)' },
-      { id: 'checklist', label: 'Checklist tài liệu gốc (' + prog.chkDone + '/' + prog.chkTotal + ')' }
+      { id: 'checklist', label: 'Checklist bài học (' + prog.chkDone + '/' + prog.chkTotal + ')' }
     ];
     for (var s = 0; s < subTabs.length; s++) {
       html += '<button type="button" class="study-subtab' + (ui.activeSubTab === subTabs[s].id ? ' is-active' : '') + '" data-action="switch-subtab" data-subtab="' + subTabs[s].id + '">' + escapeHtml(subTabs[s].label) + '</button>';
@@ -583,7 +584,11 @@
     } else if (ui.activeSubTab === 'practice') {
       html += renderPracticeTab(mod, studyState, prog);
     } else if (ui.activeSubTab === 'checklist') {
-      html += '<section class="checklist-list">';
+      html += '<section class="checklist-list"><h2 class="widget-heading">Checklist bài học tích hợp</h2><p>Nội dung dưới đây có sẵn trong web. Hoàn thành từng mục và đánh dấu để lưu tiến độ.</p>';
+      (mod.localLessons || []).forEach(function (lesson) {
+        html += '<div class="local-lesson-row"><label><input type="checkbox" data-action="toggle-checklist" data-chk-id="' + escapeHtml(lesson.id) + '"' + (studyState.checklists[lesson.id] ? ' checked' : '') + '> ' + escapeHtml(lesson.label) + '</label><button type="button" class="btn btn-outline btn-xs" data-action="switch-subtab" data-subtab="' + lesson.subTab + '">Mở bài học</button></div>';
+      });
+      html += '<details class="optional-materials"><summary>Học liệu nguồn tham khảo (tùy chọn)</summary>';
       for (var c = 0; c < mod.checklist.length; c++) {
         var chk = mod.checklist[c];
         var isChecked = Boolean(studyState.checklists[chk.id]);
@@ -599,7 +604,7 @@
         }
         html += '</div>';
       }
-      html += '</section>';
+      html += '</details></section>';
     }
 
     root.innerHTML = html;
@@ -608,7 +613,11 @@
   function renderPracticeTab(mod, studyState, prog) {
     var practice = mod.practice;
     if (!practice) return '';
-    var passages = practice.passages || [];
+    var bank = practice.questions || [];
+    var setCount = Math.ceil(bank.length / 10);
+    var setIndex = ui.practiceSetByModule[mod.id] || 0;
+    var setQuestions = bank.slice(setIndex * 10, (setIndex + 1) * 10);
+    var passages = (practice.passages || []).filter(function (p) { return setQuestions.some(function (q) { return q.passageId === p.id; }); });
     var activePassage = passages[0];
     for (var i = 0; i < passages.length; i++) {
       if (passages[i].id === ui.activePassageId) {
@@ -629,11 +638,16 @@
     html += '  <div class="test-actions">';
     html += '    <span class="timer-badge" id="study-timer-display">' + formatMmSs(ui.timerSecondsLeft) + '</span>';
     html += '    <button type="button" class="btn btn-outline btn-xs" data-action="toggle-practice-timer">' + (ui.timerRunning ? 'Tạm dừng' : 'Bắt đầu bấm giờ') + '</button>';
-    html += '    <button type="button" class="btn btn-primary btn-xs" data-action="grade-practice">Chấm &amp; Xem giải thích</button>';
+    html += '    <button type="button" class="btn btn-primary btn-xs" data-action="grade-practice">Tổng kết &amp; mở lời giải</button>';
     html += '    <button type="button" class="btn btn-ghost btn-xs" data-action="reset-practice">Làm lại</button>';
     html += '  </div>';
     html += '</div>';
 
+    if (setCount > 1) {
+      html += '<div class="practice-passage-tabs" role="group" aria-label="Chọn bộ luyện nhanh">';
+      for (var si = 0; si < setCount; si++) html += '<button type="button" class="filter-pill' + (si === setIndex ? ' is-active' : '') + '" data-action="pick-practice-set" data-set="' + si + '">Bộ ' + (si + 1) + ' · ' + Math.min(10, bank.length - si * 10) + ' câu</button>';
+      html += '</div>';
+    }
     if (passages.length > 1) {
       html += '<div class="practice-passage-tabs" role="tablist">';
       for (var p = 0; p < passages.length; p++) {
@@ -672,7 +686,7 @@
 
     // Right: Questions (filter by passage if >1 passage, or show all linked)
     html += '<div class="practice-questions-col">';
-    var allQs = practice.questions || [];
+    var allQs = setQuestions;
     var filteredQs = passages.length > 1
       ? allQs.filter(function (q) { return q.passageId === activePassage.id; })
       : allQs;
@@ -681,7 +695,7 @@
     for (var qi = 0; qi < filteredQs.length; qi++) {
       var q = filteredQs[qi];
       var picked = ansMap[q.id] || null;
-      var showAnswer = Boolean(picked && isGraded);
+      var showAnswer = Boolean(picked);
       var cardCls = 'practice-q-card';
       if (showAnswer) {
         cardCls += picked === q.answer ? ' is-correct' : ' is-wrong';
@@ -695,24 +709,21 @@
         var optKey = keys[ok];
         var cls = 'practice-opt-btn';
         if (picked === optKey) cls += ' is-selected';
-        if (isGraded) {
+        if (showAnswer) {
           if (optKey === q.answer) cls += ' is-right-ans';
           else if (picked === optKey && optKey !== q.answer) cls += ' is-wrong-ans';
         }
-        html += '<button type="button" class="' + cls + '" data-action="answer-practice-q" data-q-id="' + q.id + '" data-opt="' + optKey + '">';
+        html += '<button type="button" class="' + cls + '" data-action="answer-practice-q" data-q-id="' + q.id + '" data-opt="' + optKey + '"' + (picked ? ' disabled' : '') + '>';
         html += '  <span class="option-key">' + optKey + '</span><span>' + escapeHtml(q.options[optKey]) + '</span>';
         html += '</button>';
       }
 
-      if (isGraded || picked) {
-        if (isGraded) {
-          html += '<div class="practice-feedback">';
-          html += '  <p style="margin:0 0 6px;"><strong>Đáp án đúng: ' + escapeHtml(q.answer) + '</strong> — ' + escapeHtml(q.explanation) + '</p>';
-          if (q.distractorNote) {
-            html += '  <p style="margin:0; color: var(--warn);"><strong>Phân tích bẫy nhiễu:</strong> ' + escapeHtml(q.distractorNote) + '</p>';
-          }
-          html += '</div>';
-        }
+      if (picked) {
+        html += '<p class="practice-instant-result" role="status"><strong>' + (picked === q.answer ? 'Đúng' : 'Sai') + '</strong></p>';
+        html += '<details class="practice-feedback"' + (isGraded ? ' open' : '') + '><summary>Xem lời giải &amp; phân tích bẫy</summary>';
+        html += '<p><strong>Đáp án ' + escapeHtml(q.answer) + ':</strong> ' + escapeHtml(q.explanation) + '</p>';
+        if (q.distractorNote) html += '<p><strong>Phân tích phương án nhiễu:</strong> ' + escapeHtml(q.distractorNote) + '</p>';
+        html += '</details>';
       }
       html += '</article>';
     }
@@ -859,6 +870,10 @@
           if (window.HSCA_APP && window.HSCA_APP.startTestById) {
             window.HSCA_APP.startTestById(testId);
           }
+        } else if (action === 'pick-practice-set') {
+          ui.practiceSetByModule[mod.id] = parseInt(btn.getAttribute('data-set'), 10) || 0;
+          ui.activePassageId = null;
+          renderStudyDetail();
         } else if (action === 'pick-practice-passage') {
           ui.activePassageId = btn.getAttribute('data-passage-id');
           hideStudyFloatBtn();
@@ -868,19 +883,20 @@
           if (!stA.practiceAnswers[mod.id]) stA.practiceAnswers[mod.id] = {};
           var qId = btn.getAttribute('data-q-id');
           var opt = btn.getAttribute('data-opt');
+          if (stA.practiceAnswers[mod.id][qId]) return;
           stA.practiceAnswers[mod.id][qId] = opt;
           saveStudyState(stA);
+          if (window.HSCA_ANALYTICS) {
+            var single = {}; single[qId] = opt;
+            window.HSCA_ANALYTICS.syncPracticeResults(mod, single);
+          }
+          window.dispatchEvent(new CustomEvent('hsca:practice-graded', { detail: { moduleId: mod.id } }));
+          var scrollY = window.scrollY;
           renderStudyDetail();
+          window.scrollTo(0, scrollY);
         } else if (action === 'grade-practice') {
           ui.gradedModules[mod.id] = true;
           stopPracticeTimer();
-          var stG = loadStudyState();
-          var ansMapG = stG.practiceAnswers[mod.id] || {};
-          if (window.HSCA_ANALYTICS && typeof window.HSCA_ANALYTICS.syncPracticeResults === 'function') {
-            try {
-              window.HSCA_ANALYTICS.syncPracticeResults(mod, ansMapG);
-            } catch (errSyncP) {}
-          }
           try {
             window.dispatchEvent(new CustomEvent('hsca:practice-graded', { detail: { moduleId: mod.id } }));
           } catch (eEvt) {}

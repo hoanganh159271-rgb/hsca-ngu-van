@@ -1,125 +1,49 @@
-# Luyện thi HSCA Ngữ văn – ĐH Sư phạm TP.HCM (HCMUE)
+# H-SCA Ngữ văn · HCMUE
 
-Website tĩnh (thuần HTML5, CSS3, Vanilla JS ES6+, không cần build) mô phỏng phòng thi máy tính Đánh giá năng lực chuyên biệt môn Ngữ văn của Trường Đại học Sư phạm TP.HCM (HSCA - HCMUE), chạy trực tiếp trên GitHub Pages.
+Web tĩnh HTML/CSS/Vanilla JS, không npm, không build, không cần tải dữ liệu hay thư viện bên ngoài. Toàn bộ dữ liệu và sơ đồ SVG nằm trong repo. Có thể chạy trên GitHub Pages tại `/hsca-ngu-van/`.
 
-## Cấu trúc thư mục
+## Năm khu vực
+
+1. **Phòng thi thử:** luyện Đọc hiểu mặc định 30:00, 20 câu; thi Full 90 phút với 20 trắc nghiệm + hai tự luận. Giữ chỉnh cỡ chữ A−/18px/A+, tô sáng, gắn cờ, ảnh phóng to, Light/Dark, lưu và tiếp tục.
+2. **Chuyên đề Đọc hiểu:** 8 chuyên đề; lý thuyết và sơ đồ, Trap Radar, luyện nhanh, checklist. Bảng 20 dạng Thơ theo thứ tự yêu cầu, 4 cấu trúc/6 thao tác Nghị luận, ý kiến/bằng chứng, 12 dạng phá vỡ ngôn ngữ và BPTT. Chọn đáp án báo đúng/sai ngay; bấm mở lời giải để xem chi tiết. Một câu chỉ tính một lần trong lượt luyện, làm lại để mở lượt mới. 63 câu chuyên đề cũ được bảo tồn.
+3. **Phòng viết:** hai kịch bản A/B, đếm chữ có ngưỡng xanh/cảnh báo, đồng hồ độc lập 20/40 phút, dàn ý, ngữ liệu tích hợp và rubric 2,0/4,0. Điểm tự chấm chỉ là ước lượng; không chấm nội dung tự động.
+4. **Bản đồ năng lực & Sổ lỗi sai:** tổng hợp 3 nhóm Thông tin, Nghị luận, Thơ/Văn nghệ; lưu câu sai từ thi và luyện nhanh; đúng hai lượt liên tiếp để khắc phục; sao lưu JSON.
+5. **Lộ trình:** giữ nguyên 32 mục B00–B31, gồm khởi động và 31 buổi, ngày 04/12/2026–21/02/2027. Nhãn tuần 10 theo nguyên bản dù trải dài qua 21/02. Lọc, tìm kiếm, ghi chú, checkbox và nút mở nội dung phù hợp. B28/B29/B30 mở lần lượt Đề 01/02/03 ở chế độ 90 phút, không tự xóa bản nháp.
+
+## Ngân hàng đề và xuất xứ
+
+- **Đề 01:** giữ nguyên dữ liệu đang có trong repo.
+- **Đề 02:** bản luyện chuẩn hóa mở rộng theo SPT 2025. Giữ 10 câu từ ngân hàng cũ, bổ sung 2 câu AI, 2 câu thông tin và 6 câu truyện hiện đại tự biên soạn. Cấu trúc 7–7–6, tổng 20 câu; không gắn nhãn đây là nguyên bản đề chính thức. Mỗi câu giải thích lựa chọn đúng và từng phương án nhiễu. Số liệu trong văn bản rác vũ trụ là dữ kiện của ngữ liệu trích, không phải cập nhật hiện tại.
+- **Đề 03:** phối hợp ngữ liệu/câu hỏi đã có để thực chiến tổng hợp B30, ghi rõ đây là đề mô phỏng.
+- Bản 10 câu cũ được lưu trong `HSCA_LEGACY_TESTS` để giữ đúng ý nghĩa lịch sử và bản nháp trước nâng cấp.
+- Nội dung học/bài tập có sẵn trong web; các link Drive và tên handout/PDF trong lịch là tham khảo tùy chọn, không phải tệp đã nhập nguyên văn. Truyện mới và đề so sánh được ghi rõ tự biên soạn.
+
+## Cấu trúc
 
 ```text
-hsca-ngu-van/
-├── index.html                    # Giao diện 4 khu vực: Phòng thi thử, 8 Chuyên đề, Bản đồ năng lực, Tự luận
-├── css/
-│   └── style.css                 # Hỗ trợ Light / Dark mode và responsive desktop/tablet/mobile
-├── js/
-│   ├── app.js                    # Bộ máy thi thử, đồng hồ, highlight, localStorage, chấm & chẩn đoán
-│   └── study.js                  # Logic 8 chuyên đề đọc hiểu, radar bẫy, đồng bộ năng lực, sao lưu JSON
-├── data/
-│   ├── tests.js                  # Ngân hàng đề thi (mảng window.HSCA_TESTS: Đề 01 HSCA & Đề 02 SPT)
-│   └── reading-modules.js        # Dữ liệu 8 Chuyên đề Đọc hiểu (mảng window.HSCA_READING_MODULES)
-├── assets/
-│   └── images/
-│       ├── hsca-2025-dbscl.svg   # Sơ đồ sụt lún ĐBSCL (Đề 01 - HSCA 2025)
-│       └── spt-2025-rac-vu-tru.svg # Sơ đồ rác vũ trụ (Đề 02 - SPT 2025)
-├── .gitignore                    # Loại trừ thư mục source_pdfs/ khi push lên GitHub
-└── README.md
+index.html
+css/style.css
+data/tests.js              # Đề thi, bản cũ, rubric, kịch bản/dàn ý/ngữ liệu viết
+data/reading-modules.js    # 8 chuyên đề, 63 câu luyện, lý thuyết và checklist
+data/study-plan.js         # Toàn bộ lịch gốc B00–B31
+js/app.js                  # Phòng thi, phòng viết, công cụ đọc, giao diện
+js/study.js                # Chuyên đề và luyện nhanh
+js/analytics.js            # Năng lực, sổ lỗi sai, xuất/nhập JSON
+js/study-plan.js           # Lộ trình, ghi chú, tiến độ, điều hướng
+assets/images/             # SVG đi kèm đề thi
+tests/regression.cjs      # Kiểm tra dữ liệu và logic lưu trữ
 ```
 
-## Cách thêm đề mới (Đề 02, Đề 03...) vào `data/tests.js`
+## Dữ liệu trình duyệt
 
-Mở tệp `data/tests.js` và thêm một object mới vào mảng `window.HSCA_TESTS` theo mẫu cấu trúc sau:
+`localStorage` giữ lịch sử thi, bản nháp thi/tự luận, điểm tự chấm, sổ lỗi sai, tô sáng, checkbox chuyên đề và tiến độ lộ trình. Vào **Bản đồ năng lực & Sổ lỗi sai** để xuất/nhập `.json` (hỗ trợ bản sao lưu v2 và v3). Khi nhập, hệ thống kiểm tra toàn bộ tệp trước khi ghi và hoàn tác nếu hết dung lượng. Các khóa có trong bản sao lưu thay thế mục tương ứng; mục khác trên máy được giữ.
 
-```js
-window.HSCA_TESTS.push({
-  id: "hsca-2025-de-02",
-  code: "Đề 02",
-  title: "Tên đề thi – Phần I: Đọc hiểu (20 câu)",
-  subtitle: "Mô tả ngắn gọn về đề thi",
-  defaultMinutes: 30,
-  timeOptions: [25, 30, 45, 0], // 0 = Không giới hạn
-  totalQuestions: 20,
-  passages: [
-    {
-      id: "nl1",
-      label: "Ngữ liệu 1",
-      shortLabel: "Ngữ liệu 1 (Câu 1–5)",
-      category: "Văn bản thông tin",
-      questionRange: [1, 5],
-      instruction: "Thí sinh đọc văn bản và lựa chọn một phương án đúng theo yêu cầu từ câu 1 đến câu 5.",
-      title: null, // hoặc chuỗi nhan đề nếu có
-      blocks: [
-        { type: "paragraph", text: "Nội dung đoạn văn..." },
-        // Nếu có hình minh họa:
-        // { type: "figure", src: "assets/images/ten-hinh.png", alt: "...", caption: "..." }
-        // Nếu là thơ:
-        // { type: "stanza", lines: ["Dòng 1", "Dòng 2", "Dòng 3", "Dòng 4"] }
-      ],
-      source: "(Nguồn trích dẫn)"
-    }
-    // Thêm Ngữ liệu 2 (nl2) và Ngữ liệu 3 (nl3)...
-  ],
-  questions: [
-    {
-      id: 1,
-      passageId: "nl1",
-      prompt: "Nội dung câu hỏi?",
-      // quote: ["Dòng trích dẫn 1", "Dòng trích dẫn 2"], // tùy chọn
-      options: { A: "...", B: "...", C: "...", D: "..." },
-      answer: "A",
-      explanation: "Giải thích đáp án..."
-    }
-    // Câu 2 đến Câu 20...
-  ],
-  essays: [] // Tùy chọn cho phần tự luận tham khảo
-});
+Không có máy chủ hay đồng bộ tài khoản. Hai trình duyệt/máy khác nhau cần chuyển tệp sao lưu. Xóa dữ liệu trang của trình duyệt sẽ xóa tiến độ nếu chưa sao lưu.
+
+## Kiểm tra
+
+```sh
+node tests/regression.cjs
 ```
 
-## Cách thêm câu hỏi / ngữ liệu mới vào `data/reading-modules.js`
-
-Mở tệp `data/reading-modules.js` và tìm đúng đối tượng chuyên đề trong mảng `window.HSCA_READING_MODULES` (ví dụ `id: "cd1-tho"`):
-
-1. Nếu có **ngữ liệu đọc mới**, thêm vào mảng `practice.passages`:
-```js
-{
-  id: "cd1-p7",
-  title: "TÊN BÀI THƠ / VĂN BẢN — Tác giả",
-  source: "(Nguồn trích dẫn)",
-  paragraphs: ["Đoạn hoặc khổ 1...", "Đoạn hoặc khổ 2..."]
-}
-```
-2. Thêm **câu hỏi trắc nghiệm** tương ứng vào mảng `practice.questions`:
-```js
-{
-  id: 9,
-  passageId: "cd1-p7",
-  level: "Thông hiểu",
-  prompt: "Nội dung câu hỏi?",
-  options: { A: "...", B: "...", C: "...", D: "..." },
-  answer: "B",
-  explanation: "Giải thích đáp án đúng...",
-  distractorNote: "Phân tích bẫy nhiễu của phương án sai..."
-}
-```
-3. Để bổ sung tài liệu PDF / link Google Drive vào **Checklist học liệu nguồn**, thêm phần tử vào mảng `checklist`:
-```js
-{ id: "cd1-chk-5", label: "Tên tài liệu", source: "EMPIRE / PEDA", defaultUrl: "https://drive.google.com/..." }
-```
-
-## Sao lưu & Khôi phục tiến độ (Export / Import JSON)
-
-Toàn bộ lịch sử làm bài (`hsca_history_v1`), bản nháp Tự luận và tiến độ 8 Chuyên đề (`hsca_study_v1`) lưu trực tiếp trong `localStorage` của trình duyệt. Vào tab **Bản đồ năng lực & Chống bẫy** → chọn **Xuất sao lưu JSON** để lưu tệp `.json` dự phòng hoặc **Nhập từ JSON** để khôi phục trên máy khác.
-
-## Chạy kiểm tra cục bộ
-
-Mở terminal tại thư mục dự án và chạy:
-
-```bash
-python -m http.server 8765
-```
-
-Sau đó truy cập `http://localhost:8765/`.
-
-## Bật GitHub Pages
-
-1. Push toàn bộ thư mục này lên nhánh `main` của repository trên GitHub.
-2. Vào **Settings** → **Pages** trên repository GitHub.
-3. Tại mục **Build and deployment**, chọn **Source: Deploy from a branch**, chọn nhánh `main` và thư mục `/ (root)`, rồi bấm **Save**.
-4. Chờ 1–2 phút và mở đường dẫn GitHub Pages được cấp.
+Mở `index.html` hoặc dùng máy chủ tĩnh bất kỳ. Tất cả script, stylesheet và ảnh dùng đường dẫn `./...`. GitHub Pages dùng nhánh `main`, thư mục `/ (root)`; không có bước npm/build.

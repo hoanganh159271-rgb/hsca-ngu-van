@@ -3308,3 +3308,53 @@ mark.user-hl:hover {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Five main destinations, with readable wrapping on smaller screens. */
+.header-inner { flex-wrap: wrap; }
+.main-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nav-tab { white-space: normal; font-size: .875rem; min-height: 48px; }
+.view:not([hidden]) { animation: reveal-view 160ms ease-out; }
+@keyframes reveal-view { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.plan-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 24px 0; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); }
+.plan-overview h2 { font-size: 1.15rem; margin: 6px 0 14px; }
+.plan-overview p { color: var(--ink-secondary); }
+.plan-overview strong { font-size: 1.2rem; }
+.plan-select { display: block; margin-top: 6px; padding: 10px 32px 10px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.plan-stage { margin-block: 30px; }
+.plan-stage > .section-head { align-items: baseline; gap: 16px; }
+.plan-stage > .section-head > span { white-space: nowrap; color: var(--ink-secondary); }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.plan-card h3, .plan-card p { margin: 0; }
+.plan-card h3 { font-size: 1.15rem; line-height: 1.5; }
+.plan-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; }
+.plan-status { background: var(--surface-subtle); border-radius: 6px; padding: 4px 10px; font-size: .875rem; }
+.plan-date { color: var(--ink-secondary); }
+.plan-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-card.is-done { border-color: var(--ok-border); }
+.plan-card.is-done .plan-status { color: var(--ok); background: var(--ok-bg); }
+.plan-card.is-today { border-color: var(--accent); }
+.plan-card.is-today .plan-status { color: var(--accent); background: var(--accent-subtle); }
+.plan-card.is-overdue .plan-status { color: var(--warn); background: var(--warn-bg); }
+.plan-complete { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 12px; cursor: pointer; }
+.plan-complete input, .local-lesson-row input { accent-color: var(--accent); width: 18px; height: 18px; }
+.plan-note-label { font-size: .875rem; font-weight: 600; }
+.plan-note { width: 100%; resize: vertical; min-height: 85px; padding: 12px; font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: var(--bg); border-radius: var(--radius-sm); }
+.local-lesson-row { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 16px; margin-block: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.optional-materials { margin-top: 24px; }
+.optional-materials summary, .practice-feedback summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 8px; }
+.practice-opt-btn:disabled { cursor: default; opacity: 1; }
+.is-correct .practice-instant-result { color: var(--ok); }
+.is-wrong .practice-instant-result { color: var(--danger); }
+.essay-total-score { background: var(--accent-subtle); padding: 18px; border-radius: var(--radius-md); font-weight: 700; }
+.error-passage-figure img { width: 100%; max-height: 480px; object-fit: contain; }
+@media (max-width: 800px) {
+  .plan-overview, .plan-grid { grid-template-columns: 1fr; }
+  .main-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-tab:last-child { grid-column: 1 / -1; }
+  .plan-card { padding: 18px; }
+  .plan-stage > .section-head { flex-wrap: wrap; }
+  .local-lesson-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .view:not([hidden]) { animation: none; } }
+.essay-reference { white-space: pre-wrap; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.85; padding: 18px; }

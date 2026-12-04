@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Luyện thi HSCA Ngữ văn – ĐH Sư phạm TP.HCM (HCMUE)</title>
   <meta name="description" content="Phòng luyện thi Đánh giá năng lực chuyên biệt môn Ngữ văn Đại học Sư phạm TP.HCM (HSCA - HCMUE) chuẩn phòng thi máy tính.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
@@ -43,6 +40,7 @@
           <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar">
             Bản đồ năng lực &amp; Sổ lỗi sai
           </button>
+          <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan">Lộ trình 10 tuần</button>
         </nav>
 
         <div class="header-actions">
@@ -276,7 +274,7 @@
         <section class="essay-intro">
           <h1 class="home-title">Phòng viết Tự luận H-SCA</h1>
           <p class="home-lead">
-            Không gian luyện viết thực chiến đoạn 200 chữ và bài 600 chữ theo 2 kịch bản đề (Truyền thống &amp; Đảo dạng GDPT 2018), đồng hồ bấm giờ độc lập và bảng kiểm tự chấm điểm chuẩn EMPIRE.
+            Không gian luyện viết thực chiến đoạn 200 chữ và bài 600 chữ theo 2 kịch bản đề (Truyền thống &amp; Đảo dạng GDPT 2018), đồng hồ bấm giờ độc lập và bảng kiểm tự chấm điểm theo thang 2,0 và 4,0.
           </p>
         </section>
 
@@ -301,6 +299,8 @@
     <main id="view-radar" class="view view-radar" hidden aria-label="Bản đồ năng lực và Sổ lỗi sai">
       <div id="radar-root" class="wrap radar-container"></div>
     </main>
+
+    <main id="view-plan" class="view view-plan" hidden aria-label="Lộ trình 10 tuần"><div id="study-plan-root" class="wrap study-container"></div></main>
 
     <!-- MODAL PHÓNG TO HÌNH MINH HỌA (LIGHTBOX) -->
     <div id="lightbox-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
@@ -348,8 +348,10 @@
 
   <script src="./data/tests.js"></script>
   <script src="./data/reading-modules.js"></script>
+  <script src="./data/study-plan.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/study.js"></script>
   <script src="./js/analytics.js"></script>
+  <script src="./js/study-plan.js"></script>
 </body>
 </html>

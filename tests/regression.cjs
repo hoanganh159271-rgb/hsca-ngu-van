@@ -1,0 +1,198 @@
+/* No dependencies. Run: node tests/regression.cjs */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+class MemoryStorage {
+  constructor(seed = {}) { this.values = new Map(Object.entries(seed)); this.failKey = null; }
+  get length() { return this.values.size; }
+  key(i) { return [...this.values.keys()][i] ?? null; }
+  getItem(k) { return this.values.get(k) ?? null; }
+  setItem(k, v) {
+    if (k === this.failKey) { this.failKey = null; throw new Error('quota'); }
+    this.values.set(k, String(v));
+  }
+  removeItem(k) { this.values.delete(k); }
+}
+function environment(seed) {
+  const elements = new Map();
+  class Element {
+    constructor(id = '') { this.id = id; this.attrs = {}; this.listeners = {}; this.style = { setProperty() {} }; this.classList = { add() {}, remove() {}, toggle() {} }; this.hidden = true; this.value = ''; this.innerHTML = ''; this.textContent = ''; }
+    addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+    getAttribute(k) { return this.attrs[k] ?? null; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    removeAttribute(k) { delete this.attrs[k]; }
+    querySelectorAll() { return []; }
+    querySelector() { return null; }
+    contains() { return true; }
+    scrollIntoView() {}
+    appendChild() {}
+    removeChild() {}
+    click() {}
+    remove() {}
+  }
+  for (const match of read('index.html').matchAll(/\bid="([^"]+)"/g)) elements.set(match[1], new Element(match[1]));
+  const document = {
+    getElementById: id => elements.get(id) || null,
+    querySelectorAll: () => [], querySelector: () => null,
+    createElement: () => new Element(), addEventListener() {},
+    documentElement: new Element(), body: new Element()
+  };
+  const storage = new MemoryStorage(seed), events = new Map(), intervals = new Map();
+  let timer = 0;
+  const window = { scrollTo() {}, scrollY: 0, innerWidth: 1280, confirm: () => true, alert() {}, addEventListener: (type, fn) => { if (!events.has(type)) events.set(type, []); events.get(type).push(fn); }, dispatchEvent: e => (events.get(e.type) || []).forEach(fn => fn(e)) };
+  const ctx = { window, document, localStorage: storage, navigator: {}, console, Blob, URL, Intl, Date, CustomEvent: class { constructor(type, args) { this.type = type; Object.assign(this, args); } }, setTimeout: () => 1, setInterval: fn => { intervals.set(++timer, fn); return timer; }, clearInterval: id => intervals.delete(id) };
+  vm.createContext(ctx);
+  for (const file of ['data/tests.js', 'data/reading-modules.js', 'data/study-plan.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
+  function click(rootId, action, attrs = {}) {
+    const button = { getAttribute: key => ({ 'data-action': action, ...attrs }[key] ?? null) };
+    const target = { closest: selector => selector === 'button[data-action]' ? button : null };
+    for (const fn of elements.get(rootId).listeners.click || []) fn({ target });
+  }
+  return { ...ctx, elements, storage, intervals, click };
+}
+const env = environment(), w = env.window;
+let checks = 0;
+function check(name, fn) { fn(); checks++; console.log('✓ ' + name); }
+check('All scripts load together and all literal DOM IDs exist', () => {
+  const html = read('index.html');
+  for (const file of ['js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) {
+    for (const m of read(file).matchAll(/\$\('([^']+)'\)/g)) {
+      if (['study-search-input', 'study-import-file', 'radar-search-input', 'study-passage-body', 'study-timer-display', 'study-module-grid-wrap', 'radar-trap-grid-wrap', 'essay-total-score', 'plan-save-status', 'plan-sessions'].includes(m[1])) continue;
+      assert.ok(html.includes('id="' + m[1] + '"'), file + ': missing #' + m[1]);
+    }
+  }
+});
+check('Three 20-question exams, A/B/C/D, ranges, explanations and two essays', () => {
+  assert.equal(w.HSCA_TESTS.length, 3);
+  for (const test of w.HSCA_TESTS) {
+    assert.equal(test.totalQuestions, 20); assert.equal(test.questions.length, 20);
+    assert.equal(test.defaultMinutes, 30); assert.equal(test.passages.length, 3); assert.equal(test.essays.length, 2);
+    assert.equal(new Set(test.questions.map(q => q.id)).size, 20);
+    for (let i = 0; i < 20; i++) {
+      const q = test.questions[i]; assert.equal(q.id, i + 1);
+      assert.equal(Object.keys(q.options).sort().join(''), 'ABCD'); assert.match(q.answer, /^[ABCD]$/);
+      const ps = test.passages.find(p => p.id === q.passageId); assert.ok(ps);
+      assert.ok(q.id >= ps.questionRange[0] && q.id <= ps.questionRange[1]);
+      assert.ok(q.explanation.length > 50 && q.distractorNote.length > 50);
+    }
+  }
+  assert.equal(w.HSCA_TESTS[1].passages.map(p => p.questionRange.join('-')).join(','), '1-7,8-14,15-20');
+  for (const q of w.HSCA_TESTS[1].questions) for (const opt of 'ABCD') if (opt !== q.answer) assert.ok(q.distractorNote.includes(opt + ':'));
+});
+check('Eight modules retain 63 practice questions and exactly 20 poetry forms', () => {
+  assert.equal(w.HSCA_READING_MODULES.length, 8);
+  assert.equal(w.HSCA_READING_MODULES.reduce((n, m) => n + m.practice.questions.length, 0), 63);
+  const forms = w.HSCA_READING_MODULES[0].visualWidget.forms;
+  assert.equal(forms.length, 20);
+  assert.equal(forms.filter(f => f.level === 'Nhận biết').length, 6);
+  assert.equal(forms.filter(f => f.level === 'Thông hiểu').length, 9);
+  assert.equal(forms.filter(f => f.level === 'Vận dụng').length, 5);
+  assert.equal(forms[1].name, 'Nhân vật trữ tình'); assert.equal(forms[19].name, 'So sánh điểm nhìn');
+  for (const mod of w.HSCA_READING_MODULES) {
+    assert.ok(mod.traps.length && mod.localLessons.length === 3);
+    for (const q of mod.practice.questions) assert.ok(mod.practice.passages.some(p => p.id === q.passageId));
+  }
+});
+check('Exact rubric weights, totals and both writing scenarios', () => {
+  assert.equal(w.HSCA_ESSAY_RUBRICS.cau1.items.map(x => x.maxScore).join(','), '.25,.25,1,.25,.25'.replaceAll(',.', ',0.').replace(/^\./, '0.'));
+  assert.equal(w.HSCA_ESSAY_RUBRICS.cau2.items.map(x => x.maxScore).join(','), '0.25,0.5,2,0.5,0.25,0.5');
+  for (const r of Object.values(w.HSCA_ESSAY_RUBRICS)) assert.equal(r.items.reduce((n, x) => n + x.maxScore, 0), r.totalMax);
+  assert.equal(w.HSCA_ESSAY_SCENARIOS.scenarioB.slots.c2.outlines.length, 2);
+  assert.ok(w.HSCA_ESSAY_SCENARIOS.scenarioB.slots.c2.prompts.some(p => p.id === 'local-compare-600'));
+});
+check('All 32 original sessions, dates, times, codes and destination modules', () => {
+  const plan = w.HSCA_STUDY_PLAN;
+  assert.equal(plan.length, 32);
+  const dates = '2026-12-04,2026-12-08,2026-12-10,2026-12-13,2026-12-15,2026-12-17,2026-12-20,2026-12-22,2026-12-24,2026-12-27,2026-12-29,2026-12-31,2027-01-03,2027-01-05,2027-01-07,2027-01-10,2027-01-12,2027-01-14,2027-01-17,2027-01-19,2027-01-21,2027-01-24,2027-01-26,2027-01-28,2027-01-31,2027-02-02,2027-02-04,2027-02-07,2027-02-09,2027-02-11,2027-02-18,2027-02-21'.split(',');
+  plan.forEach((s, i) => {
+    assert.equal(s.id, 'B' + String(i).padStart(2, '0')); assert.equal(s.date, dates[i]);
+    assert.equal(s.time, i === 0 ? '19:30 - 20:30' : (i <= 27 && i % 3 === 0) || i === 31 ? '09:00 - 11:00' : '19:30 - 21:00');
+    assert.equal(s.completed, false); assert.equal(s.note, '');
+    if (s.actionTab === 'modules') assert.ok(w.HSCA_READING_MODULES[s.actionModuleId - 1]);
+  });
+});
+check('Local script, stylesheet and image assets resolve beneath a Pages subpath', () => {
+  const html = read('index.html');
+  for (const m of html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)) {
+    if (!m[1]) continue; assert.ok(m[1].startsWith('./'), m[1]); assert.ok(fs.existsSync(path.join(root, m[1])));
+  }
+  for (const test of w.HSCA_TESTS) for (const p of test.passages) for (const b of p.blocks) if (b.type === 'figure') { assert.ok(b.src.startsWith('./')); assert.ok(fs.existsSync(path.join(root, b.src))); }
+});
+check('Instant wrong answer enters log once; repeated grading cannot fake recovery', () => {
+  const mod = w.HSCA_READING_MODULES[0], q = mod.practice.questions[0];
+  const attrs = { 'data-q-id': String(q.id), 'data-opt': q.answer === 'A' ? 'B' : 'A' };
+  env.click('study-detail-root', 'answer-practice-q', attrs);
+  const key = 'study:' + mod.id + ':q' + q.id;
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].wrongCount, 1);
+  env.click('study-detail-root', 'grade-practice'); env.click('study-detail-root', 'grade-practice');
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].wrongCount, 1);
+  env.click('study-detail-root', 'answer-practice-q', { ...attrs, 'data-opt': q.answer });
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].consecutiveCorrect, 0);
+  env.click('study-detail-root', 'reset-practice');
+  env.click('study-detail-root', 'answer-practice-q', { ...attrs, 'data-opt': q.answer });
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].consecutiveCorrect, 1);
+  env.click('study-detail-root', 'reset-practice');
+  env.click('study-detail-root', 'answer-practice-q', { ...attrs, 'data-opt': q.answer });
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].status, 'resolved');
+});
+check('Wrong retry resets streak; two correct error-quiz rounds resolve it', () => {
+  const mod = w.HSCA_READING_MODULES[1], q = mod.practice.questions[0], key = 'study:' + mod.id + ':q' + q.id;
+  const wrong = q.answer === 'A' ? 'B' : 'A';
+  w.HSCA_ANALYTICS.syncPracticeResults(mod, { [q.id]: wrong });
+  env.click('radar-root', 'start-error-quiz');
+  env.click('radar-root', 'pick-error-quiz-opt', { 'data-opt': q.answer });
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].consecutiveCorrect, 1);
+  env.click('radar-root', 'start-error-quiz'); env.click('radar-root', 'pick-error-quiz-opt', { 'data-opt': wrong });
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].consecutiveCorrect, 0);
+  for (let i = 0; i < 2; i++) { env.click('radar-root', 'start-error-quiz'); env.click('radar-root', 'pick-error-quiz-opt', { 'data-opt': q.answer }); }
+  assert.equal(w.HSCA_ANALYTICS.getErrorLog()[key].status, 'resolved');
+});
+check('Backup round trip includes plan, essays, scores, draft, highlights and history', () => {
+  env.storage.setItem('hsca_study_plan_v1', JSON.stringify({ B00: { completed: true, note: 'Đã học' } }));
+  env.storage.setItem('hsca_essay_drafts_v1', JSON.stringify({ 'essay-1': 'Bài viết thử' }));
+  env.storage.setItem('hsca_essay_scores_v1', JSON.stringify({ 'essay-1': { text: 'Bài viết thử', score: 1.75, maxScore: 2 } }));
+  w.HSCA_APP.startTestById(w.HSCA_TESTS[0].id, 'full90');
+  const backup = JSON.parse(JSON.stringify(w.HSCA_ANALYTICS.buildBackup()));
+  for (const key of ['hsca_study_plan_v1', 'hsca_essay_drafts_v1', 'hsca_essay_scores_v1', 'hsca_history_v1', 'hsca_error_log_v1', 'hsca_study_v1', 'hsca_draft_v1_hsca-2025-minh-hoa']) assert.ok(backup.data[key]);
+  const fresh = environment(); fresh.window.HSCA_ANALYTICS.restoreBackup(backup);
+  for (const [key, value] of Object.entries(backup.data)) assert.equal(fresh.storage.getItem(key), value);
+});
+check('Malformed backup never partially writes; quota failure rolls back', () => {
+  const fresh = environment(), api = fresh.window.HSCA_ANALYTICS;
+  const before = JSON.stringify([...fresh.storage.values]);
+  assert.throws(() => api.restoreBackup({ app: 'hsca-ngu-van', version: 3, data: { hsca_theme: 'dark', hsca_study_plan_v1: '[]' } }));
+  assert.equal(JSON.stringify([...fresh.storage.values]), before);
+  assert.throws(() => api.restoreBackup({ app: 'hsca-ngu-van', version: 3, data: { hsca_study_v1: JSON.stringify({ highlights: { invalid: {} } }) } }));
+  assert.equal(JSON.stringify([...fresh.storage.values]), before);
+  fresh.storage.failKey = 'hsca_study_plan_v1';
+  assert.throws(() => api.restoreBackup({ app: 'hsca-ngu-van', version: 3, data: { hsca_theme: 'dark', hsca_study_plan_v1: '{"B00":{"completed":true,"note":""}}' } }));
+  assert.equal(JSON.stringify([...fresh.storage.values]), before);
+});
+check('Legacy ten-question history, draft and error entries retain old numbering', () => {
+  const seed = {
+    hsca_history_v1: JSON.stringify([{ testId: 'spt-2025-chinh-thuc', totalQuestions: 10 }]),
+    hsca_draft_v1_spt_ignored: '{}',
+    'hsca_draft_v1_spt-2025-chinh-thuc': JSON.stringify({ testId: 'spt-2025-chinh-thuc', answers: { 6: 'B' } }),
+    hsca_error_log_v1: JSON.stringify({ 'exam:spt-2025-chinh-thuc:q6': { key: 'exam:spt-2025-chinh-thuc:q6', answer: 'B' } })
+  };
+  const fresh = environment(seed);
+  assert.equal(fresh.window.HSCA_APP.getHistory()[0].testId, 'spt-2025-legacy-10');
+  assert.equal(JSON.parse(fresh.storage.getItem('hsca_draft_v1_spt-2025-legacy-10')).answers[6], 'B');
+  assert.ok(fresh.window.HSCA_ANALYTICS.getErrorLog()['exam:spt-2025-legacy-10:q6']);
+});
+check('Full90 timeout submits once and keeps essay text in immutable history snapshot', () => {
+  const fresh = environment(), test = fresh.window.HSCA_TESTS[1];
+  fresh.window.HSCA_APP.startTestById(test.id, 'full90');
+  const ta = { value: 'Nội dung bài đã nộp.', getAttribute: k => ({ 'data-exam-essay-id': test.essays[0].id, 'data-slot': 'c1' }[k]) };
+  for (const fn of fresh.elements.get('exam-essay-workspace').listeners.input) fn({ target: { closest: () => ta } });
+  assert.equal(fresh.elements.get('exam-timer-text').textContent, '90:00');
+  for (let i = 0; i < 5401; i++) for (const fn of [...fresh.intervals.values()]) fn();
+  const history = fresh.window.HSCA_APP.getHistory();
+  assert.equal(history.length, 1); assert.equal(history[0].timedOut, true); assert.equal(history[0].totalQuestions, 20);
+  assert.equal(history[0].essays[test.essays[0].id], 'Nội dung bài đã nộp.');
+  assert.equal(fresh.window.HSCA_ANALYTICS.getErrorLog()['exam:' + test.id + ':q20'].status, 'active');
+});
+console.log(`\n${checks} regression checks passed.`);

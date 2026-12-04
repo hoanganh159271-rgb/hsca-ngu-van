@@ -115,6 +115,8 @@
     for (var i = 0; i < TESTS.length; i++) {
       if (TESTS[i].id === testId) return TESTS[i];
     }
+    var legacy = window.HSCA_LEGACY_TESTS || [];
+    for (var j = 0; j < legacy.length; j++) if (legacy[j].id === testId) return legacy[j];
     return TESTS[0] || null;
   }
 
@@ -215,12 +217,14 @@
     if ($('view-study')) $('view-study').hidden = viewName !== 'study';
     if ($('view-study-detail')) $('view-study-detail').hidden = viewName !== 'study-detail';
     if ($('view-radar')) $('view-radar').hidden = viewName !== 'radar';
+    if ($('view-plan')) $('view-plan').hidden = viewName !== 'plan';
 
     var activeTabKey = viewName === 'study-detail' ? 'study' : viewName;
     var tabs = document.querySelectorAll('.nav-tab');
     for (var i = 0; i < tabs.length; i++) {
       var navTarget = tabs[i].getAttribute('data-nav');
       tabs[i].classList.toggle('is-active', navTarget === activeTabKey);
+      tabs[i].setAttribute('aria-current', navTarget === activeTabKey ? 'page' : 'false');
     }
 
     if (!isExam) {
@@ -337,6 +341,7 @@
       html += '</article>';
     }
 
+    if (getDraft('spt-2025-legacy-10')) html += '<article class="test-card"><h3>Tiếp tục Đề 02 bản cũ (10 câu)</h3><p>Bản nháp trước nâng cấp được giữ nguyên.</p><button type="button" class="btn btn-outline" data-action="resume-test" data-test-id="spt-2025-legacy-10">Tiếp tục bản nháp cũ</button></article>';
     container.innerHTML = html;
     renderHistoryPanel();
   }
@@ -393,6 +398,7 @@
     state.activePassageId = test.passages[0].id;
     state.draft = {
       testId: test.id,
+      dataVersion: 2,
       mode: mode,
       activePart: 'reading',
       durationSeconds: mins > 0 ? mins * 60 : 0,
@@ -462,7 +468,7 @@
 
     var html = '<div class="wrap exam-essay-inner">';
     html += '<div class="exam-essay-head">';
-    html += '  <div><h2 class="section-title">Phần II: Thực hành viết Tự luận (Thời gian khuyến nghị: 60 phút)</h2><p class="questions-hint">Bài viết được tự động lưu nháp trong bài thi và đồng bộ sang Phòng viết Tự luận để bạn dùng Bảng kiểm EMPIRE tự chấm điểm sau khi nộp bài.</p></div>';
+    html += '  <div><h2 class="section-title">Phần II: Thực hành viết Tự luận (Thời gian khuyến nghị: 60 phút)</h2><p class="questions-hint">Bài viết được tự động lưu nháp trong bài thi và đồng bộ sang Phòng viết Tự luận để bạn dùng bảng kiểm thang 2,0 và 4,0 tự chấm điểm sau khi nộp bài.</p></div>';
     html += '  <button type="button" class="btn btn-outline btn-sm" id="btn-back-to-reading">Quay lại Phần I: Đọc hiểu</button>';
     html += '</div>';
 
@@ -1001,16 +1007,20 @@
     var essayWordCounts = {};
     if (state.draft.mode === 'full90' && state.draft.essays) {
       var savedEssayDrafts = readJson(STORAGE_KEYS.essayDrafts, {});
+      var previousRubrics = readJson(STORAGE_KEYS.essayRubric, {});
       var eKeys = Object.keys(state.draft.essays);
       for (var ek = 0; ek < eKeys.length; ek++) {
         var eid = eKeys[ek];
         var txt = state.draft.essays[eid] || '';
         essayWordCounts[eid] = countWords(txt);
-        if (txt.trim()) {
-          savedEssayDrafts[eid] = txt;
-        }
+        if (savedEssayDrafts[eid] !== txt) delete previousRubrics[eid];
+        savedEssayDrafts[eid] = txt;
       }
       writeJson(STORAGE_KEYS.essayDrafts, savedEssayDrafts);
+      writeJson(STORAGE_KEYS.essayRubric, previousRubrics);
+      for (var esi = 0; esi < (test.essays || []).length; esi++) {
+        saveEssayAssessment(test.essays[esi].id, esi === 0 ? 'c1' : 'c2');
+      }
     }
 
     var attempt = {
@@ -1027,6 +1037,7 @@
       answers: Object.assign({}, state.draft.answers),
       flagged: Object.assign({}, state.draft.flagged),
       essayWordCounts: essayWordCounts,
+      essays: Object.assign({}, state.draft.essays || {}),
       breakdown: test.passages.map(function (ps) {
         return breakdownMap[ps.id];
       })
@@ -1312,6 +1323,26 @@
     return (Math.round(num * 100) / 100).toFixed(2).replace('.', ',');
   }
 
+  function saveEssayAssessment(essayId, slotKey) {
+    var scores = readJson('hsca_essay_scores_v1', {});
+    var drafts = readJson(STORAGE_KEYS.essayDrafts, {});
+    var checked = (readJson(STORAGE_KEYS.essayRubric, {})[essayId] || {});
+    var rubric = window.HSCA_ESSAY_RUBRICS[slotKey === 'c1' ? 'cau1' : 'cau2'];
+    scores[essayId] = { text: drafts[essayId] || '', words: countWords(drafts[essayId] || ''), score: computeRubricScore(rubric, checked), maxScore: rubric.totalMax, checked: checked, updatedAt: new Date().toISOString() };
+    writeJson('hsca_essay_scores_v1', scores);
+    updateEssayTotal();
+  }
+
+  function updateEssayTotal() {
+    var checked = readJson(STORAGE_KEYS.essayRubric, {}), total = 0;
+    var cards = document.querySelectorAll('#essay-list .essay-card[data-prompt-id]');
+    for (var i = 0; i < cards.length; i++) {
+      var def = window.HSCA_ESSAY_RUBRICS[cards[i].getAttribute('data-slot-key') === 'c1' ? 'cau1' : 'cau2'];
+      total += computeRubricScore(def, checked[cards[i].getAttribute('data-prompt-id')] || {});
+    }
+    if ($('essay-total-score')) $('essay-total-score').textContent = 'Tự luận tự ước lượng: ' + formatViDecimal(total) + ' / 6,00 điểm';
+  }
+
   function renderEssaySlotCard(slot, rubricDef, drafts, rubricState) {
     var stateSlotKey = state.essayScenario + '_' + slot.slotKey;
     var selectedPromptId = state.selectedPromptBySlot[stateSlotKey] || (slot.prompts[0] && slot.prompts[0].id);
@@ -1349,6 +1380,7 @@
 
     html += '  <p class="module-source-line">Nguồn đề: ' + escapeHtml(activePrompt.source) + '</p>';
     html += '  <p class="essay-prompt">' + escapeHtml(activePrompt.prompt) + '</p>';
+    if (activePrompt.referenceText) html += '<details class="essay-outline-box" open><summary>Ngữ liệu tích hợp</summary><div class="essay-reference">' + escapeHtml(activePrompt.referenceText) + '</div></details>';
     if (activePrompt.tips) {
       html += '  <p class="essay-tips-line"><strong>Gợi ý nhanh:</strong> ' + escapeHtml(activePrompt.tips) + '</p>';
     }
@@ -1474,12 +1506,15 @@
     }
     html += '</section>';
 
+    html += '<p id="essay-total-score" class="essay-total-score" role="status"></p>';
+    html += '<p class="module-source-line">Đánh dấu từng tiêu chí để ước lượng điểm. Hệ thống lưu bài viết và điểm tự chấm; chất lượng lập luận cần được bạn hoặc giáo viên đối chiếu.</p>';
     html += '<div class="essay-studio-cards">';
     html += renderEssaySlotCard(activeScenario.slots.c1, rubrics.cau1, drafts, rubricState);
     html += renderEssaySlotCard(activeScenario.slots.c2, rubrics.cau2, drafts, rubricState);
     html += '</div>';
 
     container.innerHTML = html;
+    updateEssayTotal();
   }
 
   // =========================================================
@@ -1843,7 +1878,12 @@
     // Result view controls
     if ($('btn-result-essay')) {
       $('btn-result-essay').addEventListener('click', function () {
-        if (state.lastAttempt && state.lastAttempt.testId === 'spt-2025-chinh-thuc') {
+        if (state.lastAttempt && state.lastAttempt.essays) {
+          var restored = readJson(STORAGE_KEYS.essayDrafts, {});
+          Object.keys(state.lastAttempt.essays).forEach(function (id) { restored[id] = state.lastAttempt.essays[id]; });
+          writeJson(STORAGE_KEYS.essayDrafts, restored);
+        }
+        if (state.lastAttempt && state.lastAttempt.testId.indexOf('spt-2025') === 0) {
           state.essayScenario = 'scenarioB';
         } else {
           state.essayScenario = 'scenarioA';
@@ -1893,6 +1933,7 @@
       drafts[essayId] = text;
       writeJson(STORAGE_KEYS.essayDrafts, drafts);
 
+      saveEssayAssessment(essayId, slotKey);
       var wc = countWords(text);
       var wcState = getEssayWordCountState(wc, slotKey);
       var wcVal = $('wc-val-' + essayId);
@@ -1917,6 +1958,7 @@
       if (!rubricState[essayId]) rubricState[essayId] = {};
       rubricState[essayId][rubricId] = Boolean(cb.checked);
       writeJson(STORAGE_KEYS.essayRubric, rubricState);
+      saveEssayAssessment(essayId, slotKey);
 
       var labelEl = cb.closest('.rubric-item');
       if (labelEl) labelEl.classList.toggle('is-checked', Boolean(cb.checked));
@@ -1973,6 +2015,7 @@
         var rubricState = readJson(STORAGE_KEYS.essayRubric, {});
         delete rubricState[rEid];
         writeJson(STORAGE_KEYS.essayRubric, rubricState);
+        saveEssayAssessment(rEid, btn.closest('.essay-card').getAttribute('data-slot-key'));
         renderEssayView();
         return;
       }
@@ -2089,17 +2132,59 @@
       clearDraft(testId);
       startNewTest(testId, mode);
     },
+    prepareTest: function (testId, mode) {
+      state.selectedModeByTest[testId] = mode;
+      renderHome();
+      switchView('home');
+      var card = document.querySelector('[data-test-id="' + testId + '"]');
+      if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    openWriting: function (scenario) {
+      state.essayScenario = scenario;
+      renderEssayView();
+      switchView('essay');
+    },
     getHistory: getHistory,
     getTests: function () {
       return TESTS;
     },
     getGenreStats: getGenreStats,
     switchView: switchView,
+    migrateLegacyData: migrateLegacyData,
+    applyTheme: applyTheme,
     refreshHome: renderHome,
+    saveEssayAssessment: saveEssayAssessment,
     refreshEssay: renderEssayView,
     openLightbox: openLightbox,
     escapeHtml: escapeHtml
   };
+
+  function migrateLegacyData() {
+    try {
+      var oldHistory = getHistory();
+      oldHistory.forEach(function (a) {
+        if (a.testId === 'spt-2025-chinh-thuc' && a.totalQuestions === 10) a.testId = 'spt-2025-legacy-10';
+      });
+      writeJson(STORAGE_KEYS.history, oldHistory);
+      var errorMap = readJson('hsca_error_log_v1', {});
+      if (readJson('hsca_data_version_v1', 0) !== 2) {
+        Object.keys(errorMap).forEach(function (key) {
+          if (key.indexOf('exam:spt-2025-chinh-thuc:') === 0) {
+            var nextKey = key.replace('spt-2025-chinh-thuc', 'spt-2025-legacy-10');
+            errorMap[nextKey] = errorMap[key]; errorMap[nextKey].key = nextKey; delete errorMap[key];
+          }
+        });
+        writeJson('hsca_error_log_v1', errorMap);
+      }
+      writeJson('hsca_data_version_v1', 2);
+      var oldDraft = getDraft('spt-2025-chinh-thuc');
+      if (oldDraft && !oldDraft.dataVersion) {
+        oldDraft.testId = 'spt-2025-legacy-10';
+        writeJson(STORAGE_KEYS.draftPrefix + oldDraft.testId, oldDraft);
+        clearDraft('spt-2025-chinh-thuc');
+      }
+    } catch (migrationError) {}
+  }
 
   // =========================================================
   // INIT
@@ -2115,6 +2200,7 @@
       applyFontSize(18);
     }
 
+    migrateLegacyData();
     bindEvents();
     renderHome();
     switchView('home');

@@ -76,16 +76,16 @@
       } else if (b.type === 'stanza' && Array.isArray(b.lines)) {
         parts.push(b.lines.join('\n'));
       }
-      if (parts.join('\n\n').length > 900) break;
+
     }
     var joined = parts.join('\n\n');
-    return joined.length > 900 ? joined.slice(0, 900) + '…' : joined;
+    return joined;
   }
 
   function extractPassageExcerptFromStudyPassage(passage) {
     if (!passage || !Array.isArray(passage.paragraphs)) return '';
     var joined = passage.paragraphs.join('\n\n');
-    return joined.length > 900 ? joined.slice(0, 900) + '…' : joined;
+    return joined;
   }
 
   function upsertWrongEntry(logMap, item) {
@@ -98,6 +98,7 @@
       category: item.category,
       passageTitle: item.passageTitle || '',
       passageExcerpt: item.passageExcerpt || '',
+      passageFigure: item.passageFigure || null,
       prompt: item.prompt,
       quote: item.quote || null,
       options: item.options,
@@ -148,6 +149,7 @@
           category: ps.category || 'Đọc hiểu tổng hợp',
           passageTitle: ps.title || ps.label || '',
           passageExcerpt: extractPassageExcerptFromTestPassage(ps),
+          passageFigure: (ps.blocks || []).find(function (b) { return b.type === 'figure'; }) || null,
           prompt: q.prompt,
           quote: q.quote || null,
           options: q.options,
@@ -189,6 +191,7 @@
           category: mod.genreKey || mod.title,
           passageTitle: ps.title || '',
           passageExcerpt: extractPassageExcerptFromStudyPassage(ps),
+          passageFigure: ps.figure || null,
           prompt: q.prompt,
           quote: q.quote || null,
           options: q.options,
@@ -309,72 +312,122 @@
         : 'Phong độ Đọc hiểu đang rất ổn định (≥ 80%)',
       pinnedDesc: 'Hệ thống tự động tổng hợp điểm từ cả Phòng thi thử và Mini-Practice để đề xuất chuyên đề cần ưu tiên.',
       pinnedModules: pinnedModules.slice(0, 3),
-      genres: genres
+      genres: ['Thông tin', 'Nghị luận', 'Thơ / Văn nghệ'].map(function (name) {
+        var group = genres.filter(function (g) {
+          var folded = foldVi(g.category);
+          return name === 'Thông tin' ? folded.indexOf('thong tin') !== -1 : name === 'Nghị luận' ? folded.indexOf('nghi luan') !== -1 : folded.indexOf('thong tin') === -1 && folded.indexOf('nghi luan') === -1;
+        });
+        var correct = group.reduce(function (sum, g) { return sum + g.correct; }, 0);
+        var total = group.reduce(function (sum, g) { return sum + g.total; }, 0);
+        return { category: name, correct: correct, total: total, pct: total ? Math.round(correct / total * 1000) / 10 : 0 };
+      })
     };
   }
 
   // =========================================================
   // JSON EXPORT / IMPORT BACKUP (ALL hsca_* KEYS)
   // =========================================================
-  function exportAllJson() {
-    var payload = {
-      app: 'hsca-ngu-van',
-      version: 2,
-      exportedAt: new Date().toISOString(),
-      data: {}
-    };
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('hsca_') === 0) {
-          payload.data[k] = localStorage.getItem(k);
-        }
-      }
-    } catch (e) {}
+  function buildBackup() {
+    var payload = { app: 'hsca-ngu-van', version: 3, exportedAt: new Date().toISOString(), data: {} };
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.indexOf('hsca_') === 0) payload.data[key] = localStorage.getItem(key);
+    }
+    return payload;
+  }
 
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'hsca-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  function validObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+  function objectValuesMatch(value, predicate) { return validObject(value) && Object.values(value).every(predicate); }
+  function validHighlight(value) { return validObject(value) && Number.isFinite(value.start) && Number.isFinite(value.end) && value.start >= 0 && value.end > value.start && (Number.isFinite(value.pIdx) || Number.isFinite(value.blockIdx)); }
+  function validAnswers(value) { return objectValuesMatch(value, function (v) { return typeof v === 'string' && /^[ABCD]$/.test(v); }); }
+  function validateBackupValue(key, raw) {
+    if (key === 'hsca_theme') return raw === 'light' || raw === 'dark';
+    if (key === 'hsca_font_size') return /^\d+$/.test(raw) && Number(raw) >= 15 && Number(raw) <= 22;
+    var value;
+    try { value = JSON.parse(raw); } catch (e) { return false; }
+    if (key === 'hsca_data_version_v1') return value === 2;
+    if (key === 'hsca_history_v1') return Array.isArray(value) && value.every(function (a) {
+      return validObject(a) && typeof a.testId === 'string' && typeof a.attemptId === 'string' &&
+        Number.isFinite(a.correctCount) && Number.isFinite(a.totalQuestions) && a.totalQuestions > 0 &&
+        a.correctCount >= 0 && a.correctCount <= a.totalQuestions && validAnswers(a.answers) &&
+        (value.length === 0 || window.HSCA_APP.getTests().concat(window.HSCA_LEGACY_TESTS || []).some(function (t) { return t.id === a.testId; })) &&
+        Array.isArray(a.breakdown) && a.breakdown.every(function (b) { return validObject(b) && typeof b.category === 'string' && Number.isFinite(b.correct) && Number.isFinite(b.total); });
+    });
+    if (!validObject(value)) return false;
+    if (key === 'hsca_essay_drafts_v1') return Object.values(value).every(function (v) { return typeof v === 'string'; });
+    if (key === 'hsca_essay_rubric_v1') return Object.values(value).every(function (v) { return validObject(v) && Object.values(v).every(function (b) { return typeof b === 'boolean'; }); });
+    if (key === 'hsca_essay_scores_v1') return Object.values(value).every(function (v) { return validObject(v) && typeof v.text === 'string' && Number.isFinite(v.score) && Number.isFinite(v.maxScore) && v.score >= 0 && v.score <= v.maxScore; });
+    if (key === 'hsca_study_plan_v1') return Object.entries(value).every(function (pair) {
+      return /^B(?:0\d|[12]\d|3[01])$/.test(pair[0]) && validObject(pair[1]) && typeof pair[1].completed === 'boolean' && typeof pair[1].note === 'string';
+    });
+    if (key === ERROR_LOG_KEY) return Object.values(value).every(function (v) {
+      return validObject(v) && typeof v.key === 'string' && typeof v.prompt === 'string' && validObject(v.options) &&
+        ['A', 'B', 'C', 'D'].every(function (k) { return typeof v.options[k] === 'string'; }) && /^[ABCD]$/.test(v.answer) &&
+        ['active', 'resolved'].includes(v.status) && Number.isFinite(v.consecutiveCorrect);
+    });
+    if (key === 'hsca_study_v1') {
+      var booleans = function (v) { return typeof v === 'boolean'; };
+      return (value.mastered === undefined || objectValuesMatch(value.mastered, booleans)) &&
+        (value.checklists === undefined || objectValuesMatch(value.checklists, booleans)) &&
+        (value.urls === undefined || objectValuesMatch(value.urls, function (v) { return typeof v === 'string'; })) &&
+        (value.practiceAnswers === undefined || objectValuesMatch(value.practiceAnswers, validAnswers)) &&
+        (value.highlights === undefined || objectValuesMatch(value.highlights, function (v) { return Array.isArray(v) && v.every(validHighlight); }));
+    }
+    if (key.indexOf('hsca_draft_v1_') === 0) return typeof value.testId === 'string' && validAnswers(value.answers) && objectValuesMatch(value.highlights, function (v) { return Array.isArray(v) && v.every(validHighlight); }) && Number.isFinite(value.elapsedSeconds) && value.elapsedSeconds >= 0 && Number.isFinite(value.durationSeconds) && value.durationSeconds >= 0 && (value.essays === undefined || objectValuesMatch(value.essays, function (v) { return typeof v === 'string'; }));
+    return false;
+  }
+
+  function restoreBackup(payload) {
+    if (!validObject(payload) || payload.app !== 'hsca-ngu-van' || ![2, 3].includes(payload.version) || !validObject(payload.data)) throw new Error('Tệp không phải sao lưu HSCA Ngữ văn phiên bản hỗ trợ.');
+    var entries = Object.entries(payload.data);
+    if (!entries.length) throw new Error('Tệp sao lưu không chứa dữ liệu.');
+    entries.forEach(function (pair) {
+      if (typeof pair[1] !== 'string' || !validateBackupValue(pair[0], pair[1])) throw new Error('Dữ liệu không hợp lệ ở mục ' + pair[0] + '. Chưa thay đổi dữ liệu hiện có.');
+    });
+    // Validate the complete file first. Roll back all touched keys if a write fails.
+    var before = entries.map(function (pair) { return [pair[0], localStorage.getItem(pair[0])]; });
+    try { entries.forEach(function (pair) { localStorage.setItem(pair[0], pair[1]); }); }
+    catch (e) {
+      before.forEach(function (pair) { if (pair[1] === null) localStorage.removeItem(pair[0]); else localStorage.setItem(pair[0], pair[1]); });
+      throw new Error('Không đủ dung lượng để khôi phục. Dữ liệu trước khi nhập đã được giữ lại.');
+    }
+    if (payload.version === 2 && payload.data[ERROR_LOG_KEY] && !payload.data.hsca_data_version_v1) localStorage.removeItem('hsca_data_version_v1');
+    if (window.HSCA_APP && window.HSCA_APP.migrateLegacyData) window.HSCA_APP.migrateLegacyData();
+    return entries.length;
+  }
+
+  function exportAllJson() {
+    try {
+      var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'hsca-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) { window.alert('Chưa xuất được dữ liệu: ' + e.message); }
   }
 
   function importAllJson(file) {
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { window.alert('Tệp sao lưu quá lớn (tối đa 10 MB).'); return; }
     var reader = new FileReader();
     reader.onload = function () {
       try {
-        var parsed = JSON.parse(String(reader.result || '{}'));
-        if (!parsed || typeof parsed.data !== 'object') {
-          window.alert('Tệp JSON không đúng định dạng sao lưu của HSCA Ngữ văn.');
-          return;
-        }
-        var keys = Object.keys(parsed.data);
-        var restored = 0;
-        for (var i = 0; i < keys.length; i++) {
-          if (keys[i].indexOf('hsca_') === 0 && typeof parsed.data[keys[i]] === 'string') {
-            localStorage.setItem(keys[i], parsed.data[keys[i]]);
-            restored += 1;
-          }
-        }
+        var restored = restoreBackup(JSON.parse(String(reader.result || '{}')));
         if (window.HSCA_APP) {
-          if (window.HSCA_APP.refreshHome) window.HSCA_APP.refreshHome();
-          if (window.HSCA_APP.refreshEssay) window.HSCA_APP.refreshEssay();
+          window.HSCA_APP.refreshHome(); window.HSCA_APP.refreshEssay();
+          var theme = localStorage.getItem('hsca_theme');
+          if (window.HSCA_APP.applyTheme && theme) window.HSCA_APP.applyTheme(theme);
         }
-        if (window.HSCA_STUDY && window.HSCA_STUDY.refreshStudyViews) {
-          window.HSCA_STUDY.refreshStudyViews();
-        }
-        ui.quiz = null;
-        renderAnalyticsView();
-        window.alert('Đã khôi phục thành công ' + restored + ' mục dữ liệu học tập.');
-      } catch (err) {
-        window.alert('Không thể đọc tệp JSON này. Vui lòng kiểm tra lại tệp sao lưu.');
-      }
+        if (window.HSCA_STUDY) window.HSCA_STUDY.refreshStudyViews();
+        if (window.HSCA_PLAN) window.HSCA_PLAN.render();
+        ui.quiz = null; renderAnalyticsView();
+        window.alert('Đã khôi phục ' + restored + ' mục dữ liệu học tập.');
+      } catch (e) { window.alert('Không thể nhập sao lưu: ' + e.message); }
+      var input = $('study-import-file'); if (input) input.value = '';
     };
+    reader.onerror = function () { window.alert('Không đọc được tệp sao lưu. Vui lòng chọn lại tệp.'); };
     reader.readAsText(file, 'utf-8');
   }
 
@@ -462,6 +515,9 @@
     }
 
     html += '  <div class="error-quiz-options">';
+    if (entry.passageFigure && entry.passageFigure.src) {
+      html += '<figure class="error-passage-figure"><img src="' + escapeHtml(entry.passageFigure.src) + '" alt="' + escapeHtml(entry.passageFigure.alt || 'Minh họa ngữ liệu') + '"><figcaption>' + escapeHtml(entry.passageFigure.caption || '') + '</figcaption></figure>';
+    }
     var opts = ['A', 'B', 'C', 'D'];
     for (var oi = 0; oi < opts.length; oi++) {
       var k = opts[oi];
@@ -645,7 +701,7 @@
 
     // Backup Bar
     html += '<section class="backup-bar" aria-label="Sao lưu và đồng bộ dữ liệu">';
-    html += '  <div><strong>Sao lưu &amp; Đồng bộ dữ liệu (JSON)</strong><div class="module-source-line">Lưu hoặc khôi phục toàn bộ lịch sử thi thử, bài viết Tự luận, bảng kiểm rubric, tiến độ 8 chuyên đề và Sổ lỗi sai.</div></div>';
+    html += '  <div><strong>Sao lưu &amp; Đồng bộ dữ liệu (JSON)</strong><div class="module-source-line">Lưu hoặc khôi phục toàn bộ lịch sử thi thử, bài viết Tự luận, bảng kiểm rubric, bản nháp phòng thi, tiến độ 8 chuyên đề, lộ trình 10 tuần và Sổ lỗi sai.</div></div>';
     html += '  <div class="backup-actions">';
     html += '    <button type="button" class="btn btn-primary btn-sm" data-action="export-json">Xuất dữ liệu (.json)</button>';
     html += '    <label class="btn btn-outline btn-sm" style="cursor:pointer;">Nhập dữ liệu (.json)<input type="file" accept=".json,application/json" id="study-import-file" hidden></label>';
@@ -676,7 +732,7 @@
       var item = comp.genres[g];
       var gCls = item.pct >= 80 ? ' is-ok' : item.pct >= 70 ? '' : ' is-warn';
       html += '  <div class="genre-bar-item">';
-      html += '    <div class="progress-row"><strong>' + escapeHtml(item.category) + '</strong><span class="tabular">' + item.correct + '/' + item.total + ' câu (' + String(item.pct).replace('.', ',') + '%)</span></div>';
+      html += '    <div class="progress-row"><strong>' + escapeHtml(item.category) + '</strong><span class="tabular">' + item.correct + '/' + item.total + ' câu (' + (item.total ? String(item.pct).replace('.', ',') + '%' : 'chưa có dữ liệu') + ')</span></div>';
       html += '    <div class="progress-track"><div class="progress-fill' + gCls + '" style="width:' + Math.min(100, item.pct) + '%;"></div></div>';
       html += '  </div>';
     }
@@ -828,6 +884,8 @@
     getErrorLog: loadErrorLog,
     getCombinedCompetency: getCombinedCompetency,
     renderAnalyticsView: renderAnalyticsView,
+    buildBackup: buildBackup,
+    restoreBackup: restoreBackup,
     exportAllJson: exportAllJson,
     importAllJson: importAllJson
   };
