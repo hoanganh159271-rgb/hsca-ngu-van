@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -37,11 +37,11 @@
           <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study">
             Chuyên đề Đọc hiểu
           </button>
-          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar">
-            Bản đồ năng lực &amp; Chống bẫy
-          </button>
           <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay">
-            Tự luận (tham khảo)
+            Phòng viết Tự luận
+          </button>
+          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar">
+            Bản đồ năng lực &amp; Sổ lỗi sai
           </button>
         </nav>
 
@@ -107,6 +107,20 @@
           <button type="button" class="btn btn-primary" id="btn-submit-exam">Nộp bài</button>
         </div>
       </header>
+
+      <!-- Thanh tiến trình & chuyển phần cho chế độ Thi thử Full 90 phút -->
+      <div class="exam-full90-bar" id="exam-full90-bar" hidden>
+        <div class="exam-pacing-bar" id="exam-pacing-bar" aria-label="Tiến độ thời gian khuyến nghị">
+          <div class="pacing-stage is-active" data-stage="0">0–25' Đọc hiểu</div>
+          <div class="pacing-stage" data-stage="1">25–45' Đoạn 200 chữ</div>
+          <div class="pacing-stage" data-stage="2">45–85' Bài 600 chữ</div>
+          <div class="pacing-stage" data-stage="3">85–90' Soát bài</div>
+        </div>
+        <div class="exam-part-switcher" id="exam-part-switcher" role="group" aria-label="Chuyển phần thi 90 phút">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-part-reading" data-exam-part="reading">Phần I: Đọc hiểu</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-part-essay" data-exam-part="essay">Phần II: Tự luận (2 câu)</button>
+        </div>
+      </div>
 
       <!-- Thanh chuyển panel trên tablet/mobile -->
       <div class="mobile-pane-bar" role="tablist" aria-label="Chuyển vùng hiển thị">
@@ -179,6 +193,9 @@
         </div>
       </div>
 
+      <!-- Phần II: Khu vực viết Tự luận trong chế độ Full 90 phút -->
+      <div class="exam-essay-workspace" id="exam-essay-workspace" hidden></div>
+
       <!-- Nút nổi tô sáng khi bôi đen trên văn bản -->
       <button type="button" class="floating-highlight-btn" id="floating-highlight-btn" hidden>
         Tô sáng
@@ -194,6 +211,7 @@
             <p class="result-timestamp" id="result-timestamp"></p>
           </div>
           <div class="result-top-actions">
+            <button type="button" class="btn btn-outline" id="btn-result-essay" hidden>Tự chấm Tự luận</button>
             <button type="button" class="btn btn-outline" id="btn-result-home">Về trang chủ</button>
             <button type="button" class="btn btn-primary" id="btn-result-retry">Làm lại từ đầu</button>
           </div>
@@ -252,17 +270,17 @@
       </div>
     </main>
 
-    <!-- VIEW 4: TAB PHỤ TỰ LUẬN HSCA (THAM KHẢO) -->
+    <!-- VIEW 4: PHÒNG VIẾT TỰ LUẬN H-SCA -->
     <main id="view-essay" class="view view-essay" hidden>
       <div class="wrap essay-container">
         <section class="essay-intro">
-          <h1 class="home-title">Tự luận H-SCA &amp; SPT (tham khảo)</h1>
+          <h1 class="home-title">Phòng viết Tự luận H-SCA</h1>
           <p class="home-lead">
-            Đề Nghị luận văn học (200 chữ) và Nghị luận xã hội (600 chữ) từ Đề minh họa HSCA 2025 và Đề chính thức SPT 2025. Bản nháp gõ máy được tự động lưu trong trình duyệt của bạn.
+            Không gian luyện viết thực chiến đoạn 200 chữ và bài 600 chữ theo 2 kịch bản đề (Truyền thống &amp; Đảo dạng GDPT 2018), đồng hồ bấm giờ độc lập và bảng kiểm tự chấm điểm chuẩn EMPIRE.
           </p>
         </section>
 
-        <div id="essay-list" class="essay-list"></div>
+        <div id="essay-list" class="essay-studio"></div>
       </div>
     </main>
 
@@ -279,8 +297,8 @@
       </button>
     </main>
 
-    <!-- VIEW 7: BẢN ĐỒ NĂNG LỰC & CHỐNG BẪY + BACKUP JSON -->
-    <main id="view-radar" class="view view-radar" hidden aria-label="Bản đồ năng lực và Chống bẫy">
+    <!-- VIEW 7: BẢN ĐỒ NĂNG LỰC & SỔ LỖI SAI -->
+    <main id="view-radar" class="view view-radar" hidden aria-label="Bản đồ năng lực và Sổ lỗi sai">
       <div id="radar-root" class="wrap radar-container"></div>
     </main>
 
@@ -328,9 +346,10 @@
     </div>
   </div>
 
-  <script src="data/tests.js"></script>
-  <script src="js/app.js"></script>
-  <script src="data/reading-modules.js"></script>
-  <script src="js/study.js"></script>
+  <script src="./data/tests.js"></script>
+  <script src="./data/reading-modules.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/study.js"></script>
+  <script src="./js/analytics.js"></script>
 </body>
 </html>
