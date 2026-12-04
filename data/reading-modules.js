@@ -302,25 +302,37 @@ window.HSCA_READING_MODULES = [
     checklist: [
       {
         id: "cd1-chk-1",
-        label: "[EMPIRE] CĐ1 Đọc hiểu Thơ — Bộ tài liệu 3 buổi (Handout GV/HS + Đề HS, 9 PDF)",
+        label: "[EMPIRE] CĐ1 Đọc hiểu Thơ - Buổi 1 - Handout GV ghi.pdf",
         source: "EMPIRE HSCA",
         defaultUrl: "https://drive.google.com/drive/folders/19YK4IOOOpMWx8s4aSjo13XUDruXPxZaW?usp=drive_link"
       },
       {
         id: "cd1-chk-2",
-        label: "[PEDA] Buổi 02 — Lý thuyết & Thực hành Chuyên đề Thơ (Tứ thơ)",
+        label: "[EMPIRE] CĐ1 Đọc hiểu Thơ - Buổi 2 - Handout GV ghi.pdf",
+        source: "EMPIRE HSCA",
+        defaultUrl: "https://drive.google.com/drive/folders/19YK4IOOOpMWx8s4aSjo13XUDruXPxZaW?usp=drive_link"
+      },
+      {
+        id: "cd1-chk-3",
+        label: "[EMPIRE] CĐ1 Đọc hiểu Thơ - Buổi 3 - Handout GV ghi.pdf",
+        source: "EMPIRE HSCA",
+        defaultUrl: "https://drive.google.com/drive/folders/19YK4IOOOpMWx8s4aSjo13XUDruXPxZaW?usp=drive_link"
+      },
+      {
+        id: "cd1-chk-4",
+        label: "[PEDA] CĐ1 Lý thuyết - Buổi 02-06 - Chuyên đề Thơ.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1GYOJur-Y4lDjGnnYVSfwzcQz9CmDeWx5?usp=drive_link"
       },
       {
-        id: "cd1-chk-3",
-        label: "[PEDA] Buổi 03 — Chuyên đề Thơ (Cấu tứ & Hình ảnh)",
+        id: "cd1-chk-5",
+        label: "[PEDA] B03 - Bài thực hành 01 - Tứ thơ.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/18aNFzrHDl3SW4dxWjAGyvQ67LL2xWV6X?usp=drive_link"
       },
       {
-        id: "cd1-chk-4",
-        label: "[PEDA] Buổi 04–06 — Chuyên đề Thơ & Đáp án Thực hành Thơ mới",
+        id: "cd1-chk-6",
+        label: "[PEDA] B06 - Đáp án bài thực hành 03 - Thơ mới.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1TGdWpqHA7cZpIwSvqXrZeGrTKWquyGQk?usp=drive_link"
       }
@@ -517,21 +529,21 @@ window.HSCA_READING_MODULES = [
     checklist: [
       {
         id: "cd2-chk-1",
-        label: "[EMPIRE] CĐ7 Kỹ năng Đọc hiểu Văn bản Nghị luận (Lý thuyết + Luyện tập, 4 PDF)",
-        source: "EMPIRE HSCA",
-        defaultUrl: "https://drive.google.com/drive/folders/1UVGB6i_QB3JH_LDIPlMxsptdI-Q1JGw_?usp=drive_link"
-      },
-      {
-        id: "cd2-chk-2",
-        label: "[PEDA] Buổi 18 — Chuyên đề Văn bản Nghị luận (Lý thuyết + Bài tập 09)",
+        label: "[PEDA] CĐ5 Lý thuyết - Buổi 16-17 - Văn bản Nghị luận.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/18jNakiOjfzKQ3WN_dUD2L-0cNdWV-eBv?usp=drive_link"
       },
       {
-        id: "cd2-chk-3",
-        label: "[PEDA] Buổi 19 — Văn bản Nghị luận + Văn bản Thông tin",
+        id: "cd2-chk-2",
+        label: "[PEDA] B18 - Bài tập thực hành 09 - VBNL.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1a7qmY3Tbu3PZsZMj6SKs8_gtJ2oEvz_w?usp=drive_link"
+      },
+      {
+        id: "cd2-chk-3",
+        label: "[PEDA] B18 - Đáp án bài tập thực hành 09 - VBNL.pdf",
+        source: "PEDA EDU GĐ1",
+        defaultUrl: "https://drive.google.com/drive/folders/1UVGB6i_QB3JH_LDIPlMxsptdI-Q1JGw_?usp=drive_link"
       }
     ]
   },
@@ -697,19 +709,34 @@ window.HSCA_READING_MODULES = [
           answer: "A",
           explanation: "Bên cạnh thông tin địa danh, thời gian chính xác, tác giả miêu tả rực rỡ như 'rừng hoa chuối', 'tiếng khèn, tiếng sáo réo rắt', bộc lộ cảm xúc trân trọng nét đẹp độc đáo.",
           distractorNote: "Văn bản thông tin tổng hợp kết hợp miêu tả/tự sự nhưng không hư cấu địa danh."
+        },
+        {
+          id: 5,
+          passageId: "cd3-p1",
+          level: "Thông hiểu",
+          prompt: "Thái độ, tình cảm ẩn sau lời giới thiệu của người viết về phiên chợ tình Khau Vai trong đoạn (1)–(4) là gì?",
+          options: {
+            A: "Trân trọng, ngợi ca nét độc đáo văn hóa vùng cao và ý nghĩa tinh thần sâu sắc mà phiên chợ mang lại.",
+            B: "Thờ ơ, chỉ liệt kê khô cứng số liệu hành chính địa lí.",
+            C: "Phê phán thói quen đường xa lặn lội của người dân miền núi.",
+            D: "Hoài nghi tính xác thực của truyền thuyết dân gian."
+          },
+          answer: "A",
+          explanation: "Cách dùng từ như 'độc đáo', 'rực lên như rừng hoa chuối', 'trọng đại này', 'vui như trảy hội' bộc lộ rõ niềm trân trọng nét đẹp bản sắc địa phương.",
+          distractorNote: "Bẫy chọn thái độ 'hoàn toàn trung tính vô cảm': văn bản thông tin kết hợp biểu cảm vẫn thể hiện thái độ nâng niu di sản văn hóa."
         }
       ]
     },
     checklist: [
       {
         id: "cd3-chk-1",
-        label: "[EMPIRE] CĐ6 Kỹ năng Đọc hiểu Văn bản Thông tin (Lý thuyết + Luyện tập, 4 PDF)",
-        source: "EMPIRE HSCA",
+        label: "[PEDA] CĐ6 Lý thuyết - Buổi 17-18 - Văn bản Thông tin.pdf",
+        source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1YKm0sgiPn3RD8p8oTj43X0-LgrapCp04?usp=drive_link"
       },
       {
         id: "cd3-chk-2",
-        label: "[PEDA] Buổi 19–20 — Chuyên đề Văn bản Thông tin + Bài thực hành 10",
+        label: "[PEDA] B20 - Bài tập thực hành 10 - VBTT.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1Y6P_rp4Ti25sqongZSrtvU9_ozq1r77I?usp=drive_link"
       }
@@ -862,25 +889,46 @@ window.HSCA_READING_MODULES = [
           answer: "B",
           explanation: "Thủ pháp đặt cạnh nhau cử chỉ thò tay nhận tiền lén lút với thái độ nói to làm ra vẻ thanh cao vạch trần bộ mặt giả dối, thối nát của bọn tay sai quan lại.",
           distractorNote: "Chú ý sắc thái mỉa mai ở chữ 'làm như ta không để ý đến việc nhỏ nhen ấy'."
+        },
+        {
+          id: 5,
+          passageId: "cd4-p1",
+          level: "Vận dụng",
+          prompt: "Việc đặt hành động mẹ Nuôi 'cởi nút dải yếm ra, rồi xỉa năm đồng hào đôi còn lại lên gan bàn tay' đối lập với lời cậu lệ 'thản nhiên: Nhưng ở đây, cái lệ nó thế' mang lại hiệu quả gì?",
+          options: {
+            A: "Phơi bày bộ máy nhũng nhiễu trắng trợn, vô cảm với nỗi cùng quẫn thật thà của người nông dân thấp cổ bé họng.",
+            B: "Cho thấy mẹ Nuôi rất giàu có, sẵn sàng biếu xén thêm để được việc.",
+            C: "Khẳng định phép tắc công đường rất công minh, không nhận tiền trình.",
+            D: "Giảm nhẹ tội lỗi của kẻ trộm đã lấy đồ đạc nhà mẹ Nuôi."
+          },
+          answer: "A",
+          explanation: "Năm đồng hào đôi cuối cùng vay mượn để trình báo mất trộm đối chọi gay gắt với giọng điệu dửng dưng 'cái lệ nó thế', tố cáo sự bất công xã hội thực dân nửa phong kiến.",
+          distractorNote: "Đọc rõ chi tiết 'sáng nay, vay mãi mới được đồng hai bạc' để loại ngay suy diễn mẹ Nuôi giàu có (B)."
         }
       ]
     },
     checklist: [
       {
         id: "cd4-chk-1",
-        label: "[EMPIRE] CĐ4 Kỹ năng Đọc hiểu & Viết đoạn Truyện (2 buổi, 8 PDF)",
-        source: "EMPIRE HSCA",
-        defaultUrl: "https://drive.google.com/drive/folders/1sfswxm3XJYZUi75ewdzm6nETMG2ptNjF?usp=drive_link"
-      },
-      {
-        id: "cd4-chk-2",
-        label: "[PEDA] Buổi 07–08 — Chuyên đề Truyện & Đáp án Thực hành 04",
+        label: "[PEDA] CĐ2 Lý thuyết - Buổi 07-11 - Chuyên đề Truyện.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/15wCqGdA-Itf9tdAJPPF-w2AaS8CSGY9J?usp=drive_link"
       },
       {
+        id: "cd4-chk-2",
+        label: "[PEDA] B08 - Đáp án bài tập thực hành 04 - Truyện.pdf",
+        source: "PEDA EDU GĐ1",
+        defaultUrl: "https://drive.google.com/drive/folders/1sfswxm3XJYZUi75ewdzm6nETMG2ptNjF?usp=drive_link"
+      },
+      {
         id: "cd4-chk-3",
-        label: "[PEDA] Buổi 09–11 — Sử thi & Truyện ngắn (Đáp án 'Đồng hào có ma')",
+        label: "[PEDA] B09-10 - Đáp án bài tập thực hành 05 - Sử thi.pdf",
+        source: "PEDA EDU GĐ1",
+        defaultUrl: "https://drive.google.com/drive/folders/1pTXDoeTYzp9YQpl0JtU1FV9ltjSI1Uuy?usp=drive_link"
+      },
+      {
+        id: "cd4-chk-4",
+        label: "[PEDA] B11 - Đáp án bài tập thực hành 06 - Truyện ngắn.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1pTXDoeTYzp9YQpl0JtU1FV9ltjSI1Uuy?usp=drive_link"
       }
@@ -1009,19 +1057,55 @@ window.HSCA_READING_MODULES = [
           answer: "B",
           explanation: "Chỉ bằng món ăn quen thuộc, cái tôi Nguyễn Tuân phát hiện giá trị nhân bản ấm áp đối với 'người thanh bạch' và 'người nghèo' trong đêm đông.",
           distractorNote: "Cẩn thận nhầm sự sành ăn tài hoa với thái độ xa rời bình dân."
+        },
+        {
+          id: 4,
+          passageId: "cd5-p1",
+          level: "Thông hiểu",
+          prompt: "Câu văn 'Phở giúp cho người thanh bạch đủ điều kiện biểu hiện lòng thành theo với bầu bạn nó hợp với cái túi nhỏ của mình' cho thấy góc nhìn nào của tác giả về món phở?",
+          options: {
+            A: "Phở là món ăn bình dị, giàu tính kết nối tình thân và rất nhân bản vì phù hợp với túi tiền người lao động.",
+            B: "Phở chỉ dành cho giới thượng lưu mời khách trong các buổi tiệc lớn.",
+            C: "Người thanh bạch không bao giờ đủ khả năng mời bạn ăn phở.",
+            D: "Ăn phở chỉ có giá trị vật chất mà thiếu giá trị giao tiếp."
+          },
+          answer: "A",
+          explanation: "Nguyễn Tuân nâng niu phở ở phương diện văn hóa ứng xử: món ăn vừa túi tiền nhưng đủ để gửi gắm lòng thành ấm áp với bạn bè.",
+          distractorNote: "B và C trái hẳn cụm từ 'hợp với cái túi nhỏ của mình'."
+        },
+        {
+          id: 5,
+          passageId: "cd5-p1",
+          level: "Vận dụng",
+          prompt: "Sự kết hợp đặc sắc giữa yếu tố phi hư cấu và chất trữ tình – thẩm mĩ trong đoạn trích 'Phở' thể hiện rõ nhất qua biểu hiện nào?",
+          options: {
+            A: "Đan cài hiểu biết thực tế về tên hàng phở, thói quen ăn bốn mùa với liên tưởng ví von độc đáo và cảm xúc nâng niu của cái tôi tài hoa.",
+            B: "Loại bỏ hoàn toàn cái tôi người viết để giữ chuẩn văn bản điều tra báo chí.",
+            C: "Bịa đặt toàn bộ tên hiệu gánh phở để xây dựng cốt truyện trinh thám.",
+            D: "Chỉ dùng ngôn ngữ khoa học về thành phần hóa học của nước dùng."
+          },
+          answer: "A",
+          explanation: "Kí văn học đứng trên nền phi hư cấu (tên hiệu phở thật ở Hà Nội, thói quen ăn uống) rồi thăng hoa bằng liên tưởng và xúc cảm chủ quan của tác giả.",
+          distractorNote: "B là Kí báo chí thuần túy; C nhầm sang hư cấu truyện."
         }
       ]
     },
     checklist: [
       {
         id: "cd5-chk-1",
-        label: "[EMPIRE] CĐ8 Kỹ năng Đọc hiểu Thể loại Ký (Lý thuyết + Luyện tập, 4 PDF)",
-        source: "EMPIRE HSCA",
+        label: "[PEDA] CĐ3 Lý thuyết - Buổi 12-15 - Chuyên đề Kí.pdf",
+        source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1cbndP561HxG0z4ChGLoSvMmVZfqqkh4L?usp=drive_link"
       },
       {
         id: "cd5-chk-2",
-        label: "[PEDA] Buổi 12–14 — Chuyên đề Kí & Đáp án Thực hành 07 ('Phở')",
+        label: "[PEDA] B12 - Bài tập thực hành 07 - VB Kí.pdf",
+        source: "PEDA EDU GĐ1",
+        defaultUrl: "https://drive.google.com/drive/folders/1n6VS_oxpZheD1ewKitEzgrPjaeYAsrCE?usp=drive_link"
+      },
+      {
+        id: "cd5-chk-3",
+        label: "[PEDA] B14 - Đáp án bài tập thực hành 07 - VB Kí.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1n6VS_oxpZheD1ewKitEzgrPjaeYAsrCE?usp=drive_link"
       }
@@ -1032,8 +1116,8 @@ window.HSCA_READING_MODULES = [
     id: "cd6-san-khau",
     code: "Chuyên đề 6",
     title: "Sân khấu dân gian & Kịch",
-    priorityBadge: "Phủ kín thể loại",
-    priorityTier: "medium",
+    priorityBadge: "Nền tảng",
+    priorityTier: "foundation",
     genreKey: "Sân khấu dân gian & Kịch",
     sourceSummary: "PEDA CĐ4 (B15–B18) + B17 Thực hành Kịch",
     description:
@@ -1148,19 +1232,55 @@ window.HSCA_READING_MODULES = [
           answer: "A",
           explanation: "Chỉ bằng chiếc liềm cắt cỏ và câu hỏi chính nghĩa, người dân đẩy các 'quan nhà trời' vào góc lúng túng, tạo tiếng cười châm biếm sâu cay.",
           distractorNote: "B sai bản chất vì cơn giận của bà xuất phát từ cái chết oan ức của chồng hiền hậu."
+        },
+        {
+          id: 4,
+          passageId: "cd6-p1",
+          level: "Thông hiểu",
+          prompt: "Màn đối đáp dồn dập 'Tại bác! / Sao lại tại tôi? Bác gạch chứ! / Tại bác thì có!' giữa Nam Tào và Bắc Đẩu mang lại hiệu quả nghệ thuật nào?",
+          options: {
+            A: "Phơi bày thói tắc trách, hèn nhát và sự đùn đẩy trách nhiệm hài hước của những kẻ nắm quyền sinh sát.",
+            B: "Thể hiện tình đồng nghiệp gắn bó, nhường nhịn nhau nơi Thiên đình.",
+            C: "Chứng minh sổ sinh tử bị hỏng do yếu tố thời tiết.",
+            D: "Tạo bầu không khí trang nghiêm tuyệt đối."
+          },
+          answer: "A",
+          explanation: "Lời thoại ngắn, lặp lại dồn dập ('Tại bác') vạch trần sự lúng túng và bản chất quan liêu, chối bỏ trách nhiệm của Nam Tào – Bắc Đẩu.",
+          distractorNote: "B hoàn toàn trái với thái độ đổ lỗi lẫn nhau trong lời thoại."
+        },
+        {
+          id: 5,
+          passageId: "cd6-p1",
+          level: "Vận dụng",
+          prompt: "Hành động Vợ Trương Ba 'xông đến... túm lấy ngực áo Nam Tào' và tuyên bố 'phải làm cho chồng tôi sống lại, kẻo không xong với tôi!' khắc họa phẩm chất nào của nhân vật?",
+          options: {
+            A: "Tình nghĩa vợ chồng sâu nặng hòa quyện với bản lĩnh thẳng thắn, quyết liệt dám đối chất cường quyền để đòi công lí.",
+            B: "Sự mất bình tĩnh vô cớ trước quyết định đúng đắn của Đế Thích.",
+            C: "Thái độ cam chịu, nhẫn nhục trước số phận an bài.",
+            D: "Mong muốn được ở lại Thiên đình hưởng vinh hoa."
+          },
+          answer: "A",
+          explanation: "Bà không van xin mù quáng mà chất vấn trực diện và hành động quyết liệt vì sự oan khuất của người chồng hiền hậu.",
+          distractorNote: "C ngược hẳn với hành động 'xông đến túm ngực áo' rất chủ động của nhân vật."
         }
       ]
     },
     checklist: [
       {
         id: "cd6-chk-1",
-        label: "[PEDA] Buổi 15–16 — Chuyên đề Sân khấu dân gian và Kịch",
+        label: "[PEDA] CĐ4 Lý thuyết - Buổi 15-18 - Sân khấu dân gian và Kịch.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/18WBlf2IjRSoJ0HlPFop1cuawoZBMN3ap?usp=drive_link"
       },
       {
         id: "cd6-chk-2",
-        label: "[PEDA] Buổi 17 — Kịch & Đáp án Thực hành 08 (Cảnh Thiên đình)",
+        label: "[PEDA] B17 - Bài tập thực hành 08 - Kịch.pdf",
+        source: "PEDA EDU GĐ1",
+        defaultUrl: "https://drive.google.com/drive/folders/1wxgjdZETzO54KiiJ1Lw_-G8K9VaYWnv0?usp=drive_link"
+      },
+      {
+        id: "cd6-chk-3",
+        label: "[PEDA] B17 - Đáp án bài tập thực hành 08 - Kịch.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1wxgjdZETzO54KiiJ1Lw_-G8K9VaYWnv0?usp=drive_link"
       }
@@ -1171,13 +1291,13 @@ window.HSCA_READING_MODULES = [
     id: "cd7-tieng-viet-bptt",
     code: "Chuyên đề 7",
     title: "Thực hành Tiếng Việt & Biện pháp tu từ",
-    priorityBadge: "Nền tảng bắt buộc",
+    priorityBadge: "Ưu tiên cao",
     priorityTier: "high",
     genreKey: "Tiếng Việt & Tu từ",
     sourceSummary: "PEDA CĐ8 (Từ), CĐ9 (Câu), CĐ10 (Văn bản) & CĐ11 (BPTT)",
     description:
-      "Hệ thống hóa 4 trụ cột Tiếng Việt trong đề ĐGNL (Từ – Câu – Văn bản – Biện pháp tu từ), gồm trọn bộ 12 dạng phá vỡ quy tắc ngôn ngữ thông thường và 18 câu trắc nghiệm hỗn hợp chuẩn PEDA.",
-    targetMinutes: 12,
+      "Hệ thống hóa 4 trụ cột Tiếng Việt trong đề ĐGNL (Từ – Câu – Văn bản – Biện pháp tu từ), gồm trọn bộ 12 dạng phá vỡ quy tắc ngôn ngữ, lời nửa trực tiếp, công thức phân tích BPTT 3 ý và trọn 25 câu trắc nghiệm chuẩn PEDA.",
+    targetMinutes: 15,
     theoryCards: [
       {
         id: "cd7-th-1",
@@ -1204,7 +1324,7 @@ window.HSCA_READING_MODULES = [
       tabs: [
         {
           id: "tu",
-          label: "1. Kiến thức về Từ",
+          label: "1. Từ & 12 dạng phá vỡ",
           sections: [
             {
               heading: "Từ Hán Việt (PEDA CĐ8)",
@@ -1221,12 +1341,20 @@ window.HSCA_READING_MODULES = [
                 "Sai quan hệ kết hợp ngữ nghĩa – ngữ pháp (vd: 'gây ra nhiều thành tích tốt đẹp' -> phải dùng 'đạt được').",
                 "Sai phong cách ngôn ngữ hoặc sai trật tự từ (định ngữ/bổ ngữ đặt sai vị trí gây tối nghĩa)."
               ]
+            },
+            {
+              heading: "12 dạng phá vỡ quy tắc ngôn ngữ (Cấp độ Từ – Kết hợp từ)",
+              items: [
+                "1–3 (Từ): Tách rời tiếng trong từ ('nói ngả nói nghiêng'); kết hợp từ bất bình thường ('tiết kiệm nụ cười'); chuyển từ loại ('vừa rất thơ, vừa rất thép').",
+                "4–6 (Cấp nghĩa & Trật tự cụm): Đổi trật tự cụm ('Củi một cành khô'); kết hợp trái lô-gích ('vắng đầy cả em'); cấp nét nghĩa mới ('Cột đèn rớm điện' – Lê Đạt).",
+                "7–12 (Câu & Dấu câu — xem chi tiết ở tab Câu): Đảo ngữ câu, tách câu, tỉnh lược nòng cốt, câu đặc biệt, bổ sung chức năng dấu câu."
+              ]
             }
           ]
         },
         {
           id: "cau",
-          label: "2. Kiến thức về Câu & 12 dạng phá vỡ",
+          label: "2. Câu & Phá vỡ cú pháp",
           sections: [
             {
               heading: "Lỗi thành phần câu, logic & câu mơ hồ (PEDA CĐ9)",
@@ -1237,7 +1365,14 @@ window.HSCA_READING_MODULES = [
               ]
             },
             {
-              heading: "12 trường hợp phá vỡ quy tắc ngôn ngữ thông thường (PEDA CĐ9)",
+              heading: "Các kiểu câu theo cấu tạo & mục đích nói",
+              items: [
+                "Theo cấu tạo: Câu đơn (1 cụm C–V nòng cốt), Câu ghép (từ 2 cụm C–V trở lên không bao chứa nhau: đẳng lập / chính phụ), Câu đặc biệt & Câu rút gọn.",
+                "Theo mục đích nói: Câu trần thuật (kể, tả, nhận định), Câu nghi vấn (hỏi thông tin vs Câu hỏi tu từ), Câu cầu khiến, Câu cảm thán."
+              ]
+            },
+            {
+              heading: "Trọn bộ 12 trường hợp phá vỡ quy tắc ngôn ngữ thông thường (PEDA CĐ9)",
               items: [
                 "a. Tách rời các tiếng trong từ: 'Dù ai nói ngả nói nghiêng' (Ca dao).",
                 "b. Kết hợp từ bất bình thường: 'tiết kiệm nụ cười và lời nói đùa' (Quý Thể).",
@@ -1257,8 +1392,16 @@ window.HSCA_READING_MODULES = [
         },
         {
           id: "vanban",
-          label: "3. Kiến thức về Văn bản",
+          label: "3. Văn bản & Lời nửa trực tiếp",
           sections: [
+            {
+              heading: "Lời nửa trực tiếp, Độc thoại nội tâm & Lời nhại (PEDA CĐ10)",
+              items: [
+                "Lời nửa trực tiếp: Lời người kể chuyện mang đậm giọng điệu, suy nghĩ, cảm xúc của nhân vật nhưng KHÔNG tách bằng dấu ngoặc kép hay gạch đầu dòng (tạo đồng cảm hoặc châm biếm tinh vi, đặc trưng trong Nam Cao, Nguyễn Công Hoan).",
+                "Lời độc thoại nội tâm: Tiếng nói bên trong tâm tưởng nhân vật (có thể giữ nguyên 'tôi' hoặc hòa vào lời kể) bộc lộ xung đột tư tưởng sâu kín.",
+                "Lời nhại: Bắt chước giọng điệu, khẩu khí của một nhân vật hay một thể loại khác với dụng ý giễu nhại, mỉa mai."
+              ]
+            },
             {
               heading: "Ngôn ngữ nói – viết & Trang trọng – thân mật (PEDA CĐ10)",
               items: [
@@ -1279,7 +1422,7 @@ window.HSCA_READING_MODULES = [
         },
         {
           id: "bptt",
-          label: "4. Hệ thống Biện pháp tu từ trọng tâm",
+          label: "4. Biện pháp tu từ & Công thức 3 ý",
           sections: [
             {
               heading: "Nhóm tu từ ngữ nghĩa & âm thanh/cú pháp (PEDA CĐ11)",
@@ -1288,8 +1431,26 @@ window.HSCA_READING_MODULES = [
                 "Điệp ngữ (nối tiếp, cách quãng, vòng), Liệt kê, Chêm xen, Câu hỏi tu từ (hỏi không cần câu trả lời trực tiếp để khẳng định/bộc lộ cảm xúc).",
                 "Nghịch ngữ ('một bậc vĩ nhân nhũn nhặn') & Nói mỉa (cố ý tạo MÂU THUẪN giữa phần hiển ngôn và hàm ngôn để châm biếm)."
               ]
+            },
+            {
+              heading: "Công thức phân tích tác dụng BPTT chuẩn 3 ý",
+              items: [
+                "Ý 1 — Nghệ thuật (Hình thức): Gọi đúng tên BPTT + chỉ rõ từ ngữ chứa BPTT -> giúp câu thơ/văn sinh động, tăng sức gợi hình, gợi cảm, tạo nhịp điệu hài hòa hoặc nhấn mạnh.",
+                "Ý 2 — Nội dung biểu đạt: Khắc họa sâu sắc đặc điểm gì của đối tượng, thiên nhiên hay trạng thái tâm lí nhân vật trong ngữ cảnh.",
+                "Ý 3 — Thái độ & Tình cảm tác giả: Bộc lộ tình cảm yêu mến, tự hào, trân trọng, xót xa hay giọng điệu phê phán, châm biếm của người viết."
+              ]
             }
-          ]
+          ],
+          compareTable: {
+            title: "Bảng so sánh phân biệt các Biện pháp tu từ dễ nhầm",
+            headers: ["Cặp BPTT dễ nhầm", "Dấu hiệu cốt lõi phân biệt", "Ví dụ chuẩn PEDA"],
+            rows: [
+              ["Ẩn dụ vs Hoán dụ", "Ẩn dụ dựa trên nét TƯƠNG ĐỒNG (giống nhau về hình thức/phẩm chất); Hoán dụ dựa trên quan hệ TƯƠNG CẬN (bộ phận–toàn thể, vật chứa–vật bị chứa, dấu hiệu).", "Ẩn dụ: 'Con sóng dưới lòng sâu' (tâm hồn); Hoán dụ: 'Áo chàm đưa buổi phân li' (người dân Việt Bắc)."],
+              ["Nghịch ngữ vs Nói mỉa", "Nghịch ngữ ghép hai từ/ý nghĩa ĐỐI CHỌI nhau trong cùng cụm từ; Nói mỉa tạo MÂU THUẪN giữa lời khen hiển ngôn và ý châm biếm hàm ngôn.", "Nghịch ngữ: 'Nở nụ cười trong nước mắt'; Nói mỉa: khen 'cậu lệ tử tế bảo trước' khi đang vòi tiền."],
+              ["Điệp ngữ vs Lặp cấu trúc", "Điệp ngữ lặp lại một từ/cụm từ (nối tiếp, cách quãng, vòng); Lặp cấu trúc lặp lại cả khuôn mẫu cú pháp câu/dòng thơ.", "Điệp ngữ: 'Khách đường xa, khách đường xa'; Lặp cấu trúc: 'Mồ hôi mà đổ xuống đồng... / Mồ hôi mà đổ xuống làng...'."],
+              ["Từ láy vs BPTT", "Từ láy ('lao xao', 'chơi vơi') thuộc đơn vị cấu tạo từ vựng tạo giá trị gợi hình/thanh, KHÔNG phải tên một biện pháp tu từ.", "Trong câu 'Lao xao chợ cá làng ngư phủ', 'lao xao' là từ láy, không phải phép tu từ."]
+            ]
+          }
         }
       ]
     },
@@ -1312,16 +1473,16 @@ window.HSCA_READING_MODULES = [
       }
     ],
     practice: {
-      title: "Bộ test hỗn hợp 18 câu Tiếng Việt & Biện pháp tu từ (Chuẩn PEDA CĐ11)",
-      targetMinutes: 12,
+      title: "Bộ test hỗn hợp 25 câu Tiếng Việt & Biện pháp tu từ (Chuẩn PEDA CĐ11)",
+      targetMinutes: 15,
       passages: [
         {
           id: "cd7-p1",
-          title: "PHẦN THI HỖN HỢP TIẾNG VIỆT & BIỆN PHÁP TU TỪ (18 CÂU)",
-          source: "Ngữ liệu luyện tập tổng hợp trích từ PEDA CĐ11 & CĐ9",
+          title: "PHẦN THI HỖN HỢP TIẾNG VIỆT & BIỆN PHÁP TU TỪ (25 CÂU)",
+          source: "Ngữ liệu luyện tập đầy đủ trích từ [PEDA] CĐ11 - Buổi 30-31 - Chuyên đề Biện pháp tu từ.pdf",
           paragraphs: [
-            "Hướng dẫn làm bài: Các câu 1–18 kiểm tra nhanh hai kỹ năng cốt lõi trong đề H-SCA: (1) Nhận diện đúng biện pháp tu từ và hiện tượng chuyển đổi cảm giác, nghịch ngữ, nói mỉa qua ngữ liệu thơ/văn xuôi; (2) Phát hiện chính xác một từ hoặc cụm từ SAI về kiến thức ngôn ngữ trong các nhận định.",
-            "Mẹo tốc độ: Với các câu tìm cụm từ sai (Câu 16–18), hãy đọc lướt định nghĩa chuẩn của từng khái niệm (từ láy vs biện pháp tu từ; câu hỏi tu từ; cơ chế hiển ngôn – hàm ngôn của nói mỉa) để bắt ngay điểm gài bẫy."
+            "Hướng dẫn làm bài: Bộ 25 câu kiểm tra toàn diện các kỹ năng Tiếng Việt & Biện pháp tu từ theo chuẩn đề ĐGNL (Từ – Câu – Văn bản – Biện pháp tu từ): nhận diện chính xác định nghĩa, phân tích biện pháp tu từ trong thơ/văn xuôi (Nguyễn Du, Xuân Diệu, Quang Dũng, Nguyễn Tuân, Thanh Hải, Tố Hữu...) và phát hiện lỗi sai kiến thức ở các nhận định (Câu 16–19).",
+            "Mẹo tốc độ: Với dạng 'Xác định từ/cụm từ SAI trong nhận định', kiểm tra ngay các cặp khái niệm đối lập ('tương đồng/tương phản', 'có/không có câu trả lời', 'gần gũi/đối lập', 'từ láy/biện pháp tu từ')."
           ]
         }
       ],
@@ -1505,31 +1666,131 @@ window.HSCA_READING_MODULES = [
           answer: "B",
           explanation: "Trong nói mỉa, người viết tạo ra sự MÂU THUẪN (tương phản) cố ý giữa phần hiển ngôn bên ngoài và hàm ngôn châm biếm bên trong.",
           distractorNote: "Nếu hiển ngôn và hàm ngôn tương đồng thì đó là phát ngôn trực diện bình thường."
+        },
+        {
+          id: 19,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Xác định một từ/cụm từ SAI về ngữ pháp/ngữ nghĩa/logic/phong cách trong nhận định sau: \"Nghĩa của nghịch ngữ gần gũi với nghĩa của các cụm từ khác trong câu hoặc trong các câu gần kề, nhấn mạnh sự phát hiện mới hay cảm nhận, liên tưởng chủ quan...\"",
+          options: { A: "gần gũi", B: "mới", C: "liên tưởng", D: "khác hẳn" },
+          answer: "A",
+          explanation: "Nghĩa của nghịch ngữ phải ĐỐI LẬP / TRÁI NGƯỢC với nghĩa của các cụm từ khác trong câu hoặc trong các câu gần kề, không thể là 'gần gũi'.",
+          distractorNote: "Bẫy tương tự câu 18: tráo từ khóa 'trái ngược' thành 'gần gũi'."
+        },
+        {
+          id: 20,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Đọc đoạn trích: \"Con Sông Đà tuôn dài tuôn dài như một áng tóc trữ tình, đầu tóc chân tóc ẩn hiện trong mây trời Tây Bắc bung nở hoa ban hoa gạo tháng hai...\" (Nguyễn Tuân). Phương án nào nêu đúng các biện pháp tu từ được sử dụng trong câu văn trên?",
+          options: {
+            A: "So sánh, nhân hoá, điệp ngữ",
+            B: "So sánh, liệt kê, nhân hoá",
+            C: "Hoán dụ, nhân hoá, chơi chữ",
+            D: "Liệt kê, ẩn dụ, điệp ngữ"
+          },
+          answer: "B",
+          explanation: "So sánh ('tuôn dài như một áng tóc trữ tình'), Liệt kê (hoa ban, hoa gạo, mùa xuân...), Nhân hoá (Sông Đà có 'đầu tóc, chân tóc').",
+          distractorNote: "Cẩn thận bỏ sót phép liệt kê hoặc nhầm 'tuôn dài tuôn dài' là trọng tâm câu hỏi thay cho bộ 3 chuẩn So sánh + Liệt kê + Nhân hóa."
+        },
+        {
+          id: 21,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Đọc đoạn thơ: \"Sông Mã xa rồi Tây Tiến ơi! / Nhớ về rừng núi, nhớ chơi vơi / Sài Khao sương lấp đoàn quân mỏi / Mộc Châu hướng về thơm nếp xôi\" (Quang Dũng). Việc sử dụng từ láy 'chơi vơi' kết hợp phép tu từ ẩn dụ/không gian tâm tưởng trong câu 'Nhớ về rừng núi, nhớ chơi vơi' mang lại giá trị biểu đạt tinh tế nào?",
+          options: {
+            A: "Diễn tả độ cao thăm thẳm, hiểm trở của núi rừng Tây Bắc và sự mệt mỏi trên đường hành quân.",
+            B: "Khắc họa trọn vẹn nỗi nhớ da diết, mênh mông, chông chênh, bao trùm cả không gian và thời gian của người lính hướng về đồng đội, quê hương.",
+            C: "Thể hiện sự hụt hẫng, bi lụy, buồn tủi trước cảnh ngộ chia ly đau thương.",
+            D: "Mô tả sự trống trải, lạnh lẽo của thiên nhiên biên giới khi màn sương buông xuống."
+          },
+          answer: "B",
+          explanation: "'Chơi vơi' hình ảnh hóa nỗi nhớ vô hình thành trạng thái lơ lửng, chông chênh tràn ngập không gian tâm tưởng hướng về Tây Bắc.",
+          distractorNote: "Loại phương án C (bi lụy) vì cảm hứng chủ đạo của Tây Tiến là lãng mạn hào hùng."
+        },
+        {
+          id: 22,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Đọc đoạn trích: \"Ma lực của cái xứ sở ấy thật kỳ lạ. Nó làm cho người ta say, người ta quên, rồi người ta ngậm đắng nuốt cay mà chết bên những hòn đá bạc đầu.\" Trong câu văn trên, tác giả đã kết hợp các biện pháp tu từ nào nổi bật?",
+          options: {
+            A: "So sánh, nhân hóa — Nhấn mạnh sự giàu có, trù phú của thiên nhiên miền núi.",
+            B: "Điệp ngữ, liệt kê — Tố cáo tội ác của thực dân phong kiến đối với người lao động.",
+            C: "Ẩn dụ ('ma lực', 'say'), nhân hóa ('hòn đá bạc đầu') và nói quá ('ngậm đắng nuốt cay mà chết').",
+            D: "Nói mỉa, nghịch ngữ — Châm biếm lối sống lười biếng, thụ động của con người."
+          },
+          answer: "C",
+          explanation: "Chuỗi hình ảnh biểu tượng 'ma lực', 'say' kết hợp nhân hóa 'hòn đá bạc đầu' và cường điệu số phận nhằm khắc họa sự nghiệt ngã trói buộc của hoàn cảnh sống.",
+          distractorNote: "Kiểm tra đúng chữ 'hòn đá bạc đầu' là dấu hiệu chắc chắn của phép nhân hóa."
+        },
+        {
+          id: 23,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Đọc đoạn thơ: \"Mồ hôi mà đổ xuống đồng / Lúa mọc lên bông đẹp như vàng / Mồ hôi mà đổ xuống làng / Đất nở ra ngọc, đường bàng hoàng vui...\" (Thanh Hải). Các biện pháp tu từ được đan cài tinh tế trong đoạn thơ trên là gì?",
+          options: {
+            A: "Hoán dụ kết hợp câu hỏi tu từ và chơi chữ.",
+            B: "Ẩn dụ kết hợp phóng đại (cường điệu) và điệp cấu trúc.",
+            C: "Nói mỉa kết hợp nghịch ngữ và liệt kê tăng tiến.",
+            D: "So sánh không ngang bằng kết hợp đảo ngữ và nhân hóa."
+          },
+          answer: "B",
+          explanation: "Điệp cấu trúc 'Mồ hôi mà đổ xuống...', phóng đại (lúa thành vàng, đất nở ra ngọc) và ẩn dụ giá trị cao quý của lao động.",
+          distractorNote: "Không có câu hỏi tu từ hay nói mỉa trong khổ thơ ngợi ca lao động này."
+        },
+        {
+          id: 24,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Xét câu thơ của Tố Hữu: \"Ôi Việt Nam! Xanh ngọn lúa, tròn bờ cát / Trắng bão mây, cao quá mặt người...\" Việc sử dụng hàng loạt tính từ chỉ màu sắc, trạng thái không gian (xanh, tròn, trắng, cao) đứng trước danh từ kết hợp phép liệt kê có dụng ý nghệ thuật gì?",
+          options: {
+            A: "Khắc họa vẻ đẹp u buồn, tĩnh lặng của thiên nhiên trong chiến tranh.",
+            B: "Vẽ nên bức tranh Tổ quốc tươi đẹp, trọn vẹn, phóng khoáng và tràn đầy sức sống mãnh liệt bất chấp giông bão.",
+            C: "Nhấn mạnh sự khắc nghiệt, dữ dội của thời tiết nơi biên ải.",
+            D: "Thể hiện sự chia cắt, cách trở của không gian địa lý giữa các vùng miền."
+          },
+          answer: "B",
+          explanation: "Đảo tính từ màu sắc hình khối lên trước danh từ kết hợp liệt kê và thán từ 'Ôi!' bộc lộ niềm tự hào sâu sắc về Tổ quốc rộng lớn, giàu sức sống.",
+          distractorNote: "A và D mâu thuẫn hoàn toàn với âm hưởng hào sảng ngợi ca ở thán từ 'Ôi Việt Nam!'."
+        },
+        {
+          id: 25,
+          passageId: "cd7-p1",
+          level: "Vận dụng cao",
+          prompt: "Đọc câu văn: \"Họ sống vững chãi trong sự sụp đổ của hoàn cảnh, họ nở hoa trên những mảnh đất cằn cỗi và nở nụ cười trong nước mắt.\" Cụm từ 'nở nụ cười trong nước mắt' tiêu biểu cho biện pháp tu từ nào?",
+          options: {
+            A: "Phép so sánh tương phản — Khuyên con người sống giả tạo trước nghịch cảnh.",
+            B: "Phép nghịch ngữ (kết hợp hai trạng thái đối lập cười – khóc trong một khoảnh khắc).",
+            C: "Phép hoán dụ cảm giác — Diễn tả sự bối rối tâm lý khi gặp hoạn nạn.",
+            D: "Phép nói mỉa mai — Châm biếm những kẻ vô cảm trước nỗi đau thời đại."
+          },
+          answer: "B",
+          explanation: "'Nụ cười' (lạc quan) đặt đối lập trực diện với 'nước mắt' (đau thương) trong một cụm từ tạo phép nghịch ngữ đắt giá, tôn vinh nghị lực vượt lên nghịch cảnh.",
+          distractorNote: "Đây là kết hợp từ đối chọi (nghịch ngữ) mang sắc thái ngợi ca, không phải nói mỉa châm biếm."
         }
       ]
     },
     checklist: [
       {
         id: "cd7-chk-1",
-        label: "[PEDA] Buổi 24–25 — Chuyên đề Kiến thức về Từ (Hán Việt & Lỗi dùng từ)",
+        label: "[PEDA] CĐ8 Lý thuyết - Buổi 24-25 - Kiến thức về Từ.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/15aj-nvN5BRao78rA4dibgGHuS9qWpJ8l?usp=drive_link"
       },
       {
         id: "cd7-chk-2",
-        label: "[PEDA] Buổi 26–27 — Kiến thức về Câu & 12 dạng phá vỡ quy tắc ngôn ngữ",
+        label: "[PEDA] CĐ9 Lý thuyết - Buổi 26-27 - Kiến thức về Câu.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1_xAeX4Mv5deUXtUcEClZpCXgfePtqSFh?usp=drive_link"
       },
       {
         id: "cd7-chk-3",
-        label: "[PEDA] Buổi 28–29 — Kiến thức về Văn bản (Nói/Viết, Điển cố, Liên kết)",
+        label: "[PEDA] CĐ10 Lý thuyết - Buổi 28-29 - Kiến thức về Văn bản.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1iiVrnBOR7misEf-xEnib2wpHWTbi0V1W?usp=drive_link"
       },
       {
         id: "cd7-chk-4",
-        label: "[PEDA] Buổi 30–34 — Chuyên đề Biện pháp tu từ (25 trắc nghiệm + Đúng/Sai)",
+        label: "[PEDA] CĐ11 - Buổi 30-31 - Chuyên đề Biện pháp tu từ.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1vs7P5XOVCKtOqKBaeBg-qyUCovTaC6mR?usp=drive_link"
       }
@@ -1540,7 +1801,7 @@ window.HSCA_READING_MODULES = [
     id: "cd8-tac-gia-de",
     code: "Chuyên đề 8",
     title: "Tác gia văn học & Kho Đề chuẩn hóa",
-    priorityBadge: "Tổng ôn thực chiến",
+    priorityBadge: "Tổng hợp",
     priorityTier: "foundation",
     genreKey: "Tổng hợp",
     sourceSummary: "PEDA CĐ7 (3 buổi, Tác gia lớn) + Đề minh họa HSCA 2025 + Đề SPT 2025",
@@ -1626,7 +1887,7 @@ window.HSCA_READING_MODULES = [
             "Yếu tố duy nhất cứu vùng không gian gần Trái Đất tránh khỏi nguy cơ hoàn toàn trở thành bãi rác thải là những mảnh vụn đang bay ở độ cao dưới 600 km, sau một thời gian, sẽ cháy trong khí quyển. Nhưng ở quỹ đạo 800 km và cao hơn, các vật thể sẽ lơ lửng tồn tại với vài thập kỉ. Đã xảy ra không ít trường hợp mảnh vụn làm vô hiệu hoá vệ tinh truyền thông và định vị. Trạm Không gian Quốc tế (ISS) hàng trăm lần phải đổi đường bay để tránh va chạm với các mảnh vụn vô chủ."
           ],
           figure: {
-            src: "assets/images/spt-2025-rac-vu-tru.svg",
+            src: "./assets/images/spt-2025-rac-vu-tru.svg",
             alt: "Sơ đồ trực quan hóa rác vũ trụ trên quỹ đạo gần Trái Đất ở các tầng độ cao 600 km và 800 km",
             caption: "Sơ đồ rác vũ trụ trích từ Đề thi chính thức SPT 2025 (600 km – 800 km)."
           }
@@ -1713,19 +1974,19 @@ window.HSCA_READING_MODULES = [
     checklist: [
       {
         id: "cd8-chk-1",
-        label: "[EMPIRE] Hướng dẫn kỹ năng & Giải đề minh họa HSCA 2025 (13 trang PDF)",
+        label: "[EMPIRE] Đề minh họa HSCA 2025 - Hướng dẫn kỹ năng & Giải chi tiết (GV).pdf",
         source: "EMPIRE HSCA",
         defaultUrl: "https://drive.google.com/drive/folders/1FvuUAXCUMXVKAXlQZUyGK_Gsg-HTB2lz?usp=drive_link"
       },
       {
         id: "cd8-chk-2",
-        label: "[PEDA] Buổi 01 — Chữa Đề thi chính thức SPT 2025 (AI & Rác vũ trụ)",
+        label: "[PEDA] B01 - Đề thi chính thức SPT 2025.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1McgdtjF5Ql5MQkS-JnJONQhqy2jZX0Tn?usp=drive_link"
       },
       {
         id: "cd8-chk-3",
-        label: "[PEDA] Buổi 21–23 — Chuyên đề Tác gia văn học (Nguyễn Trãi, Nguyễn Du, Hồ Chí Minh)",
+        label: "[PEDA] CĐ7 Lý thuyết - Buổi 20-22 - Tác gia văn học.pdf",
         source: "PEDA EDU GĐ1",
         defaultUrl: "https://drive.google.com/drive/folders/1RVAm8H8Qt5W_4vKONIJPkJj3FyWCx5gT?usp=drive_link"
       }
