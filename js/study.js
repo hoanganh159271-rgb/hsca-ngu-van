@@ -389,6 +389,24 @@
           html += '</ul></div>';
         }
         html += '</div>';
+        if (activeTabObj.compareTable) {
+          var ct = activeTabObj.compareTable;
+          html += '<div class="widget-subtable-wrap">';
+          html += '<h3 class="widget-heading" style="margin-top: 20px;">' + escapeHtml(ct.title) + '</h3>';
+          html += '<div class="table-wrap"><table class="data-table"><thead><tr>';
+          for (var ch = 0; ch < ct.headers.length; ch++) {
+            html += '<th>' + escapeHtml(ct.headers[ch]) + '</th>';
+          }
+          html += '</tr></thead><tbody>';
+          for (var cr = 0; cr < ct.rows.length; cr++) {
+            html += '<tr>';
+            for (var cc = 0; cc < ct.rows[cr].length; cc++) {
+              html += '<td>' + (cc === 0 ? '<strong>' + escapeHtml(ct.rows[cr][cc]) + '</strong>' : escapeHtml(ct.rows[cr][cc])) + '</td>';
+            }
+            html += '</tr>';
+          }
+          html += '</tbody></table></div></div>';
+        }
       }
     } else if (w.type === 'author-exam-hub') {
       html += '<h2 class="widget-heading">Hồ sơ 3 Tác gia văn học lớn (PEDA CĐ7)</h2>';
@@ -467,6 +485,32 @@
     return out;
   }
 
+  function renderTrapCompareCard(trap, modObj, includeJumpBtn) {
+    var html = '<article class="trap-compare-card">';
+    if (modObj) {
+      html += '  <div class="detail-topbar" style="margin-bottom: 10px;"><span class="module-code" style="margin:0;">' + escapeHtml(modObj.code + ' · ' + modObj.title) + '</span>';
+      if (includeJumpBtn) {
+        html += '<button type="button" class="btn btn-outline btn-xs" data-action="open-module" data-module-id="' + escapeHtml(modObj.id) + '">Học chuyên đề</button>';
+      }
+      html += '</div>';
+    }
+    html += '  <h3 class="trap-title">' + escapeHtml(trap.title) + '</h3>';
+    html += '  <div class="trap-compare-grid">';
+    html += '    <div class="trap-col trap-col-danger">';
+    html += '      <div class="trap-col-head">Bẫy đề thi hay gài</div>';
+    html += '      <p class="trap-row"><span class="trap-label">Biểu hiện:</span> ' + escapeHtml(trap.symptom) + '</p>';
+    html += '      <p class="trap-row"><span class="trap-label">Vì sao sai:</span> ' + escapeHtml(trap.whyWrong) + '</p>';
+    html += '    </div>';
+    html += '    <div class="trap-col trap-col-safe">';
+    html += '      <div class="trap-col-head">Tư duy xử lý chuẩn H-SCA</div>';
+    html += '      <p class="trap-row"><span class="trap-label">Quy tắc:</span> ' + escapeHtml(trap.fixRule) + '</p>';
+    html += '      <p class="trap-row"><span class="trap-label">Ví dụ chuẩn:</span> ' + escapeHtml(trap.example) + '</p>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '</article>';
+    return html;
+  }
+
   function renderStudyDetail() {
     var root = $('study-detail-root');
     if (!root) return;
@@ -493,10 +537,10 @@
     // 4 Sub-tabs
     html += '<nav class="study-subtabs" aria-label="Phần học trong chuyên đề">';
     var subTabs = [
-      { id: 'theory', label: 'Lý thuyết & Sơ đồ nhanh' },
-      { id: 'traps', label: 'Bẫy thường gặp (' + (mod.traps || []).length + ')' },
+      { id: 'theory', label: 'Lý thuyết & Sơ đồ' },
+      { id: 'traps', label: 'Trap Radar (' + (mod.traps || []).length + ')' },
       { id: 'practice', label: 'Luyện nhanh (' + prog.qTotal + ' câu)' },
-      { id: 'checklist', label: 'Checklist học liệu nguồn (' + prog.chkDone + '/' + prog.chkTotal + ')' }
+      { id: 'checklist', label: 'Checklist tài liệu gốc (' + prog.chkDone + '/' + prog.chkTotal + ')' }
     ];
     for (var s = 0; s < subTabs.length; s++) {
       html += '<button type="button" class="study-subtab' + (ui.activeSubTab === subTabs[s].id ? ' is-active' : '') + '" data-action="switch-subtab" data-subtab="' + subTabs[s].id + '">' + escapeHtml(subTabs[s].label) + '</button>';
@@ -508,34 +552,32 @@
       for (var t = 0; t < mod.theoryCards.length; t++) {
         var card = mod.theoryCards[t];
         var done = Boolean(studyState.mastered[card.id]);
-        html += '<article class="theory-item">';
-        html += '  <div class="theory-item-head">';
-        html += '    <h2 class="theory-item-title">' + escapeHtml(card.title) + '</h2>';
-        html += '    <button type="button" class="mastery-toggle' + (done ? ' is-done' : '') + '" data-action="toggle-mastery" data-card-id="' + escapeHtml(card.id) + '">';
-        html += done ? 'Đã nắm vững' : 'Đánh dấu đã nắm vững';
-        html += '    </button>';
-        html += '  </div>';
-        html += '  <p class="theory-summary">' + escapeHtml(card.summary) + '</p>';
-        html += '  <ul class="theory-bullets">';
+        html += '<details class="theory-accordion" open>';
+        html += '  <summary class="theory-accordion-summary">';
+        html += '    <span class="theory-item-title">' + escapeHtml(card.title) + '</span>';
+        html += '    <span class="theory-status-chip' + (done ? ' is-done' : '') + '">' + (done ? 'Đã nắm vững' : 'Chưa tick') + '</span>';
+        html += '  </summary>';
+        html += '  <div class="theory-accordion-body">';
+        html += '    <p class="theory-summary">' + escapeHtml(card.summary) + '</p>';
+        html += '    <ul class="theory-bullets">';
         for (var b = 0; b < card.bullets.length; b++) {
           html += '<li>' + escapeHtml(card.bullets[b]) + '</li>';
         }
-        html += '  </ul>';
-        html += '</article>';
+        html += '    </ul>';
+        html += '    <div class="theory-accordion-foot">';
+        html += '      <button type="button" class="mastery-toggle' + (done ? ' is-done' : '') + '" data-action="toggle-mastery" data-card-id="' + escapeHtml(card.id) + '">';
+        html += done ? 'Đã nắm vững' : 'Đánh dấu đã nắm vững';
+        html += '      </button>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '</details>';
       }
       html += '</section>';
       html += renderVisualWidget(mod);
     } else if (ui.activeSubTab === 'traps') {
-      html += '<section class="trap-grid">';
+      html += '<section class="trap-compare-list">';
       for (var tr = 0; tr < mod.traps.length; tr++) {
-        var trap = mod.traps[tr];
-        html += '<article class="trap-card">';
-        html += '  <h2 class="trap-title">' + escapeHtml(trap.title) + '</h2>';
-        html += '  <p class="trap-row"><span class="trap-label">Biểu hiện hay mắc:</span> ' + escapeHtml(trap.symptom) + '</p>';
-        html += '  <p class="trap-row"><span class="trap-label">Vì sao chọn nhầm:</span> ' + escapeHtml(trap.whyWrong) + '</p>';
-        html += '  <p class="trap-row"><span class="trap-label">Quy tắc hóa giải:</span> ' + escapeHtml(trap.fixRule) + '</p>';
-        html += '  <p class="trap-row"><span class="trap-label">Ví dụ thực tế:</span> ' + escapeHtml(trap.example) + '</p>';
-        html += '</article>';
+        html += renderTrapCompareCard(mod.traps[tr], null, false);
       }
       html += '</section>';
     } else if (ui.activeSubTab === 'practice') {
@@ -680,171 +722,8 @@
   }
 
   // =========================================================
-  // RENDER VIEW: COMPETENCY RADAR & BACKUP (#view-radar)
+  // SELECTION HIGHLIGHT & MODULE NAVIGATION HELPERS
   // =========================================================
-  function renderRadarView() {
-    var root = $('radar-root');
-    if (!root) return;
-
-    var studyState = loadStudyState();
-    var genreStats = window.HSCA_APP ? window.HSCA_APP.getGenreStats() : { isBaseline: true, sourceLabel: '', genres: [] };
-
-    var html = '';
-    html += '<section class="study-hero">';
-    html += '  <h1 class="home-title">Bản đồ năng lực &amp; Radar Chống bẫy</h1>';
-    html += '  <p class="home-lead">Đồng bộ trực tiếp kết quả thi thử theo thể loại và tiến độ tự học 8 chuyên đề. Dữ liệu lưu cục bộ trên trình duyệt; dùng Sao lưu JSON để mang sang thiết bị khác.</p>';
-    html += '</section>';
-
-    // Export / Import Backup Bar
-    html += '<section class="backup-bar" aria-label="Sao lưu và khôi phục dữ liệu">';
-    html += '  <div><strong>Sao lưu &amp; Khôi phục dữ liệu học tập</strong><div class="module-source-line">Xuất toàn bộ lịch sử thi thử, bài tô sáng, bản nháp Tự luận và link Drive của bạn ra file .json.</div></div>';
-    html += '  <div class="backup-actions">';
-    html += '    <button type="button" class="btn btn-primary btn-sm" data-action="export-json">Xuất sao lưu JSON</button>';
-    html += '    <label class="btn btn-outline btn-sm" style="cursor:pointer;">Nhập từ JSON<input type="file" accept=".json,application/json" id="study-import-file" hidden></label>';
-    html += '  </div>';
-    html += '</section>';
-
-    html += '<div class="radar-grid">';
-    // Left Panel: Competency Map by Exam Genre
-    html += '<section class="radar-panel">';
-    html += '  <h2 class="widget-heading">Năng lực Đọc hiểu theo Thể loại</h2>';
-    html += '  <p class="module-source-line" style="margin-bottom: 18px;">' + escapeHtml(genreStats.sourceLabel) + '</p>';
-    for (var g = 0; g < genreStats.genres.length; g++) {
-      var item = genreStats.genres[g];
-      var gCls = item.pct >= 80 ? ' is-ok' : item.pct >= 65 ? '' : ' is-warn';
-      html += '<div class="genre-bar-item">';
-      html += '  <div class="progress-row"><strong>' + escapeHtml(item.category) + '</strong><span class="tabular">' + item.correct + '/' + item.total + ' câu (' + item.pct + '%)</span></div>';
-      html += '  <div class="progress-track"><div class="progress-fill' + gCls + '" style="width:' + Math.min(100, item.pct) + '%;"></div></div>';
-      html += '</div>';
-    }
-    html += '</section>';
-
-    // Right Panel: 8 Module Mastery Overview
-    html += '<section class="radar-panel">';
-    html += '  <h2 class="widget-heading">Tiến độ tự học 8 Chuyên đề</h2>';
-    for (var m = 0; m < MODULES.length; m++) {
-      var mod = MODULES[m];
-      var prog = getModuleProgress(mod, studyState);
-      var mCls = prog.pct >= 80 ? ' is-ok' : prog.pct >= 30 ? '' : ' is-warn';
-      html += '<div class="genre-bar-item">';
-      html += '  <div class="progress-row"><span><strong>' + escapeHtml(mod.code) + ':</strong> ' + escapeHtml(mod.title) + '</span><span class="tabular">' + prog.pct + '%</span></div>';
-      html += '  <div class="progress-track"><div class="progress-fill' + mCls + '" style="width:' + prog.pct + '%;"></div></div>';
-      html += '</div>';
-    }
-    html += '</section>';
-    html += '</div>';
-
-    // Global Searchable Trap Radar
-    html += '<section>';
-    html += '  <div class="study-toolbar">';
-    html += '    <h2 class="widget-heading" style="margin:0;">Radar Tổng hợp Bẫy kinh điển (8 Chuyên đề)</h2>';
-    html += '    <input type="search" class="study-search-input" id="radar-search-input" value="' + escapeHtml(ui.radarSearch) + '" placeholder="Tìm bẫy (vd: câu hỏi tu từ, nói mỉa, biểu tượng, số liệu)..." aria-label="Tìm kiếm bẫy">';
-    html += '  </div>';
-    html += '  <div class="study-filter-pills" style="margin-bottom: 18px;">';
-    html += '    <button type="button" class="filter-pill' + (ui.radarModuleFilter === 'all' ? ' is-active' : '') + '" data-action="radar-mod-filter" data-mod-id="all">Tất cả chuyên đề</button>';
-    for (var rm = 0; rm < MODULES.length; rm++) {
-      html += '    <button type="button" class="filter-pill' + (ui.radarModuleFilter === MODULES[rm].id ? ' is-active' : '') + '" data-action="radar-mod-filter" data-mod-id="' + escapeHtml(MODULES[rm].id) + '">' + escapeHtml(MODULES[rm].code) + '</button>';
-    }
-    html += '  </div>';
-
-    html += '  <div id="radar-trap-grid-wrap">' + buildRadarTrapsHtml() + '</div>';
-    html += '</section>';
-
-    root.innerHTML = html;
-  }
-
-  function buildRadarTrapsHtml() {
-    var html = '<div class="trap-grid">';
-    var rQuery = (ui.radarSearch || '').trim().toLowerCase();
-    var trapCount = 0;
-    for (var mi = 0; mi < MODULES.length; mi++) {
-      var modObj = MODULES[mi];
-      if (ui.radarModuleFilter !== 'all' && modObj.id !== ui.radarModuleFilter) continue;
-      for (var ti = 0; ti < modObj.traps.length; ti++) {
-        var trap = modObj.traps[ti];
-        if (rQuery) {
-          var hay = modObj.code + ' ' + modObj.title + ' ' + trap.title + ' ' + trap.symptom + ' ' + trap.fixRule + ' ' + trap.example;
-          if (foldVietnamese(hay).indexOf(foldVietnamese(rQuery)) === -1) continue;
-        }
-        trapCount += 1;
-        html += '<article class="trap-card">';
-        html += '  <div class="detail-topbar" style="margin-bottom:8px;"><span class="module-code" style="margin:0;">' + escapeHtml(modObj.code + ' · ' + modObj.title) + '</span><button type="button" class="btn btn-outline btn-xs" data-action="open-module" data-module-id="' + escapeHtml(modObj.id) + '">Học chuyên đề</button></div>';
-        html += '  <h3 class="trap-title">' + escapeHtml(trap.title) + '</h3>';
-        html += '  <p class="trap-row"><span class="trap-label">Triệu chứng:</span> ' + escapeHtml(trap.symptom) + '</p>';
-        html += '  <p class="trap-row"><span class="trap-label">Cách hóa giải:</span> ' + escapeHtml(trap.fixRule) + '</p>';
-        html += '  <p class="trap-row"><span class="trap-label">Ví dụ:</span> ' + escapeHtml(trap.example) + '</p>';
-        html += '</article>';
-      }
-    }
-    html += '  </div>';
-    if (!trapCount) {
-      html += '<p class="empty-state">Không có bẫy nào khớp với từ khóa đang tìm.</p>';
-    }
-    return html;
-  }
-
-  // =========================================================
-  // EXPORT / IMPORT BACKUP & HIGHLIGHT HELPERS
-  // =========================================================
-  function exportAllHscaJson() {
-    var payload = {
-      app: 'hsca-ngu-van',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      data: {}
-    };
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('hsca_') === 0) {
-          payload.data[k] = localStorage.getItem(k);
-        }
-      }
-    } catch (e) {
-      // Ignore storage access errors
-    }
-
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'hsca-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  }
-
-  function importAllHscaJson(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(String(reader.result || '{}'));
-        if (!parsed || typeof parsed.data !== 'object') {
-          window.alert('Tệp JSON không đúng định dạng sao lưu của HSCA Ngữ văn.');
-          return;
-        }
-        var keys = Object.keys(parsed.data);
-        var restored = 0;
-        for (var i = 0; i < keys.length; i++) {
-          if (keys[i].indexOf('hsca_') === 0 && typeof parsed.data[keys[i]] === 'string') {
-            localStorage.setItem(keys[i], parsed.data[keys[i]]);
-            restored += 1;
-          }
-        }
-        if (window.HSCA_APP && window.HSCA_APP.refreshHome) {
-          window.HSCA_APP.refreshHome();
-        }
-        renderRadarView();
-        window.alert('Đã khôi phục thành công ' + restored + ' mục dữ liệu học tập.');
-      } catch (err) {
-        window.alert('Không thể đọc tệp JSON này. Vui lòng kiểm tra lại tệp sao lưu.');
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
   function getSelectionOffsetsWithinParagraph(pEl) {
     var sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
@@ -872,12 +751,12 @@
     ui.pendingSelection = null;
   }
 
-  function openModule(modId) {
+  function openModule(modId, subTab) {
     var mod = getModuleById(modId);
     if (!mod) return;
     stopPracticeTimer();
     ui.activeModuleId = mod.id;
-    ui.activeSubTab = 'theory';
+    ui.activeSubTab = subTab || 'theory';
     ui.activePassageId = mod.practice && mod.practice.passages && mod.practice.passages[0] ? mod.practice.passages[0].id : null;
     ui.timerSecondsLeft = (mod.practice ? mod.practice.targetMinutes : mod.targetMinutes || 10) * 60;
     hideStudyFloatBtn();
@@ -898,18 +777,8 @@
       });
     }
 
-    var navRadar = $('nav-tab-radar');
-    if (navRadar) {
-      navRadar.addEventListener('click', function () {
-        stopPracticeTimer();
-        renderRadarView();
-        if (window.HSCA_APP) window.HSCA_APP.switchView('radar');
-      });
-    }
-
     window.addEventListener('hsca:attempt-saved', function () {
       if ($('view-study') && !$('view-study').hidden) renderStudyHome();
-      if ($('view-radar') && !$('view-radar').hidden) renderRadarView();
     });
 
     // View Study Home delegation
@@ -1005,6 +874,16 @@
         } else if (action === 'grade-practice') {
           ui.gradedModules[mod.id] = true;
           stopPracticeTimer();
+          var stG = loadStudyState();
+          var ansMapG = stG.practiceAnswers[mod.id] || {};
+          if (window.HSCA_ANALYTICS && typeof window.HSCA_ANALYTICS.syncPracticeResults === 'function') {
+            try {
+              window.HSCA_ANALYTICS.syncPracticeResults(mod, ansMapG);
+            } catch (errSyncP) {}
+          }
+          try {
+            window.dispatchEvent(new CustomEvent('hsca:practice-graded', { detail: { moduleId: mod.id } }));
+          } catch (eEvt) {}
           renderStudyDetail();
         } else if (action === 'reset-practice') {
           var stR = loadStudyState();
@@ -1117,41 +996,21 @@
         renderStudyDetail();
       });
     }
-
-    // View Radar delegation
-    var radarRoot = $('radar-root');
-    if (radarRoot) {
-      radarRoot.addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        var action = btn.getAttribute('data-action');
-        if (action === 'open-module') {
-          openModule(btn.getAttribute('data-module-id'));
-        } else if (action === 'radar-mod-filter') {
-          ui.radarModuleFilter = btn.getAttribute('data-mod-id') || 'all';
-          renderRadarView();
-        } else if (action === 'export-json') {
-          exportAllHscaJson();
-        }
-      });
-
-      radarRoot.addEventListener('input', function (e) {
-        if (e.target && e.target.id === 'radar-search-input') {
-          ui.radarSearch = e.target.value;
-          var trapWrap = $('radar-trap-grid-wrap');
-          if (trapWrap) {
-            trapWrap.innerHTML = buildRadarTrapsHtml();
-          }
-        }
-      });
-
-      radarRoot.addEventListener('change', function (e) {
-        if (e.target && e.target.id === 'study-import-file' && e.target.files && e.target.files[0]) {
-          importAllHscaJson(e.target.files[0]);
-        }
-      });
-    }
   }
+
+  window.HSCA_STUDY = {
+    openModule: openModule,
+    stopPracticeTimer: stopPracticeTimer,
+    getModules: function () { return MODULES; },
+    loadStudyState: loadStudyState,
+    getModuleProgress: getModuleProgress,
+    renderTrapCompareCard: renderTrapCompareCard,
+    foldVietnamese: foldVietnamese,
+    refreshStudyViews: function () {
+      if ($('view-study') && !$('view-study').hidden) renderStudyHome();
+      if ($('view-study-detail') && !$('view-study-detail').hidden) renderStudyDetail();
+    }
+  };
 
   bindStudyEvents();
 })();
