@@ -30,7 +30,7 @@ window.HSCA_TESTS = [
           },
           {
             type: "figure",
-            src: "assets/images/hsca-2025-dbscl.svg",
+            src: "./assets/images/hsca-2025-dbscl.svg",
             alt: "Sơ đồ nguyên nhân và hậu quả của sụt lún và xâm nhập mặn tại Đồng bằng sông Cửu Long (Philip S.J. Minderhoud, 2019)",
             caption: "Philip S.J. Minderhoud, Sụt lún đồng bằng: Hiện trạng lún và dự báo tương lai ở vùng Đồng bằng sông Cửu Long, Việt Nam, 2019"
           },
@@ -152,7 +152,8 @@ window.HSCA_TESTS = [
           D: "Thượng Lào."
         },
         answer: "C",
-        explanation: "Văn bản nêu trực tiếp sông Mekong bắt nguồn từ cao nguyên Tây Tạng - Thanh Hải."
+        explanation: "Văn bản nêu trực tiếp sông Mekong bắt nguồn từ cao nguyên Tây Tạng - Thanh Hải.",
+        distractorNote: "A (Thái Lan), B (Biển Hồ Campuchia) và D (Thượng Lào) đều là các vùng trung/hạ lưu sông chảy qua, không phải điểm khởi nguồn ở đầu đoạn 1."
       },
       {
         id: 2,
@@ -165,7 +166,8 @@ window.HSCA_TESTS = [
           D: "Thay đổi mục đích sử dụng đất."
         },
         answer: "A",
-        explanation: "Trong văn bản, biến đổi khí hậu được nêu như nguyên nhân thuộc thiên tai; các yếu tố còn lại hoặc là hệ quả, hoặc nghiêng về nhân tai."
+        explanation: "Trong văn bản, biến đổi khí hậu được nêu như nguyên nhân thuộc thiên tai; các yếu tố còn lại hoặc là hệ quả, hoặc nghiêng về nhân tai.",
+        distractorNote: "Bẫy phân biệt thiên tai vs nhân tai/hệ quả: B là biểu hiện của xâm nhập mặn; C và D là hoạt động do con người gây ra (nhân tai)."
       },
       {
         id: 3,
@@ -178,7 +180,8 @@ window.HSCA_TESTS = [
           D: "Tăng thách thức cho người nông dân."
         },
         answer: "D",
-        explanation: "Đoạn văn kết luận mô hình tôm - lúa có thể tạo thêm vấn đề môi trường và tăng thách thức cho người nông dân."
+        explanation: "Đoạn văn kết luận mô hình tôm - lúa có thể tạo thêm vấn đề môi trường và tăng thách thức cho người nông dân.",
+        distractorNote: "A, B, C đều là suy diễn lạc quan ngoài văn bản; từ nối \"trớ trêu thay\" báo hiệu kết quả tiêu cực ngoài dự tính (D)."
       },
       {
         id: 4,
@@ -191,7 +194,8 @@ window.HSCA_TESTS = [
           D: "Bổ sung thông tin về hậu quả của hiện tượng xâm nhập mặn."
         },
         answer: "A",
-        explanation: "Hình vừa khái quát nguyên nhân vừa thể hiện hệ quả, nên tác dụng bao quát nhất là tóm tắt nội dung chính của văn bản."
+        explanation: "Hình vừa khái quát nguyên nhân vừa thể hiện hệ quả, nên tác dụng bao quát nhất là tóm tắt nội dung chính của văn bản.",
+        distractorNote: "Bẫy chọn thiếu vế: B chỉ nói nguyên nhân, D chỉ nói hậu quả; C sai vì sơ đồ chỉ tóm lược chứ không phân tích chi tiết biểu hiện."
       },
       {
         id: 5,
@@ -204,7 +208,8 @@ window.HSCA_TESTS = [
           D: "Cảnh báo những nguy cơ dẫn đến hiện tượng biến đổi khí hậu."
         },
         answer: "C",
-        explanation: "Câu kết nhấn mạnh cần giải quyết tận gốc vấn đề, hướng người đọc tới việc tìm kiếm giải pháp cho xâm nhập mặn."
+        explanation: "Câu kết nhấn mạnh cần giải quyết tận gốc vấn đề, hướng người đọc tới việc tìm kiếm giải pháp cho xâm nhập mặn.",
+        distractorNote: "A và B chỉ là một chi tiết nhỏ ở đoạn 1 và đoạn 3; D đánh tráo đối tượng từ xâm nhập mặn sang biến đổi khí hậu nói chung."
       },
       {
         id: 6,
@@ -217,7 +222,8 @@ window.HSCA_TESTS = [
           D: "Có khả năng chịu trách nhiệm."
         },
         answer: "B",
-        explanation: "Điều hòa căng thẳng và mâu thuẫn gắn với sự rộng mở, chấp nhận khác biệt và cân nhắc các quan điểm khác nhau."
+        explanation: "Điều hòa căng thẳng và mâu thuẫn gắn với sự rộng mở, chấp nhận khác biệt và cân nhắc các quan điểm khác nhau.",
+        distractorNote: "Bẫy lẫn tiêu chí giữa 3 kỹ năng: A thuộc nhóm \"tạo ra giá trị mới\", còn C và D thuộc nhóm \"làm việc với tinh thần trách nhiệm\"."
       },
       {
         id: 7,
@@ -230,7 +236,8 @@ window.HSCA_TESTS = [
           D: "Phải có quan điểm nhất quán."
         },
         answer: "C",
-        explanation: "Văn bản viết rõ: tạo ra giá trị mới đòi hỏi con người tư duy sáng tạo."
+        explanation: "Văn bản viết rõ: tạo ra giá trị mới đòi hỏi con người tư duy sáng tạo.",
+        distractorNote: "A, B, D tuy tích cực về mặt đạo đức nhưng không được câu đầu đoạn 2 nêu làm điều kiện trực tiếp để tạo ra giá trị mới."
       },
       {
         id: 8,
@@ -243,7 +250,8 @@ window.HSCA_TESTS = [
           D: "Những kỹ năng cần trang bị cho học sinh trong thế kỷ mới."
         },
         answer: "D",
-        explanation: "Ngay mở đầu, văn bản nêu ba loại kỹ năng quan trọng nhà trường cần chuẩn bị cho thế hệ trẻ."
+        explanation: "Ngay mở đầu, văn bản nêu ba loại kỹ năng quan trọng nhà trường cần chuẩn bị cho thế hệ trẻ.",
+        distractorNote: "A quá rộng và chung chung; B sai trọng tâm (bàn \"kỹ năng\" chứ không bàn phương pháp dạy học); C sai chủ thể (\"nguyện vọng học sinh\")."
       },
       {
         id: 9,
@@ -256,7 +264,8 @@ window.HSCA_TESTS = [
           D: "Các luận điểm được trình bày tương đối độc lập và hướng đến luận đề ẩn."
         },
         answer: "A",
-        explanation: "Văn bản nêu luận đề ở đoạn đầu rồi lần lượt triển khai ba luận điểm tương ứng với ba kỹ năng."
+        explanation: "Văn bản nêu luận đề ở đoạn đầu rồi lần lượt triển khai ba luận điểm tương ứng với ba kỹ năng.",
+        distractorNote: "B là mô hình quy nạp; C là tổng-phân-hợp (văn bản không có đoạn kết tổng hợp lại cả 3 kỹ năng); D là luận đề ẩn/song hành."
       },
       {
         id: 10,
@@ -269,7 +278,8 @@ window.HSCA_TESTS = [
           D: "Thế giới hiện đại vừa có sự mâu thuẫn vừa tương thuộc lẫn nhau."
         },
         answer: "D",
-        explanation: "Đoạn văn nhấn mạnh bất bình đẳng, xung đột lợi ích, sự đánh đổi và mức độ tương thuộc ngày càng cao."
+        explanation: "Đoạn văn nhấn mạnh bất bình đẳng, xung đột lợi ích, sự đánh đổi và mức độ tương thuộc ngày càng cao.",
+        distractorNote: "A là kiến thức nền tự suy diễn; B và C gán lời phê phán thiếu căn cứ mà tác giả không hề phát biểu trong văn bản."
       },
       {
         id: 11,
@@ -282,7 +292,8 @@ window.HSCA_TESTS = [
           D: "Mỗi cá nhân phải dự đoán được ảnh hưởng của việc mình làm."
         },
         answer: "A",
-        explanation: "Câu văn nhấn mạnh giới hạn của quy định pháp luật và nhu cầu tự chịu trách nhiệm, không trực tiếp hướng tới việc nghiên cứu pháp luật."
+        explanation: "Câu văn nhấn mạnh giới hạn của quy định pháp luật và nhu cầu tự chịu trách nhiệm, không trực tiếp hướng tới việc nghiên cứu pháp luật.",
+        distractorNote: "Với câu phủ định (KHÔNG), hãy kiểm tra từng đáp án: B, C, D đều nối đúng vào mạch \"cân nhắc hậu quả, tự điều chỉnh bên cạnh pháp luật\"; riêng A lệch trọng tâm."
       },
       {
         id: 12,
@@ -295,7 +306,8 @@ window.HSCA_TESTS = [
           D: "Đề xuất biện pháp giải quyết các vấn đề cấp bách trong xã hội."
         },
         answer: "B",
-        explanation: "Toàn văn hướng đến quan niệm giáo dục cần chuẩn bị cho học sinh các năng lực cốt lõi của thế kỷ mới."
+        explanation: "Toàn văn hướng đến quan niệm giáo dục cần chuẩn bị cho học sinh các năng lực cốt lõi của thế kỷ mới.",
+        distractorNote: "A sai vì 3 kỹ năng được trình bày song song chứ không phân tích quan hệ qua lại giữa chúng; C chỉ là một ý nhỏ ở đoạn 3; D quá rộng."
       },
       {
         id: 13,
@@ -308,7 +320,8 @@ window.HSCA_TESTS = [
           D: "Chú ve kim."
         },
         answer: "A",
-        explanation: "Các đại từ và hình ảnh \"chúng tôi\", \"tôi\", \"vào mặt trận\" cho thấy tiếng nói trữ tình thuộc về người lính trẻ."
+        explanation: "Các đại từ và hình ảnh \"chúng tôi\", \"tôi\", \"vào mặt trận\" cho thấy tiếng nói trữ tình thuộc về người lính trẻ.",
+        distractorNote: "B là đối tượng đồng hành (\"tôi nổ súng cùng ai\", \"cùng thức bên nhau\"); C và D là hình ảnh gắn với ký ức tuổi thơ."
       },
       {
         id: 14,
@@ -321,7 +334,8 @@ window.HSCA_TESTS = [
           D: "Ba lô."
         },
         answer: "C",
-        explanation: "Cụm từ \"giọng ve\" được nhắc lại nhiều lần và trở thành trục cảm xúc của bài thơ."
+        explanation: "Cụm từ \"giọng ve\" được nhắc lại nhiều lần và trở thành trục cảm xúc của bài thơ.",
+        distractorNote: "A và B chỉ xuất hiện 1 lần; D xuất hiện 2 lần ở khổ đầu và khổ cuối; riêng \"giọng ve\" (cùng điệp cấu trúc mở khổ) xuyên suốt toàn bài."
       },
       {
         id: 15,
@@ -334,7 +348,8 @@ window.HSCA_TESTS = [
           D: "Bổ sung chức năng mới cho dấu câu."
         },
         answer: "A",
-        explanation: "Trật tự thông thường có thể là \"tiếng ve ngân da diết\"; dòng thơ đảo vị trí tính từ để nhấn mạnh sắc thái cảm xúc."
+        explanation: "Trật tự thông thường có thể là \"tiếng ve ngân da diết\"; dòng thơ đảo vị trí tính từ để nhấn mạnh sắc thái cảm xúc.",
+        distractorNote: "B (trái logic như \"nắng mưa trong lòng\"), C (cấp nghĩa mới) và D (dấu câu) đều không xuất hiện ở câu thơ này."
       },
       {
         id: 16,
@@ -347,7 +362,8 @@ window.HSCA_TESTS = [
           D: "Chỉ khoảng thời gian đáng nhớ nhất trên con đường hành quân."
         },
         answer: "B",
-        explanation: "Cụm từ đặt trong bối cảnh mặt trận, truy kích địch, nhiều đêm trắng nên gợi thời đoạn lịch sử nhiều biến động."
+        explanation: "Cụm từ đặt trong bối cảnh mặt trận, truy kích địch, nhiều đêm trắng nên gợi thời đoạn lịch sử nhiều biến động.",
+        distractorNote: "Bẫy bỏ qua ngữ cảnh lịch sử: đọc tách rời dễ nhầm C (\"tuổi trẻ nhiều hoài bão\"), nhưng 2 dòng sau ghi rõ \"Truy kích địch có rất nhiều đêm trắng\"."
       },
       {
         id: 17,
@@ -360,7 +376,8 @@ window.HSCA_TESTS = [
           D: "Ý chí quyết tâm của người lính."
         },
         answer: "A",
-        explanation: "Hòn bi là trò chơi tuổi nhỏ, gợi phần ký ức trẻ thơ vẫn còn trong tâm hồn người lính."
+        explanation: "Hòn bi là trò chơi tuổi nhỏ, gợi phần ký ức trẻ thơ vẫn còn trong tâm hồn người lính.",
+        distractorNote: "B, C, D gán nghĩa trừu tượng/cao xa; hãy đọc kèm vế đứng sau \"lăn hết vòng tuổi nhỏ\" để chốt đúng nghĩa biểu tượng gần nhất."
       },
       {
         id: 18,
@@ -377,7 +394,8 @@ window.HSCA_TESTS = [
           D: "Thể hiện sự hồi tưởng về ký ức đời lính."
         },
         answer: "C",
-        explanation: "Câu hỏi tu từ khẳng định kỷ niệm tuổi thơ vẫn hiện diện và được trân trọng trong hành trang người lính."
+        explanation: "Câu hỏi tu từ khẳng định kỷ niệm tuổi thơ vẫn hiện diện và được trân trọng trong hành trang người lính.",
+        distractorNote: "Bẫy bỏ sót thái độ khẳng định của câu hỏi tu từ: A nhầm thành \"tiếc nuối\" tiêu cực; B và D lệch đối tượng khỏi \"chú ve kim\"."
       },
       {
         id: 19,
@@ -390,7 +408,8 @@ window.HSCA_TESTS = [
           D: "Tạo sự mơ hồ cho mạch cảm xúc của bài thơ."
         },
         answer: "C",
-        explanation: "\"Giọng ve\" lặp lại xuyên suốt, nối ký ức tuổi thơ với trải nghiệm chiến trường, tạo sự thống nhất cho mạch cảm xúc."
+        explanation: "\"Giọng ve\" lặp lại xuyên suốt, nối ký ức tuổi thơ với trải nghiệm chiến trường, tạo sự thống nhất cho mạch cảm xúc.",
+        distractorNote: "Bẫy nhìn phiến diện: A chỉ đúng nếu chi tiết chỉ xuất hiện ở khổ mở đầu; ở đây điệp khúc lặp qua cả 6 khổ để xâu chuỗi toàn bài."
       },
       {
         id: 20,
@@ -403,7 +422,8 @@ window.HSCA_TESTS = [
           D: "Tinh thần dũng cảm của người lính."
         },
         answer: "B",
-        explanation: "Bài thơ làm nổi bật tâm hồn người lính trẻ: giàu ký ức tuổi thơ, say mê chiến đấu, trong trẻo và thiết tha."
+        explanation: "Bài thơ làm nổi bật tâm hồn người lính trẻ: giàu ký ức tuổi thơ, say mê chiến đấu, trong trẻo và thiết tha.",
+        distractorNote: "C và D đều chỉ là một nửa bức tranh (bộ phận không thay cho toàn thể); A không phải trọng tâm đoạn trích."
       }
     ],
     essays: [
@@ -506,7 +526,7 @@ window.HSCA_TESTS = [
           },
           {
             type: "figure",
-            src: "assets/images/spt-2025-rac-vu-tru.svg",
+            src: "./assets/images/spt-2025-rac-vu-tru.svg",
             alt: "Sơ đồ trực quan hóa rác vũ trụ trên quỹ đạo gần Trái Đất ở các tầng độ cao dưới 600 km và từ 800 km trở lên",
             caption: "Hình minh họa rác vũ trụ ở các tầng độ cao quỹ đạo gần Trái Đất (600 km và 800 km)."
           },
@@ -539,7 +559,8 @@ window.HSCA_TESTS = [
         },
         answer: "A",
         explanation:
-          "Đoạn (3) phân tích ba lựa chọn ứng xử với AI (hạn chế, cộng tác, tuân theo) theo từng bối cảnh cụ thể, đồng thời chứng minh bằng các ví dụ thực tế (y tế phát hiện ung thư vú, phương tiện tự hành, quân sự)."
+          "Đoạn (3) phân tích ba lựa chọn ứng xử với AI (hạn chế, cộng tác, tuân theo) theo từng bối cảnh cụ thể, đồng thời chứng minh bằng các ví dụ thực tế (y tế phát hiện ung thư vú, phương tiện tự hành, quân sự).",
+        distractorNote: "Bẫy nhầm bình luận/so sánh: đoạn (3) không đánh giá bình phẩm đúng-sai kiểu xã hội học mà giải thích từng kịch bản kèm ví dụ kiểm chứng."
       },
       {
         id: 2,
@@ -553,7 +574,8 @@ window.HSCA_TESTS = [
         },
         answer: "C",
         explanation:
-          "Đoạn (1) nêu lợi ích của AI trong xử lí dữ liệu và tổ chức thế giới số; đoạn (2) nêu mặt trái/tác động tiêu cực làm xói mòn lí trí; đoạn (3) nêu ba định hướng ứng xử và sử dụng AI."
+          "Đoạn (1) nêu lợi ích của AI trong xử lí dữ liệu và tổ chức thế giới số; đoạn (2) nêu mặt trái/tác động tiêu cực làm xói mòn lí trí; đoạn (3) nêu ba định hướng ứng xử và sử dụng AI.",
+        distractorNote: "A sai vì đoạn 1 nói lợi ích chứ chưa nói \"tác động kép\" ở đoạn 2; B sai ở vế 3 (không phải hệ lụy lạm dụng mà là 3 định hướng lựa chọn); D rời rạc."
       },
       {
         id: 3,
@@ -567,7 +589,8 @@ window.HSCA_TESTS = [
         },
         answer: "D",
         explanation:
-          "Trong mạch câu trước nói về việc suy giảm không gian suy nghĩ, động lực khái niệm hóa, đọc sâu và phân tích — tức là những lợi ích/giá trị trí tuệ thu được từ hoạt động tư duy trừu tượng."
+          "Trong mạch câu trước nói về việc suy giảm không gian suy nghĩ, động lực khái niệm hóa, đọc sâu và phân tích — tức là những lợi ích/giá trị trí tuệ thu được từ hoạt động tư duy trừu tượng.",
+        distractorNote: "Bẫy hiểu theo nghĩa đen \"giải thưởng / thành tích thi cử\" (A, B) hoặc thu hẹp thành \"nội dung hấp dẫn\" (C)."
       },
       {
         id: 4,
@@ -581,7 +604,8 @@ window.HSCA_TESTS = [
         },
         answer: "C",
         explanation:
-          "Đoạn (1) viết AI giúp tổng hợp và phân tích dữ liệu, lọc và xử lí tin tức hiệu quả hơn, tìm kiếm thông tin và xác định xu hướng nhanh/dễ dàng hơn thuật toán truyền thống, từ đó mở rộng và tổ chức thế giới kĩ thuật số."
+          "Đoạn (1) viết AI giúp tổng hợp và phân tích dữ liệu, lọc và xử lí tin tức hiệu quả hơn, tìm kiếm thông tin và xác định xu hướng nhanh/dễ dàng hơn thuật toán truyền thống, từ đó mở rộng và tổ chức thế giới kĩ thuật số.",
+        distractorNote: "A ngược nghĩa (chính tâm trí con người từng bị hạn chế); B lẫn \"xã hội thực tại\" với \"địa hạt kĩ thuật số\"; D sai (AI vượt qua thuật toán truyền thống chứ không lặp lại nó)."
       },
       {
         id: 5,
@@ -595,7 +619,8 @@ window.HSCA_TESTS = [
         },
         answer: "C",
         explanation:
-          "Câu văn đặt trong mạch lập luận rằng 'đường lối hành động này sẽ tiến hoá' theo từng ứng dụng, nhấn mạnh cần giữ thái độ mở và điều chỉnh linh hoạt thay vì cứng nhắc một công thức cố định."
+          "Câu văn đặt trong mạch lập luận rằng 'đường lối hành động này sẽ tiến hoá' theo từng ứng dụng, nhấn mạnh cần giữ thái độ mở và điều chỉnh linh hoạt thay vì cứng nhắc một công thức cố định.",
+        distractorNote: "A, B, D đều lấy các ví dụ minh họa ở phần sau đoạn 3 để thay thế cho luận điểm tổng quát đứng trước chúng."
       },
       {
         id: 6,
@@ -609,7 +634,8 @@ window.HSCA_TESTS = [
         },
         answer: "B",
         explanation:
-          "Văn bản khẳng định trực tiếp giải phóng không gian vũ trụ khỏi rác thải là 'vấn đề rất cấp bách' và cảnh báo đà gia tăng hoạt động vũ trụ làm nguy cơ rơi xuống Trái Đất ngày càng nhiều."
+          "Văn bản khẳng định trực tiếp giải phóng không gian vũ trụ khỏi rác thải là 'vấn đề rất cấp bách' và cảnh báo đà gia tăng hoạt động vũ trụ làm nguy cơ rơi xuống Trái Đất ngày càng nhiều.",
+        distractorNote: "A, C, D đều cắt một câu phụ trong văn bản để đánh tráo kết luận tổng thể của tác giả (nhầm thái độ trấn an tương đối thành phủ nhận tính cấp bách)."
       },
       {
         id: 7,
@@ -623,7 +649,8 @@ window.HSCA_TESTS = [
         },
         answer: "C",
         explanation:
-          "Sơ đồ minh họa đặt cạnh đoạn 2 thể hiện hình dạng các loại mảnh vụn/vệ tinh/tầng tên lửa phân bố theo các mốc độ cao quỹ đạo 600 km và 800 km."
+          "Sơ đồ minh họa đặt cạnh đoạn 2 thể hiện hình dạng các loại mảnh vụn/vệ tinh/tầng tên lửa phân bố theo các mốc độ cao quỹ đạo 600 km và 800 km.",
+        distractorNote: "A sai vì số lượng nằm trong đoạn chữ chứ không phải ở hình; B và D gán chuyển động/quá trình không có trên hình."
       },
       {
         id: 8,
@@ -637,7 +664,8 @@ window.HSCA_TESTS = [
         },
         answer: "B",
         explanation:
-          "Đoạn 1: Thực trạng khối lượng rác báo động; Đoạn 2: Tác hại/nguy cơ với vệ tinh và ISS; Đoạn 3: Giải pháp lưới thu gom của Nhật Bản; Đoạn 4: Cảnh báo gia tăng nguy cơ rơi xuống Trái Đất."
+          "Đoạn 1: Thực trạng khối lượng rác báo động; Đoạn 2: Tác hại/nguy cơ với vệ tinh và ISS; Đoạn 3: Giải pháp lưới thu gom của Nhật Bản; Đoạn 4: Cảnh báo gia tăng nguy cơ rơi xuống Trái Đất.",
+        distractorNote: "A và D đều nhầm đoạn 1–2 thành Nguyên nhân – Kết quả; C sai ở vế \"Minh họa\" (đoạn 2 nêu tác hại trực tiếp chứ không chỉ minh họa)."
       },
       {
         id: 9,
@@ -651,7 +679,8 @@ window.HSCA_TESTS = [
         },
         answer: "D",
         explanation:
-          "Các số liệu minh chứng trực tiếp cho câu chủ đề mở đầu: khối lượng rác trên quỹ đạo gần Trái Đất đã đạt tới mức báo động. Phương án A bẫy bằng chi tiết 'trên bề mặt Trái Đất'."
+          "Các số liệu minh chứng trực tiếp cho câu chủ đề mở đầu: khối lượng rác trên quỹ đạo gần Trái Đất đã đạt tới mức báo động. Phương án A bẫy bằng chi tiết 'trên bề mặt Trái Đất'.",
+        distractorNote: "Bẫy thay 1 cụm từ khóa: A đổi \"quỹ đạo gần Trái Đất\" thành \"trên bề mặt Trái Đất\"; B và C chỉ phản ánh một ý phụ chứ không phải luận điểm bao trùm của đoạn."
       },
       {
         id: 10,
@@ -665,7 +694,8 @@ window.HSCA_TESTS = [
         },
         answer: "C",
         explanation:
-          "Đoạn 2 và đoạn 4 nêu rõ 3 nguy cơ: vô hiệu hóa vệ tinh truyền thông và định vị, buộc Trạm Không gian Quốc tế (ISS) đổi đường bay tránh va chạm, và khả năng rác rơi xuống Trái Đất ngày càng nhiều."
+          "Đoạn 2 và đoạn 4 nêu rõ 3 nguy cơ: vô hiệu hóa vệ tinh truyền thông và định vị, buộc Trạm Không gian Quốc tế (ISS) đổi đường bay tránh va chạm, và khả năng rác rơi xuống Trái Đất ngày càng nhiều.",
+        distractorNote: "A, B, D đều cài chi tiết không có trong văn bản (\"làm nóng khí quyển\", \"biến ISS thành bãi rác\", \"thay đổi quỹ đạo quay của Trái Đất\")."
       }
     ],
     essays: [
@@ -707,3 +737,375 @@ window.HSCA_TESTS = [
     ]
   }
 ];
+
+// =========================================================================
+// BẢNG KIỂM TỰ CHẤM ĐIỂM TỰ LUẬN CHUẨN EMPIRE (TRANG 11–13 HANDOUT GV)
+// Quy đổi chuẩn thang điểm H-SCA: Câu 1 (200 chữ) = 2.00đ; Câu 2 (600 chữ) = 4.00đ
+// =========================================================================
+window.HSCA_ESSAY_RUBRICS = {
+  cau1: {
+    title: "Bảng kiểm Tự chấm Đoạn văn ~200 chữ (Thang 2,00 điểm)",
+    sourceNote: "Nguồn: [EMPIRE] Đề minh họa HSCA 2025 – Hướng dẫn kỹ năng & Giải chi tiết (GV), tr. 11–12. Ghi chú GV: Không xuống dòng, đúng 200 chữ, đủ 2 luận điểm, Tổng–Phân–Hợp, trích trực tiếp văn bản.",
+    totalMax: 2.0,
+    items: [
+      {
+        id: "c1-issue",
+        label: "Xác định vấn đề nghị luận",
+        maxScore: 0.2,
+        origScore: "1,0/10đ",
+        desc: "Xác định đúng, trúng trọng tâm vấn đề nghị luận ngay từ câu chủ đề đầu đoạn."
+      },
+      {
+        id: "c1-structure",
+        label: "Cấu trúc & Hình thức đoạn",
+        maxScore: 0.2,
+        origScore: "1,0/10đ",
+        desc: "Đảm bảo đúng 1 đoạn văn hoàn chỉnh (KHÔNG xuống dòng), mạch lạc Tổng – Phân – Hợp, dung lượng 180–250 chữ."
+      },
+      {
+        id: "c1-opinion",
+        label: "Ý kiến / Quan điểm",
+        maxScore: 0.5,
+        origScore: "2,5/10đ",
+        desc: "Quan điểm rõ ràng, trực diện; triển khai đủ 2 luận điểm có tư duy độc lập và chiều sâu."
+      },
+      {
+        id: "c1-reasoning",
+        label: "Lí lẽ lập luận",
+        maxScore: 0.4,
+        origScore: "2,0/10đ",
+        desc: "Lập luận chặt chẽ, sắc sảo, có tính thuyết phục cao, giải quyết triệt để vấn đề."
+      },
+      {
+        id: "c1-evidence",
+        label: "Bằng chứng / Trích dẫn",
+        maxScore: 0.2,
+        origScore: "1,0/10đ",
+        desc: "Trích dẫn trực tiếp chi tiết/câu thơ tiêu biểu (hoặc dẫn chứng xác thực) và phân tích kỹ để sáng tỏ lí lẽ."
+      },
+      {
+        id: "c1-expression",
+        label: "Diễn đạt & Ngôn ngữ",
+        maxScore: 0.4,
+        origScore: "2,0/10đ",
+        desc: "Ngôn ngữ trong sáng, hành văn lưu loát, không mắc lỗi dùng từ, đặt câu."
+      },
+      {
+        id: "c1-creative",
+        label: "Sáng tạo & Chính tả",
+        maxScore: 0.1,
+        origScore: "0,5/10đ",
+        desc: "Có cách nhìn mới, giọng điệu riêng; đảm bảo đúng quy tắc chính tả, ngữ pháp tiếng Việt."
+      }
+    ]
+  },
+  cau2: {
+    title: "Bảng kiểm Tự chấm Bài văn ~600 chữ (Thang 4,00 điểm)",
+    sourceNote: "Nguồn: [EMPIRE] Đề minh họa HSCA 2025 – Hướng dẫn kỹ năng & Giải chi tiết (GV), tr. 12–13. Ghi chú GV: Đúng ~600 chữ, đủ 2 luận điểm, có đoạn phản biện, có bài học nhận thức – tư tưởng – hành động, viết câu ghép.",
+    totalMax: 4.0,
+    items: [
+      {
+        id: "c2-issue",
+        label: "Vấn đề nghị luận",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Xác định đúng vấn đề, mở bài dẫn dắt lôi cuốn và kết bài tổng kết sâu sắc."
+      },
+      {
+        id: "c2-structure",
+        label: "Cấu trúc bài văn",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Đủ 3 phần Mở bài – Thân bài – Kết bài; bố cục cân đối trong khoảng 550–650 chữ."
+      },
+      {
+        id: "c2-thesis-quality",
+        label: "Luận điểm – Chất lượng",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Hệ thống luận điểm đúng, đủ (tối thiểu 2 luận điểm chính), có sự tìm tòi và chiều sâu tư duy."
+      },
+      {
+        id: "c2-thesis-order",
+        label: "Luận điểm – Sắp xếp & Bài học",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Trình tự logic hợp lý, kế thừa phát triển ý; rút ra bài học nhận thức – tư tưởng – hành động."
+      },
+      {
+        id: "c2-reasoning",
+        label: "Lí lẽ & Phản biện",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Lí lẽ sắc bén, đa chiều; có đoạn phản biện (lật lại vấn đề) để bảo vệ quan điểm."
+      },
+      {
+        id: "c2-evidence",
+        label: "Bằng chứng / Dẫn chứng",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Dẫn chứng phong phú, mang tính thời sự hoặc điển hình (hoặc dẫn chứng tác phẩm chuẩn xác), lồng ghép tự nhiên."
+      },
+      {
+        id: "c2-operations",
+        label: "Thao tác lập luận",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Vận dụng nhuần nhuyễn giải thích, phân tích, chứng minh, bác bỏ, so sánh, bình luận."
+      },
+      {
+        id: "c2-spelling",
+        label: "Chính tả & Dùng từ",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Sử dụng từ ngữ đắt, giàu hình ảnh/biểu cảm; không mắc lỗi chính tả."
+      },
+      {
+        id: "c2-syntax",
+        label: "Viết câu & Liên kết",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Câu văn linh hoạt (có sử dụng câu ghép), liên kết đoạn chặt chẽ bằng từ nối."
+      },
+      {
+        id: "c2-creative",
+        label: "Sáng tạo",
+        maxScore: 0.4,
+        origScore: "1,0/10đ",
+        desc: "Có suy nghĩ, kiến giải riêng sâu sắc nhưng phù hợp chuẩn mực đạo đức và pháp luật."
+      }
+    ]
+  }
+};
+
+// =========================================================================
+// 2 KỊCH BẢN ĐỀ TỰ LUẬN & KHUNG DÀN Ý TƯƠNG TÁC (PHÒNG VIẾT TỰ LUẬN)
+// =========================================================================
+window.HSCA_ESSAY_SCENARIOS = {
+  scenarioA: {
+    id: "scenarioA",
+    label: "Kịch bản A: Truyền thống H-SCA",
+    shortDesc: "Câu 1: Đoạn NLVH (200 chữ) + Câu 2: Bài NLXH (600 chữ)",
+    slots: {
+      c1: {
+        slotKey: "c1",
+        badge: "Câu 1 · Đoạn văn NLVH (~200 chữ · 2,0 điểm)",
+        defaultMinutes: 20,
+        targetRange: [180, 250],
+        warnBounds: [150, 280],
+        outlineTitle: "Khung dàn ý: Khoan sâu 3 lớp (Bề mặt → Thủ pháp → Tầng tư tưởng)",
+        outlines: [
+          {
+            id: "k3l",
+            name: "Khung Khoan sâu 3 lớp (Đoạn Tổng – Phân – Hợp)",
+            steps: [
+              {
+                title: "Lớp 1 — Bề mặt văn bản (Câu mở đoạn + Khái quát)",
+                detail: "Nêu trực diện tác giả, tác phẩm và vấn đề nghị luận ngay câu đầu; tóm lược lớp nghĩa hiển ngôn hoặc trạng thái cảm xúc/hình tượng trung tâm (KHÔNG xuống dòng)."
+              },
+              {
+                title: "Lớp 2 — Thủ pháp nghệ thuật (Trích dẫn & Mổ xẻ kỹ thuật)",
+                detail: "Triển khai 2 luận điểm: trích nguyên văn 2–3 từ ngữ/hình ảnh/câu thơ đắt giá; phân tích cơ chế tạo nghĩa của biện pháp tu từ, cấu tứ, nhịp điệu, ngôi kể/điểm nhìn."
+              },
+              {
+                title: "Lớp 3 — Tầng tư tưởng & Câu chốt",
+                detail: "Khái quát thông điệp nhân sinh, vẻ đẹp tâm hồn hoặc giá trị tư tưởng mà tác giả gửi gắm; gói lại đoạn văn bằng 1 câu đúc kết giàu dư âm."
+              }
+            ]
+          }
+        ],
+        prompts: [
+          {
+            id: "essay-1",
+            label: "Đề HSCA 2025 – Vào mặt trận lúc mùa ve đang kêu",
+            source: "Đề minh họa HSCA 2025 (Hoàng Nhuận Cầm)",
+            prompt: "Viết đoạn văn (khoảng 200 chữ) phân tích những trạng thái cảm xúc của chủ thể trữ tình trong bài thơ “Vào mặt trận lúc mùa ve đang kêu” (Hoàng Nhuận Cầm).",
+            tips: "Nhấn 2 trạng thái song hành: niềm háo hức, tự hào cháy bỏng nơi tuyến lửa ('sung sướng nhất', 'báng súng nóng hổi') và phần tâm hồn trong trẻo lưu giữ ký ức tuổi thơ ('hòn bi lăn', 'chú ve kim')."
+          },
+          {
+            id: "peda-trang-giang",
+            label: "PEDA B06 – Tràng giang (Huy Cận)",
+            source: "PEDA EDU – Đáp án Bài thực hành 03 (Thơ mới)",
+            prompt: "Viết đoạn văn (khoảng 200 chữ) phân tích tâm trạng của chủ thể trữ tình trong khổ 1 bài thơ “Tràng giang” (Huy Cận):\n\nSóng gợn tràng giang buồn điệp điệp,\nCon thuyền xuôi mái nước song song.\nThuyền về nước lại, sầu trăm ngả;\nCủi một cành khô lạc mấy dòng.",
+            tips: "Phân tích nghệ thuật đối lập ('con thuyền nhỏ' vs 'sông dài', điệp từ 'điệp điệp', 'song song', đảo ngữ 'củi một cành khô') gợi nỗi buồn cô đơn, bơ vơ trước không gian mênh mông."
+          },
+          {
+            id: "peda-song-mon",
+            label: "PEDA B08 – Sống mòn (Nam Cao)",
+            source: "PEDA EDU – Đáp án Bài thực hành 04 (Truyện)",
+            prompt: "Viết đoạn văn (khoảng 200 chữ) phân tích vai trò của người kể chuyện ngôi thứ ba trong việc khắc họa bi kịch tinh thần của nhân vật Thứ trong đoạn trích “Sống mòn” (Nam Cao) — người trí thức nghèo luôn day dứt giữa khát vọng sống có ích và gánh nặng cơm áo đời thường.",
+            tips: "Làm rõ cách người kể chuyện dịch chuyển điểm nhìn vào nội tâm nhân vật (lời nửa trực tiếp) để phơi bày nỗi tự vấn xót xa và giọng điệu vừa thâm trầm vừa giàu thương cảm."
+          }
+        ]
+      },
+      c2: {
+        slotKey: "c2",
+        badge: "Câu 2 · Bài văn NLXH (~600 chữ · 4,0 điểm)",
+        defaultMinutes: 40,
+        targetRange: [550, 650],
+        warnBounds: [500, 750],
+        outlineTitle: "Khung dàn ý: Ma trận tìm ý 4 trục + Đoạn phản biện",
+        outlines: [
+          {
+            id: "nlxh-4truc",
+            name: "Ma trận tìm ý 4 trục (Cá nhân – Gia đình – Nhà trường – Xã hội) + Phản biện",
+            steps: [
+              {
+                title: "1. Mở bài (~60–80 chữ)",
+                detail: "Dẫn dắt tự nhiên từ bối cảnh thời đại số / áp lực đồng trang lứa, nêu trực diện vấn đề và lập trường cá nhân."
+              },
+              {
+                title: "2. Giải thích ngắn gọn (~60 chữ)",
+                detail: "Làm rõ nội hàm khái niệm cốt lõi (tránh sa đà từ điển, chốt trong 2–3 câu rõ nghĩa)."
+              },
+              {
+                title: "3. Thân bài — Ma trận 4 trục tìm ý (Chọn 2 luận điểm sắc nhất + Dẫn chứng thực tế)",
+                detail: "Trục Cá nhân (tự nhận thức năng lực, rèn bản lĩnh, chịu trách nhiệm) • Trục Gia đình (đồng hành, tôn trọng khác biệt) • Trục Nhà trường (khơi mở tư duy phản biện, thực hành) • Trục Xã hội (tạo giá trị thật, đóng góp cộng đồng)."
+              },
+              {
+                title: "4. Đoạn Phản biện (~100 chữ — ăn điểm tư duy đa chiều)",
+                detail: "Lật lại góc nhìn trái chiều: phân biệt rạch ròi giữa tự khẳng định thực chất với thói phô trương bề nổi, chạy theo danh ảo hoặc phủ nhận giá trị chung."
+              },
+              {
+                title: "5. Kết bài (~60–80 chữ)",
+                detail: "Tổng kết luận điểm và rút ra bài học Nhận thức – Tư tưởng – Hành động cụ thể cho người trẻ."
+              }
+            ]
+          }
+        ],
+        prompts: [
+          {
+            id: "essay-2",
+            label: "Đề HSCA 2025 – Tự khẳng định bản thân của giới trẻ",
+            source: "Đề minh họa HSCA 2025",
+            prompt: "Viết bài luận (khoảng 600 chữ) bày tỏ ý kiến của anh/ chị về việc tự khẳng định bản thân của giới trẻ hiện nay.",
+            tips: "Kết hợp 2 luận điểm trọng tâm (khẳng định bằng năng lực & trách nhiệm thực chất; mở rộng giới hạn bản thân trong kỷ nguyên biến động), lồng ghép 1–2 dẫn chứng người trẻ tiêu biểu và dành 1 đoạn phản biện thói 'làm màu'."
+          }
+        ]
+      }
+    }
+  },
+  scenarioB: {
+    id: "scenarioB",
+    label: "Kịch bản B: Đảo dạng GDPT 2018",
+    shortDesc: "Câu 1: Đoạn NLXH (200 chữ) + Câu 2: Bài NLVH ngoài SGK (600 chữ)",
+    slots: {
+      c1: {
+        slotKey: "c1",
+        badge: "Câu 1 · Đoạn văn NLXH (~200 chữ · 2,0 điểm)",
+        defaultMinutes: 20,
+        targetRange: [180, 250],
+        warnBounds: [150, 280],
+        outlineTitle: "Khung dàn ý: Đoạn NLXH 200 chữ sắc gọn (Tổng – Phân – Hợp)",
+        outlines: [
+          {
+            id: "nlxh-200",
+            name: "Cấu trúc Đoạn NLXH 200 chữ (1 đoạn duy nhất)",
+            steps: [
+              {
+                title: "Câu mở đoạn (1–2 câu)",
+                detail: "Trích dẫn/nhắc vấn đề và tuyên bố rõ lập trường (Đồng ý / Đồng ý một phần có điều kiện). KHÔNG xuống dòng."
+              },
+              {
+                title: "Giải thích & Luận điểm 1 (~70 chữ)",
+                detail: "Giải nghĩa ngắn từ khóa; chỉ ra cơ chế tâm lí / lí lẽ giải thích vì sao quan điểm đúng (khi yêu điều gì, ta chủ động sắp xếp thứ tự ưu tiên)."
+              },
+              {
+                title: "Luận điểm 2 + Dẫn chứng + Phản biện ngắn (~90 chữ)",
+                detail: "Đưa 1 dẫn chứng xác thực; lật lại ngắn gọn thực tế quỹ thời gian khách quan có hạn và phê phán thói trì hoãn đổ lỗi 'không có thời gian'."
+              },
+              {
+                title: "Câu kết đoạn (~30 chữ)",
+                detail: "Chốt thông điệp hành động: biết sàng lọc điều thực sự xứng đáng để đầu tư thời gian."
+              }
+            ]
+          }
+        ],
+        prompts: [
+          {
+            id: "spt2025-essay-1",
+            label: "Đề SPT 2025 – Luôn có đủ thời gian cho những điều ta yêu",
+            source: "Đề thi chính thức SPT 2025",
+            prompt: "“luôn có đủ thời gian\ncho những điều ta yêu”\n(nhược lạc, trích luôn đủ, in trong cơm nhà nói chung là êm, NXB Thế Giới – Nhã Nam, 2024, tr. 154)\n\nAnh/Chị có đồng ý với quan điểm trên không? Hãy viết đoạn văn nghị luận (khoảng 200 chữ) làm rõ ý kiến của anh/chị.",
+            tips: "Nêu rõ lập trường ngay câu đầu; phân tích sự khác nhau giữa 'bận rộn bị động' và 'ưu tiên có ý thức'; kết hợp câu ghép để tăng tính liên kết."
+          }
+        ]
+      },
+      c2: {
+        slotKey: "c2",
+        badge: "Câu 2 · Bài văn NLVH ngoài SGK (~600 chữ · 4,0 điểm)",
+        defaultMinutes: 40,
+        targetRange: [550, 650],
+        warnBounds: [500, 750],
+        outlineTitle: "2 Mẫu dàn ý Bài văn NLVH 600 chữ dùng ngữ liệu ngoài SGK",
+        outlines: [
+          {
+            id: "nlvh-dang1",
+            name: "Dạng 1: Phân tích chủ đề và đặc sắc nghệ thuật của một tác phẩm mới",
+            steps: [
+              {
+                title: "1. Mở bài (~60–80 chữ)",
+                detail: "Giới thiệu tác giả, tác phẩm ngoài SGK và định vị khái quát chủ đề trung tâm cùng dấu ấn nghệ thuật nổi bật."
+              },
+              {
+                title: "2. Thân bài — Luận điểm 1: Khám phá chủ đề & mạch nội dung theo bố cục (~220 chữ)",
+                detail: "Bám sát trình tự kết cấu văn bản (ví dụ 3 khổ đầu phác bức tranh đô thị vội vã → khổ cuối khoảnh khắc lắng đọng, hồi đáp), trích ngắn các từ khóa và giải mã thông điệp."
+              },
+              {
+                title: "3. Thân bài — Luận điểm 2: Đặc sắc nghệ thuật làm nên sức sống tác phẩm (~160 chữ)",
+                detail: "Phân tích thể loại/thể thơ, cấu tứ đối lập, câu hỏi tu từ, hình ảnh biểu tượng, điểm nhìn trần thuật, nhịp điệu và giọng điệu."
+              },
+              {
+                title: "4. Thân bài — Luận điểm 3: Đánh giá vị trí & Giá trị nhân văn (~70 chữ)",
+                detail: "Khẳng định tư tưởng, bài học đối thoại tâm hồn và nét riêng trong phong cách tác giả."
+              },
+              {
+                title: "5. Kết bài (~60 chữ)",
+                detail: "Khái quát lại giá trị nội dung – nghệ thuật của tác phẩm mới và sức ngân vang trong lòng bạn đọc."
+              }
+            ]
+          },
+          {
+            id: "nlvh-dang2",
+            name: "Dạng 2: So sánh, đánh giá hai đoạn trích / tác phẩm văn học",
+            steps: [
+              {
+                title: "1. Mở bài (~60–80 chữ)",
+                detail: "Dẫn dắt giới thiệu hai tác giả, hai tác phẩm/đoạn trích và phương diện cần so sánh, đánh giá."
+              },
+              {
+                title: "2. Thân bài — Phần 1: Khái quát từng tác phẩm (~80 chữ)",
+                detail: "Nêu ngắn hoàn cảnh ra đời, đề tài và cảm hứng chủ đạo của Văn bản A và Văn bản B trước khi đặt cạnh nhau."
+              },
+              {
+                title: "3. Thân bài — Phần 2: Điểm tương đồng (~120 chữ)",
+                detail: "Phân tích nét gặp gỡ về đề tài, tư tưởng nhân văn hoặc motif hình ảnh giữa hai tác phẩm (kèm trích dẫn song song)."
+              },
+              {
+                title: "4. Thân bài — Phần 3: Điểm khác biệt — Trọng tâm ăn điểm (~180 chữ)",
+                detail: "Đối chiếu rõ sự khác nhau ở góc nhìn chủ thể, cung bậc cảm xúc, kết cấu và bút pháp nghệ thuật (ngôn từ, nhịp điệu, giọng điệu)."
+              },
+              {
+                title: "5. Thân bài — Phần 4: Lí giải nguyên nhân & Đánh giá (~70 chữ)",
+                detail: "Giải thích sự khác biệt từ bối cảnh lịch sử – thời đại, đặc trưng thể loại và cá tính sáng tạo độc đáo của mỗi cây bút."
+              },
+              {
+                title: "6. Kết bài (~60 chữ)",
+                detail: "Khẳng định giá trị riêng không thể thay thế của hai văn bản và vẻ đẹp đa thanh của văn học."
+              }
+            ]
+          }
+        ],
+        prompts: [
+          {
+            id: "spt2025-essay-2",
+            label: "Đề SPT 2025 – Đối thoại (Vũ Quần Phương)",
+            source: "Đề thi chính thức SPT 2025 (Ngữ liệu ngoài SGK)",
+            prompt: "Hãy viết bài văn (khoảng 600 chữ) phân tích bài thơ “Đối thoại” (Vũ Quần Phương, Giấy mênh mông trắng, NXB Văn học, 2007, tr. 37–38):\n\nThành phố bây giờ ít tiếng chim\nNgười bận cúi tìm trên mặt đất\nMấy ai ngẩng lên và lắng nghe\n\nHiệu sách bây giờ ngại bán thơ\nSuốt ngày tất tả ai mơ mộng\nHoa chẳng còn thơm đến bất ngờ\n\nThành phố còn ai ngồi ghế đá\nLặng nhìn trăng rộng phía hồ xa\nCòn ai mỗi bận cây thay lá\nNghe lòng xao xác dưới chân qua\n\nKìa lắng cành xanh rơi tiếng chim\nTay ai lật sách giữa phòng im\nCó chi xao xuyến. Hương hoa bưởi\nvẫn ngát như ngày anh biết em",
+            tips: "Áp dụng Mẫu Dạng 1: chia 2 luận điểm rõ (3 khổ đầu: nhịp sống phố thị tất bật khiến con người đánh rơi rung động thẩm mĩ; Khổ cuối: khoảng lặng bình yên và sự hồi đáp ấm áp của cái đẹp), phân tích đối lập và câu hỏi tu từ."
+          }
+        ]
+      }
+    }
+  }
+};
