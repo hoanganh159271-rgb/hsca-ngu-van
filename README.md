@@ -31,6 +31,7 @@ js/study.js                # Chuyên đề và luyện nhanh
 js/analytics.js            # Năng lực, sổ lỗi sai, xuất/nhập JSON
 js/study-plan.js           # Lộ trình, ghi chú, tiến độ, điều hướng
 assets/images/             # SVG đi kèm đề thi
+assets/fonts/              # Be Vietnam Pro, Literata và giấy phép SIL OFL
 tests/regression.cjs      # Kiểm tra dữ liệu và logic lưu trữ
 ```
 

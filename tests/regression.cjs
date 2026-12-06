@@ -114,10 +114,16 @@ check('All 32 original sessions, dates, times, codes and destination modules', (
     if (s.actionTab === 'modules') assert.ok(w.HSCA_READING_MODULES[s.actionModuleId - 1]);
   });
 });
-check('Local script, stylesheet and image assets resolve beneath a Pages subpath', () => {
+check('Local scripts, stylesheets, fonts and images resolve beneath a Pages subpath', () => {
   const html = read('index.html');
   for (const m of html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)) {
-    if (!m[1]) continue; assert.ok(m[1].startsWith('./'), m[1]); assert.ok(fs.existsSync(path.join(root, m[1])));
+    if (!m[1]) continue;
+    assert.ok(m[1].startsWith('./'), m[1]);
+    assert.ok(fs.existsSync(path.join(root, m[1].split('?')[0])), m[1]);
+  }
+  const css = read('css/style.css');
+  for (const [, url] of css.matchAll(/url\('(\.\.\/assets\/fonts\/[^']+)'\)/g)) {
+    assert.ok(fs.existsSync(path.join(root, 'css', url)), url);
   }
   for (const test of w.HSCA_TESTS) for (const p of test.passages) for (const b of p.blocks) if (b.type === 'figure') { assert.ok(b.src.startsWith('./')); assert.ok(fs.existsSync(path.join(root, b.src))); }
 });
