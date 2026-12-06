@@ -45,7 +45,11 @@ Bản GitHub Pages lưu tiến độ theo trình duyệt và địa chỉ web. K
 
 ## Gemini 4 Hydrogen trên máy chủ riêng
 
-Mở PowerShell trong thư mục này với Node.js 22 trở lên. Nhập khóa ở dấu nhắc ẩn của PowerShell. [Tạo khóa trong Google AI Studio](https://aistudio.google.com/apikey).
+Trên Windows, mở `Mo-HSCA.cmd` trong thư mục này với Node.js 22 trở lên. Lần đầu, dán khóa vào dấu nhắc ẩn và nhấn Enter. Các lần sau, chỉ cần mở lại `Mo-HSCA.cmd`. Khóa được Windows mã hóa theo tài khoản và lưu tại `%LOCALAPPDATA%\HSCA-NguVan\gemini-key.xml`. [Tạo khóa trong Google AI Studio](https://aistudio.google.com/api-keys).
+
+Nếu cần đổi khóa, mở PowerShell trong thư mục này và chạy `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\start-hsca.ps1 -ResetKey`. Giữ cửa sổ máy chủ mở khi dùng web.
+
+Bạn cũng có thể khởi động từ PowerShell 7 với khóa chỉ dùng cho phiên hiện tại:
 
 ```powershell
 $env:GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
