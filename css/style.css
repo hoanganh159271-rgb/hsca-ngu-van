@@ -3066,6 +3066,22 @@ mark.user-hl:hover {
   background-color: var(--surface);
 }
 
+.essay-coach-status:empty {
+  display: none;
+}
+
+.essay-coach-result {
+  overflow-wrap: anywhere;
+}
+
+.essay-coach-result dt {
+  font-weight: 600;
+}
+
+.essay-coach-result dd {
+  margin: 0 0 0.75em;
+}
+
 .essay-outline-tabs {
   display: flex;
   flex-wrap: wrap;

@@ -1457,6 +1457,7 @@
     html += '  </div>';
 
     html += '  <textarea class="essay-textarea" id="essay-input-' + escapeHtml(activePrompt.id) + '" data-essay-id="' + escapeHtml(activePrompt.id) + '" data-slot="' + slot.slotKey + '" placeholder="Gõ bài làm của bạn tại đây để đếm chữ theo thời gian thực và tự động lưu vào trình duyệt...">' + escapeHtml(savedText) + '</textarea>';
+    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.panel();
 
     // Interactive Self-Scoring Rubric Checklist (EMPIRE GV p.11-13)
     if (rubricDef && rubricDef.items) {
