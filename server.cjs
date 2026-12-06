@@ -149,6 +149,7 @@ function createServer({ origin, apiKey, callGemini = fetch }) {
         body: JSON.stringify(buildRequest({ mode, prompt, reference, draft }, rubric))
       });
       if (upstream.status === 429) return reply(response, 429, { error: 'Gemini báo đã chạm giới hạn sử dụng. Hãy thử lại sau hoặc kiểm tra hạn mức.' });
+      if (upstream.status === 503) return reply(response, 503, { error: 'Gemini đang tạm bận. Bản nháp vẫn được lưu, bạn có thể thử lại sau.' });
       if (upstream.status === 401 || upstream.status === 403) {
         return reply(response, 502, { error: 'Google từ chối quyền truy cập. Hãy kiểm tra khóa và quyền dùng model trong Google AI Studio.' });
       }

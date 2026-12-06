@@ -7,7 +7,7 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw 'This launcher uses Windows credential encryption.'
 }
 
-$node = (Get-Command node.exe -CommandType Application).Source
+$node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
 $keyDirectory = Join-Path $env:LOCALAPPDATA 'HSCA-NguVan'
 $keyFile = Join-Path $keyDirectory 'gemini-key.xml'
 

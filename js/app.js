@@ -1457,7 +1457,7 @@
     html += '  </div>';
 
     html += '  <textarea class="essay-textarea" id="essay-input-' + escapeHtml(activePrompt.id) + '" data-essay-id="' + escapeHtml(activePrompt.id) + '" data-slot="' + slot.slotKey + '" placeholder="Gõ bài làm của bạn tại đây để đếm chữ theo thời gian thực và tự động lưu vào trình duyệt...">' + escapeHtml(savedText) + '</textarea>';
-    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.panel();
+    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.panel(slot.slotKey);
 
     // Interactive Self-Scoring Rubric Checklist (EMPIRE GV p.11-13)
     if (rubricDef && rubricDef.items) {
@@ -1804,6 +1804,7 @@
       return;
     }
 
+    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.entry();
     html += '<section class="scenario-switcher" role="group" aria-label="Chọn kịch bản đề Tự luận">';
     var scKeys = ['scenarioA', 'scenarioB'];
     for (var s = 0; s < scKeys.length; s++) {
@@ -2606,7 +2607,11 @@
     migrateLegacyData();
     bindEvents();
     renderHome();
-    switchView('home');
+    if (window.location && window.location.hash === '#phong-viet') {
+      window.HSCA_APP.openEssaySubtab('studio');
+    } else {
+      switchView('home');
+    }
   }
 
   init();

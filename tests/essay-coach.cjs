@@ -92,10 +92,11 @@ test('hints work before writing and invalid requests never reach Google', async 
   assert.equal(calls, 1);
 });
 
-test('rejects model scores above criterion limits and handles upstream quota failures', async (t) => {
+test('rejects scores above criterion limits and reports upstream quota or availability errors', async (t) => {
+  const failures = [429, 503];
   let first = true;
   const request = await start(t, { apiKey: 'test-key', callGemini: (_url, options) => {
-    if (!first) return new Response(null, { status: 429 });
+    if (!first) return new Response(null, { status: failures.shift() });
     first = false;
     const data = JSON.parse(JSON.parse(options.body).contents[0].parts[0].text);
     return modelResponse({ summary: 'Nhận xét.', steps: ['Sửa luận đề.', 'Thêm dẫn chứng.'],
@@ -103,4 +104,5 @@ test('rejects model scores above criterion limits and handles upstream quota fai
   } });
   assert.equal((await request('/api/essay-coach', payload)).status, 502);
   assert.equal((await request('/api/essay-coach', payload)).status, 429);
+  assert.equal((await request('/api/essay-coach', payload)).status, 503);
 });

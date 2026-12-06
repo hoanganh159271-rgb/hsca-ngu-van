@@ -2,20 +2,33 @@
   'use strict';
 
   var availability = document.documentElement.getAttribute('data-gemini');
-  if (!availability) return;
 
-  function panel() {
-    var ready = availability === 'ready';
-    return '<details class="essay-outline-box essay-coach">' +
+  function entry() {
+    var actions = availability === 'ready' ?
+      '<div class="test-actions">' +
+      '<a class="btn btn-outline btn-sm" href="#essay-coach-c1">Đến Câu 1</a>' +
+      '<a class="btn btn-outline btn-sm" href="#essay-coach-c2">Đến Câu 2</a>' +
+      '</div>' :
+      '<p class="questions-hint">Mở <strong>Mo-HSCA.cmd</strong> trên máy Windows để dùng Gemini với khóa đã lưu.</p>' +
+      '<div class="test-actions">' +
+      '<a class="btn btn-outline btn-sm" href="http://127.0.0.1:8787/#phong-viet">Mở Phòng viết trên máy</a>' +
+      '<a class="btn btn-ghost btn-sm" href="https://github.com/hoanganh159271-rgb/hsca-ngu-van#gemini-4-hydrogen-tr%C3%AAn-m%C3%A1y-ch%E1%BB%A7-ri%C3%AAng">Hướng dẫn bật Gemini</a>' +
+      '</div>';
+    return '<section class="rubric-checklist" aria-label="Gemini 4 Hydrogen">' +
+      '<h2 class="rubric-title">Gemini 4 Hydrogen</h2>' + actions + '</section>';
+  }
+
+  function panel(slot) {
+    if (availability !== 'ready') return '';
+    return '<details id="essay-coach-' + slot + '" class="essay-outline-box essay-coach" open>' +
       '<summary>Gemini 4 Hydrogen</summary>' +
-      '<div class="essay-outline-body">' + (ready ?
+      '<div class="essay-outline-body">' +
         '<p class="questions-hint">Khi bạn bấm một nút bên dưới, đề, ngữ liệu và bản nháp hiện tại được gửi tới Google. Yêu cầu có thể tính phí API.</p>' +
         '<div class="test-actions">' +
         '<button type="button" class="btn btn-outline btn-sm" data-coach-mode="grade">Chấm bản nháp</button>' +
         '<button type="button" class="btn btn-outline btn-sm" data-coach-mode="hint">Gợi ý tư duy</button>' +
         '</div><p class="questions-hint essay-coach-status" role="status"></p>' +
-        '<div class="essay-coach-result"></div>' :
-        '<p class="questions-hint">Hãy cấu hình GEMINI_API_KEY trên máy chủ riêng để bật tính năng này.</p>') +
+        '<div class="essay-coach-result"></div>' +
       '</div></details>';
   }
 
@@ -105,5 +118,5 @@
     }
   });
 
-  window.HSCA_ESSAY_COACH = { panel: panel };
+  window.HSCA_ESSAY_COACH = { entry: entry, panel: panel };
 })();
