@@ -5,6 +5,7 @@
   var MODULES = Array.isArray(window.HSCA_READING_MODULES) ? window.HSCA_READING_MODULES : [];
 
   var ui = {
+    baselineFilter: 'all', // 'all' | 'nl2' | 'nl3'
     errorFilter: 'active', // 'active' | 'resolved' | 'all'
     radarSearch: '',
     radarModuleFilter: 'all',
@@ -443,16 +444,22 @@
     });
   }
 
-  function startErrorQuiz() {
+  function startErrorQuiz(customKeys) {
     var logMap = loadErrorLog();
-    var all = getSortedErrorEntries(logMap);
-    var activeKeys = [];
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].status === 'active') activeKeys.push(all[i].key);
+    var targetKeys = [];
+    if (Array.isArray(customKeys) && customKeys.length) {
+      for (var ck = 0; ck < customKeys.length; ck++) {
+        if (logMap[customKeys[ck]]) targetKeys.push(customKeys[ck]);
+      }
+    } else {
+      var all = getSortedErrorEntries(logMap);
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].status === 'active') targetKeys.push(all[i].key);
+      }
     }
-    if (!activeKeys.length) return;
+    if (!targetKeys.length) return;
     ui.quiz = {
-      keys: activeKeys,
+      keys: targetKeys,
       index: 0,
       picked: null,
       graded: false,
@@ -463,6 +470,177 @@
       done: false
     };
     renderAnalyticsView();
+  }
+
+  function findBaselinePassage(testId, passageId) {
+    var tests = window.HSCA_APP && window.HSCA_APP.getTests ? window.HSCA_APP.getTests() : [];
+    for (var t = 0; t < tests.length; t++) {
+      if (tests[t].id !== testId) continue;
+      var passages = tests[t].passages || [];
+      for (var p = 0; p < passages.length; p++) {
+        if (passages[p].id === passageId) return passages[p];
+      }
+    }
+    return null;
+  }
+
+  function seedBaselineErrorsToLog(forceReset) {
+    var baseline = window.HSCA_BASELINE_ERRORS;
+    if (!baseline || !Array.isArray(baseline.items)) return [];
+    var logMap = loadErrorLog();
+    var meta = baseline.meta || {};
+    var testId = meta.testId || 'hsca-2025-minh-hoa';
+    var keys = [];
+
+    for (var i = 0; i < baseline.items.length; i++) {
+      var item = baseline.items[i];
+      var key = 'exam:' + testId + ':q' + item.questionId;
+      keys.push(key);
+
+      var ps = findBaselinePassage(testId, item.passageId);
+      var existing = logMap[key];
+      if (!existing || forceReset) {
+        logMap[key] = {
+          key: key,
+          sourceType: 'exam',
+          sourceLabel: 'Test đầu vào (' + (meta.date || '03/12/2026') + ') · Câu ' + item.questionId + ' (' + item.category + ')',
+          moduleId: item.moduleId,
+          category: item.category,
+          passageTitle: (ps && (ps.title || ps.label)) || item.passageLabel || '',
+          passageExcerpt: extractPassageExcerptFromTestPassage(ps),
+          prompt: item.prompt,
+          quote: item.quote || null,
+          options: item.options,
+          answer: item.correctAnswer,
+          lastWrongPick: item.userPicked,
+          explanation: item.detailedExplanation || '',
+          distractorNote: item.trapName + ': ' + item.trapAnalysis,
+          wrongCount: existing ? (existing.wrongCount || 1) : 1,
+          consecutiveCorrect: 0,
+          status: 'active',
+          updatedAt: new Date().toISOString()
+        };
+      }
+    }
+    saveErrorLog(logMap);
+    return keys;
+  }
+
+  function renderBaselineErrorsSection() {
+    var baseline = window.HSCA_BASELINE_ERRORS;
+    if (!baseline || !Array.isArray(baseline.items) || !baseline.items.length) return '';
+
+    var meta = baseline.meta || {};
+    var items = baseline.items;
+    var logMap = loadErrorLog();
+    var testId = meta.testId || 'hsca-2025-minh-hoa';
+
+    var seededCount = 0;
+    var resolvedBaselineCount = 0;
+    for (var c = 0; c < items.length; c++) {
+      var k = 'exam:' + testId + ':q' + items[c].questionId;
+      if (logMap[k]) {
+        seededCount += 1;
+        if (logMap[k].status === 'resolved') resolvedBaselineCount += 1;
+      }
+    }
+    var allSeeded = seededCount === items.length;
+
+    var nl2Count = items.filter(function (x) { return x.passageId === 'nl2'; }).length;
+    var nl3Count = items.filter(function (x) { return x.passageId === 'nl3'; }).length;
+    var filtered = items.filter(function (x) {
+      if (ui.baselineFilter === 'all') return true;
+      return x.passageId === ui.baselineFilter;
+    });
+
+    var html = '<section id="baseline-errors-section" class="baseline-errors-section" aria-labelledby="baseline-errors-heading">';
+    html += '  <div class="error-log-head">';
+    html += '    <div>';
+    html += '      <h2 id="baseline-errors-heading" class="widget-heading" style="margin:0 0 6px;">Giải mã chuyên sâu 5 câu sai bài Test đầu vào (' + escapeHtml(meta.scoreText || '15/20') + ' · ' + escapeHtml(meta.duration || '23:32') + ')</h2>';
+    html += '      <p class="module-source-line">' + escapeHtml(meta.summary || '') + (resolvedBaselineCount > 0 ? ' · Đã khắc phục trong Sổ lỗi sai: ' + resolvedBaselineCount + '/5 câu.' : '') + '</p>';
+    html += '    </div>';
+    html += '    <div class="test-actions">';
+    html += '      <button type="button" class="btn btn-outline btn-sm" data-action="seed-baseline-errors">' + (allSeeded ? 'Đã nạp đủ 5 câu vào Sổ lỗi sai' : 'Nạp 5 câu vào Sổ lỗi sai') + '</button>';
+    html += '      <button type="button" class="btn btn-primary btn-sm" data-action="quiz-baseline-errors">Luyện lại ngay 5 câu này</button>';
+    html += '    </div>';
+    html += '  </div>';
+
+    html += '  <div class="study-filter-pills" style="margin: 16px 0;">';
+    var bFilters = [
+      { id: 'all', label: 'Tất cả (' + items.length + ')' },
+      { id: 'nl2', label: 'VB Nghị luận (' + nl2Count + ')' },
+      { id: 'nl3', label: 'Thơ nghệ thuật (' + nl3Count + ')' }
+    ];
+    for (var bf = 0; bf < bFilters.length; bf++) {
+      html += '    <button type="button" class="filter-pill' + (ui.baselineFilter === bFilters[bf].id ? ' is-active' : '') + '" data-action="filter-baseline-errors" data-filter="' + bFilters[bf].id + '">' + escapeHtml(bFilters[bf].label) + '</button>';
+    }
+    html += '  </div>';
+
+    html += '  <div class="baseline-error-list">';
+    for (var i = 0; i < filtered.length; i++) {
+      var item = filtered[i];
+      html += '<article class="baseline-error-card">';
+      html += '  <div class="error-card-head">';
+      html += '    <div class="review-badges">';
+      html += '      <span class="meta-chip is-accent">Câu ' + item.questionId + ' · ' + escapeHtml(item.category) + '</span>';
+      html += '      <span class="meta-chip is-warn">' + escapeHtml(item.trapName) + '</span>';
+      html += '    </div>';
+      html += '    <div class="test-actions">';
+      html += '      <button type="button" class="btn btn-outline btn-xs" data-action="view-baseline-passage" data-test-id="' + escapeHtml(testId) + '" data-passage-id="' + escapeHtml(item.passageId) + '">Xem ngữ liệu gốc</button>';
+      html += '      <button type="button" class="btn btn-outline btn-xs" data-action="open-module" data-module-id="' + escapeHtml(item.moduleId) + '">Học ' + escapeHtml(item.moduleCode) + '</button>';
+      html += '    </div>';
+      html += '  </div>';
+
+      html += '  <p class="question-prompt">' + escapeHtml(item.prompt) + '</p>';
+      if (item.quote && item.quote.length) {
+        html += '  <blockquote class="question-quote">';
+        for (var ql = 0; ql < item.quote.length; ql++) {
+          html += escapeHtml(item.quote[ql]) + (ql < item.quote.length - 1 ? '<br>' : '');
+        }
+        html += '  </blockquote>';
+      }
+
+      html += '  <div class="baseline-options-grid">';
+      var optKeys = ['A', 'B', 'C', 'D'];
+      for (var oi = 0; oi < optKeys.length; oi++) {
+        var ok = optKeys[oi];
+        var isPicked = ok === item.userPicked;
+        var isCorrect = ok === item.correctAnswer;
+        var oCls = 'baseline-opt-row';
+        if (isPicked) oCls += ' is-picked-wrong';
+        if (isCorrect) oCls += ' is-correct-ans';
+        html += '    <div class="' + oCls + '">';
+        html += '      <span class="option-key">' + ok + '</span>';
+        html += '      <span class="baseline-opt-text">' + escapeHtml(item.options[ok] || '') + '</span>';
+        if (isPicked) html += '<span class="baseline-opt-tag is-wrong">Bạn đã chọn</span>';
+        if (isCorrect) html += '<span class="baseline-opt-tag is-correct">Đáp án đúng</span>';
+        html += '    </div>';
+      }
+      html += '  </div>';
+
+      html += '  <div class="baseline-analysis-grid">';
+      html += '    <div class="baseline-analysis-cell">';
+      html += '      <h3>Bản chất bẫy &amp; vì sao chọn nhầm</h3>';
+      html += '      <p>' + escapeHtml(item.trapAnalysis) + '</p>';
+      html += '    </div>';
+      html += '    <div class="baseline-analysis-cell">';
+      html += '      <h3>Giải thích đáp án đúng (' + escapeHtml(item.correctAnswer) + ')</h3>';
+      html += '      <p>' + escapeHtml(item.detailedExplanation) + '</p>';
+      html += '    </div>';
+      html += '    <div class="baseline-analysis-cell">';
+      html += '      <h3>Công thức / Giải pháp khắc phục</h3>';
+      html += '      <p>' + escapeHtml(item.fixStrategy) + '</p>';
+      html += '    </div>';
+      html += '    <div class="baseline-analysis-cell">';
+      html += '      <h3>Hành động khóa lỗ hổng</h3>';
+      html += '      <p>' + escapeHtml(item.actionStep) + '</p>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '</article>';
+    }
+    html += '  </div>';
+    html += '</section>';
+    return html;
   }
 
   function renderErrorQuizHtml(logMap) {
@@ -752,6 +930,9 @@
     html += '</section>';
     html += '</div>';
 
+    // Deep analysis of the 5 baseline diagnostic errors
+    html += renderBaselineErrorsSection();
+
     // Error Log + Quiz Runner
     html += renderErrorLogSection();
 
@@ -816,6 +997,26 @@
         delete lm[rmKey];
         saveErrorLog(lm);
         renderAnalyticsView();
+      } else if (action === 'filter-baseline-errors') {
+        ui.baselineFilter = btn.getAttribute('data-filter') || 'all';
+        renderAnalyticsView();
+      } else if (action === 'seed-baseline-errors') {
+        seedBaselineErrorsToLog(false);
+        renderAnalyticsView();
+      } else if (action === 'quiz-baseline-errors') {
+        var bKeys = seedBaselineErrorsToLog(false);
+        startErrorQuiz(bKeys);
+        var elQuizHost = $('error-log-heading');
+        if (elQuizHost && elQuizHost.scrollIntoView) {
+          elQuizHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else if (action === 'view-baseline-passage') {
+        if (window.HSCA_APP && window.HSCA_APP.openPassageModal) {
+          window.HSCA_APP.openPassageModal(
+            btn.getAttribute('data-test-id') || 'hsca-2025-minh-hoa',
+            btn.getAttribute('data-passage-id') || 'nl2'
+          );
+        }
       } else if (action === 'start-error-quiz') {
         startErrorQuiz();
       } else if (action === 'close-error-quiz') {
@@ -886,6 +1087,15 @@
     renderAnalyticsView: renderAnalyticsView,
     buildBackup: buildBackup,
     restoreBackup: restoreBackup,
+    openBaselineErrors: function () {
+      ui.baselineFilter = 'all';
+      renderAnalyticsView();
+      if (window.HSCA_APP) window.HSCA_APP.switchView('radar');
+      setTimeout(function () {
+        var el = $('baseline-errors-section');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    },
     exportAllJson: exportAllJson,
     importAllJson: importAllJson
   };

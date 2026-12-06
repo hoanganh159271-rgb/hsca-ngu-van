@@ -26,6 +26,7 @@
     lightboxZoom: 1,
     pendingSelection: null,
     // Essay Studio state
+    essaySubtab: 'studio', // 'studio' | 'outlines' | 'samples'
     essayScenario: 'scenarioA',
     selectedPromptBySlot: {
       scenarioA_c1: 'essay-1',
@@ -40,6 +41,9 @@
       scenarioB_c2: 'nlvh-dang1'
     },
     outlineOpenBySlot: {},
+    customPracticePrompt: null,
+    outlineFilters: { center: 'all', length: 'all', type: 'all', query: '' },
+    sampleFilters: { center: 'all', length: 'all', type: 'all', query: '' },
     essayTimers: {
       c1: { defaultSec: 1200, leftSec: 1200, running: false, intervalId: null },
       c2: { defaultSec: 2400, leftSec: 2400, running: false, intervalId: null }
@@ -1353,6 +1357,10 @@
         break;
       }
     }
+    var isUsingCustomPrompt = Boolean(state.customPracticePrompt && state.customPracticePrompt.slotKey === slot.slotKey);
+    if (isUsingCustomPrompt) {
+      activePrompt = state.customPracticePrompt;
+    }
     if (!activePrompt) return '';
 
     var savedText = drafts[activePrompt.id] || '';
@@ -1368,7 +1376,12 @@
     html += '    <span class="passage-range-tag">Chuẩn xanh: ' + slot.targetRange[0] + '–' + slot.targetRange[1] + ' chữ · Cảnh báo: &lt;' + slot.warnBounds[0] + ' hoặc &gt;' + slot.warnBounds[1] + ' chữ</span>';
     html += '  </div>';
 
-    if (slot.prompts.length > 1) {
+    if (isUsingCustomPrompt) {
+      html += '  <div class="essay-prompt-picker" role="group" aria-label="Đề đang nạp từ Kho bài mẫu">';
+      html += '    <span class="meta-chip is-accent">Đề từ Kho bài mẫu: ' + escapeHtml(activePrompt.label) + '</span>';
+      html += '    <button type="button" class="btn btn-ghost btn-xs" data-action="clear-custom-prompt" data-slot-key="' + slot.slotKey + '">Quay lại bộ đề mặc định</button>';
+      html += '  </div>';
+    } else if (slot.prompts.length > 1) {
       html += '  <div class="essay-prompt-picker" role="group" aria-label="Chọn đề luyện tập">';
       html += '    <span class="time-selector-label">Chọn đề:</span>';
       for (var pi = 0; pi < slot.prompts.length; pi++) {
@@ -1478,6 +1491,283 @@
     return html;
   }
 
+  function foldVi(str) {
+    if (window.HSCA_STUDY && typeof window.HSCA_STUDY.foldVietnamese === 'function') {
+      return window.HSCA_STUDY.foldVietnamese(str);
+    }
+    return String(str == null ? '' : str).toLowerCase();
+  }
+
+  function matchesLengthFilter(itemLen, filterLen) {
+    if (filterLen === 'all') return true;
+    return String(itemLen || '').indexOf(filterLen) !== -1;
+  }
+
+  function buildCenterOutlinesHtml() {
+    var outlines = Array.isArray(window.HSCA_CENTER_OUTLINES) ? window.HSCA_CENTER_OUTLINES : [];
+    var f = state.outlineFilters;
+    var q = foldVi((f.query || '').trim());
+
+    var filtered = outlines.filter(function (item) {
+      if (f.center !== 'all' && item.center !== f.center) return false;
+      if (!matchesLengthFilter(item.length, f.length)) return false;
+      if (f.type !== 'all' && item.type !== f.type) return false;
+      if (q) {
+        var hay = item.center + ' ' + item.title + ' ' + item.formulaTag + ' ' + item.sourceDoc + ' ' + item.summary + ' ' + (item.tips || '');
+        if (foldVi(hay).indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      return '<p class="empty-state">Không tìm thấy dàn ý phù hợp với bộ lọc hiện tại.</p>';
+    }
+
+    var html = '<div class="outline-card-list">';
+    for (var i = 0; i < filtered.length; i++) {
+      var ol = filtered[i];
+      html += '<article class="outline-card">';
+      html += '  <div class="error-card-head">';
+      html += '    <div class="review-badges">';
+      html += '      <span class="meta-chip is-accent">' + escapeHtml(ol.center) + '</span>';
+      html += '      <span class="meta-chip">' + escapeHtml(ol.length) + ' chữ</span>';
+      html += '      <span class="meta-chip">' + escapeHtml(ol.type) + '</span>';
+      html += '    </div>';
+      if (ol.driveUrl) {
+        html += '    <a href="' + escapeHtml(ol.driveUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Mở tài liệu gốc (Drive)</a>';
+      }
+      html += '  </div>';
+      html += '  <h2 class="outline-card-title">' + escapeHtml(ol.title) + '</h2>';
+      if (ol.formulaTag) {
+        html += '  <p class="outline-formula-line"><strong>Trục công thức:</strong> ' + escapeHtml(ol.formulaTag) + '</p>';
+      }
+      html += '  <p class="module-source-line">Nguồn: ' + escapeHtml(ol.sourceDoc) + '</p>';
+      html += '  <p class="outline-summary-text">' + escapeHtml(ol.summary) + '</p>';
+
+      html += '  <details class="essay-outline-box">';
+      html += '    <summary>Xem chi tiết các bước lập dàn ý &amp; mẫu câu Mở/Kết</summary>';
+      html += '    <div class="essay-outline-body">';
+      html += '      <ol class="essay-outline-steps">';
+      for (var s = 0; s < (ol.steps || []).length; s++) {
+        var st = ol.steps[s];
+        html += '        <li><strong>' + escapeHtml(st.title) + ':</strong> ' + escapeHtml(st.detail).replace(/\n/g, '<br>') + '</li>';
+      }
+      html += '      </ol>';
+
+      if (ol.openCloseTemplates && ol.openCloseTemplates.length) {
+        html += '      <div class="outline-templates-grid">';
+        for (var t = 0; t < ol.openCloseTemplates.length; t++) {
+          var tpl = ol.openCloseTemplates[t];
+          html += '        <div class="outline-template-box">';
+          html += '          <h3>' + escapeHtml(tpl.label) + '</h3>';
+          html += '          <p>' + escapeHtml(tpl.text) + '</p>';
+          html += '        </div>';
+        }
+        html += '      </div>';
+      }
+
+      if (ol.tips) {
+        html += '      <p class="essay-tips-line" style="margin:14px 0 0;"><strong>Lưu ý trọng tâm:</strong> ' + escapeHtml(ol.tips) + '</p>';
+      }
+      html += '    </div>';
+      html += '  </details>';
+      html += '</article>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderCenterOutlinesSubtab() {
+    var outlines = Array.isArray(window.HSCA_CENTER_OUTLINES) ? window.HSCA_CENTER_OUTLINES : [];
+    var f = state.outlineFilters;
+    var centers = [
+      { id: 'all', label: 'Tất cả (' + outlines.length + ')' },
+      { id: 'EMPIRE Team', label: 'EMPIRE Team' },
+      { id: 'Học Văn Cô Sương Mai', label: 'Học Văn Cô Sương Mai' },
+      { id: 'PEDA EDU', label: 'PEDA EDU' }
+    ];
+    var lengths = [
+      { id: 'all', label: 'Mọi dung lượng' },
+      { id: '200', label: 'Đoạn 200 chữ' },
+      { id: '600', label: 'Bài 600 chữ' }
+    ];
+    var types = [
+      { id: 'all', label: 'Cả NLVH & NLXH' },
+      { id: 'NLVH', label: 'NLVH' },
+      { id: 'NLXH', label: 'NLXH' }
+    ];
+
+    var html = '<section class="library-filter-bar" aria-label="Bộ lọc kho dàn ý">';
+    html += '  <div class="library-filter-top">';
+    html += '    <div><h2 class="widget-heading" style="margin:0 0 4px;">Kho Dàn ý 200 chữ &amp; 600 chữ (Theo Trung tâm)</h2><p class="module-source-line">Tổng hợp chuẩn hóa từ giáo trình EMPIRE Team, Học Văn Cô Sương Mai và PEDA EDU.</p></div>';
+    html += '    <input type="search" class="study-search-input" id="outline-search-input" value="' + escapeHtml(f.query) + '" placeholder="Tìm dạng bài, tác phẩm, công thức..." aria-label="Tìm kiếm dàn ý">';
+    html += '  </div>';
+
+    html += '  <div class="library-filter-groups">';
+    html += '    <div class="library-filter-row" role="group" aria-label="Lọc theo trung tâm">';
+    for (var c = 0; c < centers.length; c++) {
+      html += '      <button type="button" class="filter-pill' + (f.center === centers[c].id ? ' is-active' : '') + '" data-action="filter-outlines" data-filter-key="center" data-filter-val="' + escapeHtml(centers[c].id) + '">' + escapeHtml(centers[c].label) + '</button>';
+    }
+    html += '    </div>';
+    html += '    <div class="library-filter-row" role="group" aria-label="Lọc theo dung lượng và dạng bài">';
+    for (var l = 0; l < lengths.length; l++) {
+      html += '      <button type="button" class="filter-pill' + (f.length === lengths[l].id ? ' is-active' : '') + '" data-action="filter-outlines" data-filter-key="length" data-filter-val="' + escapeHtml(lengths[l].id) + '">' + escapeHtml(lengths[l].label) + '</button>';
+    }
+    for (var tp = 0; tp < types.length; tp++) {
+      html += '      <button type="button" class="filter-pill' + (f.type === types[tp].id ? ' is-active' : '') + '" data-action="filter-outlines" data-filter-key="type" data-filter-val="' + escapeHtml(types[tp].id) + '">' + escapeHtml(types[tp].label) + '</button>';
+    }
+    html += '    </div>';
+    html += '  </div>';
+    html += '</section>';
+    html += '<div id="outline-cards-wrap">' + buildCenterOutlinesHtml() + '</div>';
+    return html;
+  }
+
+  function buildSampleEssaysHtml() {
+    var samples = Array.isArray(window.HSCA_SAMPLE_ESSAYS) ? window.HSCA_SAMPLE_ESSAYS : [];
+    var f = state.sampleFilters;
+    var q = foldVi((f.query || '').trim());
+
+    var filtered = samples.filter(function (item) {
+      if (f.center !== 'all' && item.center !== f.center) return false;
+      if (!matchesLengthFilter(item.length, f.length)) return false;
+      if (f.type !== 'all' && item.type !== f.type) return false;
+      if (q) {
+        var hay = item.center + ' ' + item.title + ' ' + item.prompt + ' ' + item.sourceDoc + ' ' + (item.takeaways || []).join(' ');
+        if (foldVi(hay).indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      return '<p class="empty-state">Không tìm thấy bài mẫu nào phù hợp với bộ lọc hiện tại.</p>';
+    }
+
+    var html = '<div class="sample-card-list">';
+    for (var i = 0; i < filtered.length; i++) {
+      var sm = filtered[i];
+      html += '<article class="sample-card">';
+      html += '  <div class="error-card-head">';
+      html += '    <div class="review-badges">';
+      html += '      <span class="meta-chip is-accent">' + escapeHtml(sm.center) + '</span>';
+      html += '      <span class="meta-chip">Đoạn/Bài ' + escapeHtml(sm.length) + ' chữ</span>';
+      html += '      <span class="meta-chip">' + escapeHtml(sm.type) + '</span>';
+      html += '      <span class="meta-chip tabular">Thực tế: ' + sm.wordCount + ' chữ</span>';
+      html += '    </div>';
+      html += '    <div class="test-actions">';
+      html += '      <button type="button" class="btn btn-primary btn-xs" data-action="practice-sample-prompt" data-sample-id="' + escapeHtml(sm.id) + '">Luyện viết đề này</button>';
+      if (sm.driveUrl) {
+        html += '      <a href="' + escapeHtml(sm.driveUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Mở PDF gốc (Drive)</a>';
+      }
+      html += '    </div>';
+      html += '  </div>';
+
+      html += '  <h3 class="outline-card-title">' + escapeHtml(sm.title) + '</h3>';
+      html += '  <p class="module-source-line">Nguồn: ' + escapeHtml(sm.sourceDoc) + '</p>';
+      html += '  <p class="sample-prompt-box"><strong>Đề bài:</strong> ' + escapeHtml(sm.prompt) + '</p>';
+
+      if (sm.takeaways && sm.takeaways.length) {
+        html += '  <ul class="sample-takeaways">';
+        for (var tk = 0; tk < sm.takeaways.length; tk++) {
+          html += '    <li>' + escapeHtml(sm.takeaways[tk]) + '</li>';
+        }
+        html += '  </ul>';
+      }
+
+      html += '  <details class="essay-outline-box">';
+      html += '    <summary>Đọc toàn văn bài viết tham khảo (' + sm.wordCount + ' chữ)</summary>';
+      html += '    <div class="essay-outline-body sample-essay-body">';
+      for (var p = 0; p < (sm.paragraphs || []).length; p++) {
+        html += '      <p>' + escapeHtml(sm.paragraphs[p]) + '</p>';
+      }
+      html += '    </div>';
+      html += '  </details>';
+      html += '</article>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function buildDriveDirectoryHtml() {
+    var groups = Array.isArray(window.HSCA_DRIVE_SAMPLES) ? window.HSCA_DRIVE_SAMPLES : [];
+    if (!groups.length) return '';
+
+    var html = '<section class="drive-groups-wrap" aria-labelledby="drive-directory-heading">';
+    html += '  <div class="section-head" style="margin-bottom: 14px;">';
+    html += '    <div>';
+    html += '      <h2 id="drive-directory-heading" class="widget-heading" style="margin:0 0 4px;">Kho Link Google Drive gốc (Bài điểm cao 8,0–9,25đ &amp; Tài liệu Trung tâm)</h2>';
+    html += '      <p class="module-source-line">Truy cập trực tiếp bằng tài khoản Google Drive đã liên kết (<code>baoanhhocly@gmail.com</code>).</p>';
+    html += '    </div>';
+    html += '  </div>';
+
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g];
+      html += '  <div class="drive-group-block">';
+      html += '    <h3 class="drive-group-title">' + escapeHtml(grp.groupTitle) + '</h3>';
+      html += '    <p class="module-source-line" style="margin-bottom: 14px;">' + escapeHtml(grp.groupDesc) + '</p>';
+      html += '    <div class="drive-links-grid">';
+      for (var k = 0; k < (grp.items || []).length; k++) {
+        var it = grp.items[k];
+        html += '      <a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener noreferrer" class="drive-link-card">';
+        html += '        <span class="meta-chip is-accent">' + escapeHtml(it.badge) + '</span>';
+        html += '        <strong class="drive-link-title">' + escapeHtml(it.title) + '</strong>';
+        html += '        <span class="drive-link-hint">Mở trên Google Drive</span>';
+        html += '      </a>';
+      }
+      html += '    </div>';
+      html += '  </div>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function renderSamplesAndDriveSubtab() {
+    var samples = Array.isArray(window.HSCA_SAMPLE_ESSAYS) ? window.HSCA_SAMPLE_ESSAYS : [];
+    var f = state.sampleFilters;
+    var centers = [
+      { id: 'all', label: 'Tất cả (' + samples.length + ')' },
+      { id: 'Học Văn Cô Sương Mai', label: 'Học Văn Cô Sương Mai' },
+      { id: 'PEDA EDU', label: 'PEDA EDU' }
+    ];
+    var lengths = [
+      { id: 'all', label: 'Mọi dung lượng' },
+      { id: '200', label: 'Đoạn 200 chữ' },
+      { id: '600', label: 'Bài 600 chữ' }
+    ];
+    var types = [
+      { id: 'all', label: 'Cả NLXH & NLVH' },
+      { id: 'NLXH', label: 'NLXH' },
+      { id: 'NLVH', label: 'NLVH' }
+    ];
+
+    var html = '<section class="library-filter-bar" aria-label="Bộ lọc bài mẫu toàn văn">';
+    html += '  <div class="library-filter-top">';
+    html += '    <div><h2 class="widget-heading" style="margin:0 0 4px;">Bài viết tham khảo toàn văn (Đọc trực tiếp)</h2><p class="module-source-line">Trích nguyên văn từ giáo trình Cô Sương Mai và đáp án PEDA EDU; bấm “Luyện viết đề này” để thực hành ngay.</p></div>';
+    html += '    <input type="search" class="study-search-input" id="sample-search-input" value="' + escapeHtml(f.query) + '" placeholder="Tìm tên bài, đề bài, dẫn chứng..." aria-label="Tìm kiếm bài mẫu">';
+    html += '  </div>';
+
+    html += '  <div class="library-filter-groups">';
+    html += '    <div class="library-filter-row" role="group" aria-label="Lọc theo trung tâm">';
+    for (var c = 0; c < centers.length; c++) {
+      html += '      <button type="button" class="filter-pill' + (f.center === centers[c].id ? ' is-active' : '') + '" data-action="filter-samples" data-filter-key="center" data-filter-val="' + escapeHtml(centers[c].id) + '">' + escapeHtml(centers[c].label) + '</button>';
+    }
+    html += '    </div>';
+    html += '    <div class="library-filter-row" role="group" aria-label="Lọc theo dung lượng và dạng bài">';
+    for (var l = 0; l < lengths.length; l++) {
+      html += '      <button type="button" class="filter-pill' + (f.length === lengths[l].id ? ' is-active' : '') + '" data-action="filter-samples" data-filter-key="length" data-filter-val="' + escapeHtml(lengths[l].id) + '">' + escapeHtml(lengths[l].label) + '</button>';
+    }
+    for (var tp = 0; tp < types.length; tp++) {
+      html += '      <button type="button" class="filter-pill' + (f.type === types[tp].id ? ' is-active' : '') + '" data-action="filter-samples" data-filter-key="type" data-filter-val="' + escapeHtml(types[tp].id) + '">' + escapeHtml(types[tp].label) + '</button>';
+    }
+    html += '    </div>';
+    html += '  </div>';
+    html += '</section>';
+
+    html += '<div id="sample-cards-wrap">' + buildSampleEssaysHtml() + '</div>';
+    html += buildDriveDirectoryHtml();
+    return html;
+  }
+
   function renderEssayView() {
     var container = $('essay-list');
     if (!container) return;
@@ -1492,7 +1782,27 @@
     var drafts = readJson(STORAGE_KEYS.essayDrafts, {});
     var rubricState = readJson(STORAGE_KEYS.essayRubric, {});
 
-    var html = '';
+    var outlinesCount = Array.isArray(window.HSCA_CENTER_OUTLINES) ? window.HSCA_CENTER_OUTLINES.length : 0;
+    var samplesCount = Array.isArray(window.HSCA_SAMPLE_ESSAYS) ? window.HSCA_SAMPLE_ESSAYS.length : 0;
+
+    var html = '<div class="study-subtabs" role="tablist" aria-label="Phân khu Phòng viết Tự luận">';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'studio' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="studio" role="tab" aria-selected="' + (state.essaySubtab === 'studio') + '">Luyện viết &amp; Tự chấm</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'outlines' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="outlines" role="tab" aria-selected="' + (state.essaySubtab === 'outlines') + '">Dàn ý 200 &amp; 600 chữ (' + outlinesCount + ')</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'samples' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="samples" role="tab" aria-selected="' + (state.essaySubtab === 'samples') + '">Kho Bài mẫu (' + samplesCount + ') &amp; Link Drive</button>';
+    html += '</div>';
+
+    if (state.essaySubtab === 'outlines') {
+      html += renderCenterOutlinesSubtab();
+      container.innerHTML = html;
+      return;
+    }
+
+    if (state.essaySubtab === 'samples') {
+      html += renderSamplesAndDriveSubtab();
+      container.innerHTML = html;
+      return;
+    }
+
     html += '<section class="scenario-switcher" role="group" aria-label="Chọn kịch bản đề Tự luận">';
     var scKeys = ['scenarioA', 'scenarioB'];
     for (var s = 0; s < scKeys.length; s++) {
@@ -1589,6 +1899,21 @@
       renderEssayView();
       switchView('essay');
     });
+
+    if ($('btn-home-baseline-errors')) {
+      $('btn-home-baseline-errors').addEventListener('click', function () {
+        if (window.HSCA_ANALYTICS && window.HSCA_ANALYTICS.openBaselineErrors) {
+          window.HSCA_ANALYTICS.openBaselineErrors();
+        }
+      });
+    }
+    if ($('btn-home-essay-library')) {
+      $('btn-home-essay-library').addEventListener('click', function () {
+        state.essaySubtab = 'outlines';
+        renderEssayView();
+        switchView('essay');
+      });
+    }
 
     // Home interactions
     $('test-list').addEventListener('click', function (e) {
@@ -1922,8 +2247,21 @@
       openPassageModal(btn.getAttribute('data-test-id'), btn.getAttribute('data-passage-id'));
     });
 
-    // Essay Studio live word counter, auto-save, timers, outlines & rubric checklist
+    // Essay Studio live word counter, auto-save, timers, outlines, center library & rubric checklist
     $('essay-list').addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'outline-search-input') {
+        state.outlineFilters.query = e.target.value;
+        var olWrap = $('outline-cards-wrap');
+        if (olWrap) olWrap.innerHTML = buildCenterOutlinesHtml();
+        return;
+      }
+      if (e.target && e.target.id === 'sample-search-input') {
+        state.sampleFilters.query = e.target.value;
+        var smWrap = $('sample-cards-wrap');
+        if (smWrap) smWrap.innerHTML = buildSampleEssaysHtml();
+        return;
+      }
+
       var textarea = e.target.closest('.essay-textarea');
       if (!textarea) return;
       var essayId = textarea.getAttribute('data-essay-id');
@@ -1984,6 +2322,64 @@
       if (!btn) return;
       var action = btn.getAttribute('data-action');
 
+      if (action === 'pick-essay-subtab') {
+        state.essaySubtab = btn.getAttribute('data-subtab') || 'studio';
+        renderEssayView();
+        return;
+      }
+      if (action === 'filter-outlines') {
+        var oKey = btn.getAttribute('data-filter-key');
+        var oVal = btn.getAttribute('data-filter-val');
+        if (oKey) state.outlineFilters[oKey] = oVal || 'all';
+        renderEssayView();
+        return;
+      }
+      if (action === 'filter-samples') {
+        var sKey = btn.getAttribute('data-filter-key');
+        var sVal = btn.getAttribute('data-filter-val');
+        if (sKey) state.sampleFilters[sKey] = sVal || 'all';
+        renderEssayView();
+        return;
+      }
+      if (action === 'practice-sample-prompt') {
+        var smId = btn.getAttribute('data-sample-id');
+        var allSamples = Array.isArray(window.HSCA_SAMPLE_ESSAYS) ? window.HSCA_SAMPLE_ESSAYS : [];
+        var pickedSample = null;
+        for (var si = 0; si < allSamples.length; si++) {
+          if (allSamples[si].id === smId) {
+            pickedSample = allSamples[si];
+            break;
+          }
+        }
+        if (pickedSample) {
+          var targetSlotKey = pickedSample.length === '200' ? 'c1' : 'c2';
+          if (pickedSample.type === 'NLXH' && targetSlotKey === 'c2') state.essayScenario = 'scenarioA';
+          else if (pickedSample.type === 'NLVH' && targetSlotKey === 'c1') state.essayScenario = 'scenarioA';
+          else if (pickedSample.type === 'NLXH' && targetSlotKey === 'c1') state.essayScenario = 'scenarioB';
+          else if (pickedSample.type === 'NLVH' && targetSlotKey === 'c2') state.essayScenario = 'scenarioB';
+
+          state.customPracticePrompt = {
+            slotKey: targetSlotKey,
+            id: pickedSample.id,
+            label: pickedSample.title,
+            source: pickedSample.sourceDoc,
+            prompt: pickedSample.prompt,
+            tips: (pickedSample.takeaways || []).join(' • ')
+          };
+          state.essaySubtab = 'studio';
+          renderEssayView();
+          var targetEl = document.querySelector('.essay-card[data-slot-key="' + targetSlotKey + '"]');
+          if (targetEl && targetEl.scrollIntoView) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+        return;
+      }
+      if (action === 'clear-custom-prompt') {
+        state.customPracticePrompt = null;
+        renderEssayView();
+        return;
+      }
       if (action === 'pick-scenario') {
         state.essayScenario = btn.getAttribute('data-scenario') || 'scenarioA';
         renderEssayView();
@@ -2155,6 +2551,12 @@
     refreshHome: renderHome,
     saveEssayAssessment: saveEssayAssessment,
     refreshEssay: renderEssayView,
+    openEssaySubtab: function (subtab) {
+      state.essaySubtab = subtab || 'studio';
+      renderEssayView();
+      switchView('essay');
+    },
+    openPassageModal: openPassageModal,
     openLightbox: openLightbox,
     escapeHtml: escapeHtml
   };

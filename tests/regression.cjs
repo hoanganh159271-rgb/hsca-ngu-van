@@ -45,7 +45,7 @@ function environment(seed) {
   const window = { scrollTo() {}, scrollY: 0, innerWidth: 1280, confirm: () => true, alert() {}, addEventListener: (type, fn) => { if (!events.has(type)) events.set(type, []); events.get(type).push(fn); }, dispatchEvent: e => (events.get(e.type) || []).forEach(fn => fn(e)) };
   const ctx = { window, document, localStorage: storage, navigator: {}, console, Blob, URL, Intl, Date, CustomEvent: class { constructor(type, args) { this.type = type; Object.assign(this, args); } }, setTimeout: () => 1, setInterval: fn => { intervals.set(++timer, fn); return timer; }, clearInterval: id => intervals.delete(id) };
   vm.createContext(ctx);
-  for (const file of ['data/tests.js', 'data/reading-modules.js', 'data/study-plan.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
+  for (const file of ['data/tests.js', 'data/reading-modules.js', 'data/essay-library.js', 'data/study-plan.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
   function click(rootId, action, attrs = {}) {
     const button = { getAttribute: key => ({ 'data-action': action, ...attrs }[key] ?? null) };
     const target = { closest: selector => selector === 'button[data-action]' ? button : null };
@@ -60,7 +60,7 @@ check('All scripts load together and all literal DOM IDs exist', () => {
   const html = read('index.html');
   for (const file of ['js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) {
     for (const m of read(file).matchAll(/\$\('([^']+)'\)/g)) {
-      if (['study-search-input', 'study-import-file', 'radar-search-input', 'study-passage-body', 'study-timer-display', 'study-module-grid-wrap', 'radar-trap-grid-wrap', 'essay-total-score', 'plan-save-status', 'plan-sessions'].includes(m[1])) continue;
+      if (['study-search-input', 'study-import-file', 'radar-search-input', 'study-passage-body', 'study-timer-display', 'study-module-grid-wrap', 'radar-trap-grid-wrap', 'essay-total-score', 'plan-save-status', 'plan-sessions', 'outline-cards-wrap', 'sample-cards-wrap', 'error-log-heading', 'baseline-errors-section'].includes(m[1])) continue;
       assert.ok(html.includes('id="' + m[1] + '"'), file + ': missing #' + m[1]);
     }
   }
@@ -194,5 +194,17 @@ check('Full90 timeout submits once and keeps essay text in immutable history sna
   assert.equal(history.length, 1); assert.equal(history[0].timedOut, true); assert.equal(history[0].totalQuestions, 20);
   assert.equal(history[0].essays[test.essays[0].id], 'Nội dung bài đã nộp.');
   assert.equal(fresh.window.HSCA_ANALYTICS.getErrorLog()['exam:' + test.id + ':q20'].status, 'active');
+});
+check('Baseline 5 wrong questions, center outlines, sample essays and Drive links validate', () => {
+  assert.equal(w.HSCA_BASELINE_ERRORS.items.length, 5);
+  for (const item of w.HSCA_BASELINE_ERRORS.items) {
+    const q = w.HSCA_TESTS[0].questions.find(x => x.id === item.questionId);
+    assert.ok(q && q.answer === item.correctAnswer && item.userPicked !== item.correctAnswer);
+  }
+  assert.equal(w.HSCA_CENTER_OUTLINES.length, 15);
+  assert.equal(w.HSCA_SAMPLE_ESSAYS.length, 11);
+  assert.equal(w.HSCA_DRIVE_SAMPLES.length, 4);
+  const links = w.HSCA_DRIVE_SAMPLES.reduce((n, g) => n + g.items.length, 0);
+  assert.equal(links, 32);
 });
 console.log(`\n${checks} regression checks passed.`);
