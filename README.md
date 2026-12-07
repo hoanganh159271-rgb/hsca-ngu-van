@@ -60,11 +60,18 @@ Mở [Phòng viết trên máy này](http://127.0.0.1:8787/) và chọn **Gemini
 
 Máy chủ mặc định nghe trên `127.0.0.1:8787`. Nếu truy cập từ thiết bị khác qua reverse proxy, đặt `HSCA_ORIGIN` thành origin HTTPS của máy chủ và chuyển tiếp `Host` tương ứng. Đặt proxy sau xác thực để giới hạn người có thể gọi API bằng khóa của bạn. Có thể đổi cổng bằng `HSCA_PORT`.
 
+### Gemini online qua Cloudflare Workers
+
+Repo có Worker riêng cho API. Đăng nhập Wrangler rồi triển khai `wrangler.jsonc`. Cấu hình hai secret `GEMINI_API_KEY` và `HSCA_ACCESS_CODE` trên Worker. Tạo mã truy cập ngẫu nhiên có ít nhất 32 ký tự và chỉ chia sẻ với người được dùng Gemini. `HSCA_WEB_ORIGIN` giới hạn origin của trang gọi API. [Tài liệu Cloudflare về secret](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+Sau khi Worker chạy, đặt `HSCA_GEMINI_ONLINE_URL` trong `js/gemini-config.js` thành URL HTTPS của Worker, kèm đường dẫn `/api/essay-coach`, rồi cập nhật GitHub Pages. Người dùng nhập mã truy cập một lần ngay trong Phòng viết. Trình duyệt lưu mã đó riêng với bản sao lưu tiến độ. Khóa Gemini được giữ trên Worker.
+
 ## Kiểm tra
 
 ```sh
 node tests/regression.cjs
 node --test tests/essay-coach.cjs
+node --test tests/essay-coach-online.mjs
 ```
 
 Mở `index.html` hoặc dùng máy chủ tĩnh bất kỳ. Tất cả script, stylesheet và ảnh dùng đường dẫn `./...`. GitHub Pages dùng nhánh `main`, thư mục `/ (root)`; không có bước npm/build.

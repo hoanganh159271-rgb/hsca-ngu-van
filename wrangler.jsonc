@@ -1,0 +1,11 @@
+{
+  "name": "hsca-ngu-van-gemini",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "HSCA_WEB_ORIGIN": "https://hoanganh159271-rgb.github.io"
+  }
+}

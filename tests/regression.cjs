@@ -45,7 +45,7 @@ function environment(seed) {
   const window = { scrollTo() {}, scrollY: 0, innerWidth: 1280, confirm: () => true, alert() {}, addEventListener: (type, fn) => { if (!events.has(type)) events.set(type, []); events.get(type).push(fn); }, dispatchEvent: e => (events.get(e.type) || []).forEach(fn => fn(e)) };
   const ctx = { window, document, localStorage: storage, navigator: {}, console, Blob, URL, Intl, Date, CustomEvent: class { constructor(type, args) { this.type = type; Object.assign(this, args); } }, setTimeout: () => 1, setInterval: fn => { intervals.set(++timer, fn); return timer; }, clearInterval: id => intervals.delete(id) };
   vm.createContext(ctx);
-  for (const file of ['data/tests.js', 'data/reading-modules.js', 'data/essay-library.js', 'data/study-plan.js', 'js/essay-coach.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
+  for (const file of ['data/tests.js', 'data/essay-rubrics.js', 'data/reading-modules.js', 'data/essay-library.js', 'data/study-plan.js', 'js/gemini-config.js', 'js/essay-coach.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
   function click(rootId, action, attrs = {}) {
     const button = { getAttribute: key => ({ 'data-action': action, ...attrs }[key] ?? null) };
     const target = { closest: selector => selector === 'button[data-action]' ? button : null };

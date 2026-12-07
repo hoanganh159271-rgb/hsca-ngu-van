@@ -2,9 +2,17 @@
   'use strict';
 
   var availability = document.documentElement.getAttribute('data-gemini');
+  var onlineUrl = !availability && window.location && window.location.protocol === 'https:' &&
+    /^https:\/\//.test(window.HSCA_GEMINI_ONLINE_URL) ? window.HSCA_GEMINI_ONLINE_URL : '';
+  var available = availability === 'ready' || Boolean(onlineUrl);
+  var accessCode = '';
+  var accessKey = 'geminiOnlineAccess';
+  if (onlineUrl) {
+    try { accessCode = localStorage.getItem(accessKey) || ''; } catch (error) {}
+  }
 
   function entry() {
-    var actions = availability === 'ready' ?
+    var actions = available ?
       '<div class="test-actions">' +
       '<a class="btn btn-outline btn-sm" href="#essay-coach-c1">Đến Câu 1</a>' +
       '<a class="btn btn-outline btn-sm" href="#essay-coach-c2">Đến Câu 2</a>' +
@@ -14,12 +22,18 @@
       '<a class="btn btn-outline btn-sm" href="http://127.0.0.1:8787/#phong-viet">Mở Phòng viết trên máy</a>' +
       '<a class="btn btn-ghost btn-sm" href="https://github.com/hoanganh159271-rgb/hsca-ngu-van#gemini-4-hydrogen-tr%C3%AAn-m%C3%A1y-ch%E1%BB%A7-ri%C3%AAng">Hướng dẫn bật Gemini</a>' +
       '</div>';
+    var accessForm = onlineUrl ?
+      '<form class="test-actions" data-coach-access>' +
+      '<label>Mã truy cập Gemini <input type="password" name="access-code" required autocomplete="off"></label>' +
+      '<button class="btn btn-outline btn-sm" type="submit">Lưu mã</button>' +
+      '<span class="questions-hint" role="status">' + (accessCode ? 'Đã lưu mã trên trình duyệt này.' : 'Nhập mã truy cập một lần để bật Gemini online.') + '</span>' +
+      '</form>' : '';
     return '<section class="rubric-checklist" aria-label="Gemini 4 Hydrogen">' +
-      '<h2 class="rubric-title">Gemini 4 Hydrogen</h2>' + actions + '</section>';
+      '<h2 class="rubric-title">Gemini 4 Hydrogen</h2>' + accessForm + actions + '</section>';
   }
 
   function panel(slot) {
-    if (availability !== 'ready') return '';
+    if (!available) return '';
     return '<details id="essay-coach-' + slot + '" class="essay-outline-box essay-coach" open>' +
       '<summary>Gemini 4 Hydrogen</summary>' +
       '<div class="essay-outline-body">' +
@@ -57,6 +71,27 @@
   }
 
   var studio = document.getElementById('essay-list');
+  studio.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!onlineUrl || !form.matches('[data-coach-access]')) return;
+    event.preventDefault();
+    var input = form.elements.namedItem('access-code');
+    var code = input.value.trim();
+    var status = form.querySelector('[role="status"]');
+    if (code.length < 32) {
+      status.textContent = 'Mã truy cập chưa đầy đủ.';
+      return;
+    }
+    accessCode = code;
+    input.value = '';
+    try {
+      localStorage.setItem(accessKey, accessCode);
+      status.textContent = 'Đã lưu mã trên trình duyệt này.';
+    } catch (error) {
+      status.textContent = 'Đã lưu mã cho phiên hiện tại.';
+    }
+  });
+
   studio.addEventListener('click', async function (event) {
     var button = event.target.closest('button[data-coach-mode]');
     if (!button) return;
@@ -69,6 +104,11 @@
     var buttons = panel.querySelectorAll('button[data-coach-mode]');
     var mode = button.dataset.coachMode;
     var draft = editor.value.trim();
+    if (onlineUrl && !accessCode) {
+      status.textContent = 'Hãy nhập mã ở mục Gemini đầu trang.';
+      studio.querySelector('[data-coach-access] input').focus();
+      return;
+    }
     if (mode === 'grade' && !draft) {
       status.textContent = 'Hãy viết một bản nháp trước khi chấm điểm.';
       editor.focus();
@@ -80,9 +120,12 @@
     buttons.forEach(function (item) { item.disabled = true; });
     status.textContent = 'Đang chờ Gemini 4 Hydrogen…';
     try {
-      var response = await fetch('./api/essay-coach', {
+      var headers = { 'Content-Type': 'application/json' };
+      if (onlineUrl) headers.Authorization = 'Bearer ' + accessCode;
+      var response = await fetch(onlineUrl || './api/essay-coach', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        redirect: 'error',
+        headers: headers,
         body: JSON.stringify({
           mode: mode,
           slot: card.dataset.slotKey,
