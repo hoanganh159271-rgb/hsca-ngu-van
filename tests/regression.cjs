@@ -45,7 +45,7 @@ function environment(seed) {
   const window = { scrollTo() {}, scrollY: 0, innerWidth: 1280, confirm: () => true, alert() {}, addEventListener: (type, fn) => { if (!events.has(type)) events.set(type, []); events.get(type).push(fn); }, dispatchEvent: e => (events.get(e.type) || []).forEach(fn => fn(e)) };
   const ctx = { window, document, localStorage: storage, navigator: {}, console, Blob, URL, Intl, Date, CustomEvent: class { constructor(type, args) { this.type = type; Object.assign(this, args); } }, setTimeout: () => 1, setInterval: fn => { intervals.set(++timer, fn); return timer; }, clearInterval: id => intervals.delete(id) };
   vm.createContext(ctx);
-  for (const file of ['data/tests.js', 'data/essay-rubrics.js', 'data/reading-modules.js', 'data/essay-library.js', 'data/study-plan.js', 'js/gemini-config.js', 'js/essay-coach.js', 'js/app.js', 'js/study.js', 'js/analytics.js', 'js/study-plan.js']) vm.runInContext(read(file), ctx, { filename: file });
+  for (const [, file] of read('index.html').matchAll(/<script src="\.\/([^"?]+)(?:\?[^" ]+)?"><\/script>/g)) vm.runInContext(read(file), ctx, { filename: file });
   function click(rootId, action, attrs = {}) {
     const button = { getAttribute: key => ({ 'data-action': action, ...attrs }[key] ?? null) };
     const target = { closest: selector => selector === 'button[data-action]' ? button : null };
@@ -65,8 +65,9 @@ check('All scripts load together and all literal DOM IDs exist', () => {
     }
   }
 });
-check('Three 20-question exams, A/B/C/D, ranges, explanations and two essays', () => {
-  assert.equal(w.HSCA_TESTS.length, 3);
+check('Five 20-question exams, A/B/C/D, ranges, explanations and two essays', () => {
+  assert.equal(w.HSCA_TESTS.length, 5);
+  assert.equal(new Set(w.HSCA_TESTS.map(test => test.id)).size, 5);
   for (const test of w.HSCA_TESTS) {
     assert.equal(test.totalQuestions, 20); assert.equal(test.questions.length, 20);
     assert.equal(test.defaultMinutes, 30); assert.equal(test.passages.length, 3); assert.equal(test.essays.length, 2);
@@ -81,6 +82,14 @@ check('Three 20-question exams, A/B/C/D, ranges, explanations and two essays', (
   }
   assert.equal(w.HSCA_TESTS[1].passages.map(p => p.questionRange.join('-')).join(','), '1-7,8-14,15-20');
   for (const q of w.HSCA_TESTS[1].questions) for (const opt of 'ABCD') if (opt !== q.answer) assert.ok(q.distractorNote.includes(opt + ':'));
+  assert.match(w.HSCA_TESTS[0].sourceUrl, /^https:\/\/dgnl\.hcmue\.edu\.vn\/.*\.pdf$/);
+  const content = p => JSON.stringify(p.blocks.map(x => x.text || x.lines || x.caption || x.type));
+  const existing = new Set(w.HSCA_TESTS.slice(0, 3).flatMap(test => test.passages.map(content)));
+  for (const test of w.HSCA_TESTS.slice(3)) for (const passage of test.passages) {
+    const fingerprint = content(passage);
+    assert.ok(!existing.has(fingerprint));
+    existing.add(fingerprint);
+  }
 });
 check('Eight modules retain 63 practice questions and exactly 20 poetry forms', () => {
   assert.equal(w.HSCA_READING_MODULES.length, 8);
@@ -212,5 +221,82 @@ check('Baseline 5 wrong questions, center outlines, sample essays and Drive link
   assert.equal(w.HSCA_DRIVE_SAMPLES.length, 4);
   const links = w.HSCA_DRIVE_SAMPLES.reduce((n, g) => n + g.items.length, 0);
   assert.equal(links, 32);
+});
+
+check('Six new packs cover all baseline skills and four annotated writing pairs use real draft excerpts', () => {
+  const packs = w.HSCA_MICRO_PRACTICE;
+  assert.equal(packs.length, 6);
+  assert.equal(packs.filter(pack => pack.genre === 'poetry').length, 3);
+  const ids = new Set(), skills = new Set();
+  const normalize = text => text.normalize('NFC').replace(/\s+/g, ' ').trim();
+  for (const pack of packs) {
+    assert.equal(pack.questions.length, 5);
+    for (const q of pack.questions) {
+      assert.ok(!ids.has(q.id)); ids.add(q.id); skills.add(q.baselineId);
+      assert.ok(normalize(pack.passage.join(' ')).includes(normalize(q.evidence)), q.id);
+      assert.ok(q.explanation.length > 20);
+      for (const option of 'ABCD') if (option !== q.answer) assert.ok(q.distractors[option]);
+    }
+  }
+  assert.deepEqual([...skills].sort((a, b) => a - b), [9, 12, 16, 17, 18]);
+  const examples = w.HSCA_WRITE_REVISION_EXAMPLES;
+  assert.equal(examples.length, 4);
+  assert.equal(new Set(examples.map(item => item.length + item.type)).size, 4);
+  for (const item of examples) {
+    for (const text of [item.before, item.after]) {
+      const words = normalize(text.join(' ')).split(' ').length;
+      assert.ok(item.length === 200 ? words >= 180 && words <= 250 : words >= 550 && words <= 650, item.id);
+    }
+    const rubric = w.HSCA_ESSAY_RUBRICS[item.length === 200 ? 'cau1' : 'cau2'];
+    assert.ok(item.exercise && item.annotations.length >= 2);
+    for (const note of item.annotations) {
+      assert.ok(rubric.items.some(r => r.id === note.criterionId));
+      assert.ok(normalize(item.before.join(' ')).includes(normalize(note.before)), item.id);
+      assert.ok(normalize(item.after.join(' ')).includes(normalize(note.after)), item.id);
+    }
+  }
+});
+
+check('Reviewing a submitted essay preserves the original working draft and its immutable submission', () => {
+  const original = 'Bản luyện riêng cần giữ lại.';
+  const submitted = 'Bài viết trong lượt thi.';
+  const fresh = environment({ hsca_essay_drafts_v1: JSON.stringify({ 'essay-1': original }) });
+  const test = fresh.window.HSCA_TESTS[0];
+  fresh.window.HSCA_APP.startTestById(test.id, 'full90');
+  const ta = { value: submitted, getAttribute: k => ({ 'data-exam-essay-id': test.essays[0].id, 'data-slot': 'c1' }[k]) };
+  for (const fn of fresh.elements.get('exam-essay-workspace').listeners.input) fn({ target: { closest: () => ta } });
+  for (const fn of fresh.elements.get('btn-confirm-submit').listeners.click) fn();
+  const attempt = fresh.window.HSCA_APP.getHistory()[0];
+  const draftKey = 'submitted-' + attempt.attemptId + '-essay-1';
+  assert.equal(JSON.parse(fresh.storage.getItem('hsca_essay_drafts_v1'))['essay-1'], original);
+  for (const fn of fresh.elements.get('btn-result-essay').listeners.click) fn();
+  const drafts = JSON.parse(fresh.storage.getItem('hsca_essay_drafts_v1'));
+  assert.equal(drafts[draftKey], submitted);
+  drafts[draftKey] = 'Bản sửa của lượt thi.';
+  fresh.storage.setItem('hsca_essay_drafts_v1', JSON.stringify(drafts));
+  for (const fn of fresh.elements.get('btn-result-essay').listeners.click) fn();
+  assert.equal(JSON.parse(fresh.storage.getItem('hsca_essay_drafts_v1'))[draftKey], drafts[draftKey]);
+  assert.equal(fresh.window.HSCA_APP.getHistory()[0].essays['essay-1'], submitted);
+});
+
+check('Version scores follow exact text and travel with the reading pack state in a backup', () => {
+  const fresh = environment();
+  const revisions = fresh.window.HSCA_ESSAY_REVISIONS;
+  const snapshot = { text: 'Bản đầu của bài.', savedAt: new Date().toISOString() };
+  const grade = { total: 2, maxScore: 2, summary: 'Đúng trọng tâm.', excerpt: 'Bản đầu', steps: ['Thêm lí lẽ.', 'Thêm căn cứ.'],
+    criteria: Array.from(w.HSCA_ESSAY_RUBRICS.cau1.items, item => ({ label: item.label, score: item.maxScore, maxScore: item.maxScore, feedback: 'Đạt.' })) };
+  const saved = { 'essay-1': { base: snapshot } };
+  const pack = w.HSCA_MICRO_PRACTICE[0], id = pack.questions[0].id;
+  const packedAnswers = { sets: { [pack.id]: { picks: { [id]: 'A' }, checked: { [id]: true } } }, seen: { [id]: true } };
+  fresh.storage.setItem('hsca_essay_revisions_v1', JSON.stringify(saved));
+  fresh.storage.setItem('hsca_reading_packs_v1', JSON.stringify(packedAnswers));
+  assert.equal(revisions.recordGrade({ dataset: { promptId: 'essay-1' }, querySelector: () => null }, snapshot.text, grade), true);
+  assert.equal(revisions.getGrade('essay-1', snapshot.text).total, 2);
+  assert.equal(revisions.getGrade('essay-1', 'Bản nháp khác.'), null);
+  const backup = fresh.window.HSCA_ANALYTICS.buildBackup();
+  const restored = environment();
+  restored.window.HSCA_ANALYTICS.restoreBackup(backup);
+  assert.equal(restored.window.HSCA_ESSAY_REVISIONS.getGrade('essay-1', snapshot.text).total, 2);
+  assert.equal(restored.window.HSCA_READING_PACKS.hasSeenQuestion(id), true);
 });
 console.log(`\n${checks} regression checks passed.`);

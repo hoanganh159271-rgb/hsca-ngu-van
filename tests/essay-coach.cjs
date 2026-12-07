@@ -58,6 +58,7 @@ test('calls Gemini 4 Hydrogen and computes totals using the current rubric for b
     const prompt = JSON.parse(body.contents[0].parts[0].text);
     assert.equal(prompt.bản_nháp, payload.draft);
     return modelResponse({ total: 99, summary: 'Bài có hướng triển khai.', steps: ['Giải thích thêm.', 'Thêm dẫn chứng.'],
+      excerpt: prompt.tiêu_chí.length === 5 ? 'giúp ta trân trọng' : 'Một đoạn tự tạo không có trong bản nháp.',
       criteria: prompt.tiêu_chí.map((item) => ({ id: item.id, score: item.maxScore, feedback: item.desc })).reverse() });
   } });
   const html = await (await request('/')).text();
@@ -70,6 +71,7 @@ test('calls Gemini 4 Hydrogen and computes totals using the current rubric for b
     assert.equal(result.total, max);
     assert.equal(result.maxScore, max);
     assert.equal(result.criteria.length, slot === 'c1' ? 5 : 6);
+    assert.equal(result.excerpt, slot === 'c1' ? 'giúp ta trân trọng' : '');
   }
 });
 

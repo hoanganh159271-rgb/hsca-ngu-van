@@ -4,17 +4,18 @@ Web tĩnh HTML/CSS/Vanilla JS, không npm, không build, không cần tải dữ
 
 ## Năm khu vực
 
-1. **Phòng thi thử:** luyện Đọc hiểu mặc định 30:00, 20 câu; thi Full 90 phút với 20 trắc nghiệm + hai tự luận. Giữ chỉnh cỡ chữ A−/18px/A+, tô sáng, gắn cờ, ảnh phóng to, Light/Dark, lưu và tiếp tục.
-2. **Chuyên đề Đọc hiểu:** 8 chuyên đề; lý thuyết và sơ đồ, Trap Radar, luyện nhanh, checklist. Bảng 20 dạng Thơ theo thứ tự yêu cầu, 4 cấu trúc/6 thao tác Nghị luận, ý kiến/bằng chứng, 12 dạng phá vỡ ngôn ngữ và BPTT. Chọn đáp án báo đúng/sai ngay; bấm mở lời giải để xem chi tiết. Một câu chỉ tính một lần trong lượt luyện, làm lại để mở lượt mới. 63 câu chuyên đề cũ được bảo tồn.
-3. **Phòng viết:** hai kịch bản A/B, đếm chữ có ngưỡng xanh/cảnh báo, đồng hồ độc lập 20/40 phút, dàn ý, ngữ liệu tích hợp, rubric tự chấm 2,0/4,0 và phản hồi tham khảo từ Gemini khi chạy máy chủ riêng.
-4. **Bản đồ năng lực & Sổ lỗi sai:** tổng hợp 3 nhóm Thông tin, Nghị luận, Thơ/Văn nghệ; lưu câu sai từ thi và luyện nhanh; đúng hai lượt liên tiếp để khắc phục; sao lưu JSON.
+1. **Phòng thi thử:** luyện Đọc hiểu 20 câu hoặc thi đủ 90 phút gồm Đọc hiểu và hai câu viết. Đề 04 và 05 mặc định mở chế độ 90 phút để đo tiến bộ trên ngữ liệu mới. Kết quả hiện điểm Đọc hiểu quy đổi và điểm viết tham khảo theo bản nộp. Bạn có thể mở bản làm việc riêng của từng lượt nộp để sửa và chấm lại.
+2. **Chuyên đề Đọc hiểu:** 8 chuyên đề với 63 câu luyện nhanh và 6 bộ luyện ngắn mới với 30 câu. Các bộ mới tập trung vào cấu trúc, mục đích toàn bài, ngữ cảnh, biểu tượng và câu hỏi tu từ. Lời giải kèm căn cứ trong văn bản và phân tích phương án nhiễu.
+3. **Phòng viết:** hai kịch bản A/B, đồng hồ 20/40 phút, dàn ý, rubric tự chấm 2/4 điểm và phản hồi Gemini. Lưu bản đầu và bản sửa theo từng đề để đối chiếu nội dung và tiêu chí. Kho bài mẫu có bốn cặp trước và sau khi sửa, kèm chú giải và bài tập.
+4. **Bản đồ năng lực & Sổ lỗi sai:** lưu lỗi từ đề thi và luyện nhanh. **Ôn hôm nay** chọn tối đa 5 lỗi đến hạn theo mốc 1, 3 và 7 ngày, kèm câu vận dụng cùng kỹ năng trên ngữ liệu mới khi có. Luyện lại Sổ lỗi sai theo lượt vẫn dùng mốc hai lần đúng liên tiếp.
 5. **Lộ trình:** giữ nguyên 32 mục B00–B31, gồm khởi động và 31 buổi, ngày 04/12/2026–21/02/2027. Nhãn tuần 10 theo nguyên bản dù trải dài qua 21/02. Lọc, tìm kiếm, ghi chú, checkbox và nút mở nội dung phù hợp. B28/B29/B30 mở lần lượt Đề 01/02/03 ở chế độ 90 phút, không tự xóa bản nháp.
 
 ## Ngân hàng đề và xuất xứ
 
-- **Đề 01:** giữ nguyên dữ liệu đang có trong repo.
+- **Đề 01:** có nút đối chiếu với [PDF đề minh họa H‑SCA Ngữ văn 2025 của HCMUE](https://dgnl.hcmue.edu.vn/images/PDF/dethi/2025_DGNLCN_De-minh-hoa_Ngu-van.pdf).
 - **Đề 02:** bản luyện chuẩn hóa mở rộng theo SPT 2025. Giữ 10 câu từ ngân hàng cũ, bổ sung 2 câu AI, 2 câu thông tin và 6 câu truyện hiện đại tự biên soạn. Cấu trúc 7–7–6, tổng 20 câu; không gắn nhãn đây là nguyên bản đề chính thức. Mỗi câu giải thích lựa chọn đúng và từng phương án nhiễu. Số liệu trong văn bản rác vũ trụ là dữ kiện của ngữ liệu trích, không phải cập nhật hiện tại.
 - **Đề 03:** phối hợp ngữ liệu/câu hỏi đã có để thực chiến tổng hợp B30, ghi rõ đây là đề mô phỏng.
+- **Đề 04 và 05:** hai đề mô phỏng tự biên soạn. Mỗi đề có ba ngữ liệu mới, 20 câu Đọc hiểu, một đoạn viết khoảng 200–250 chữ và một bài khoảng 600 chữ.
 - Bản 10 câu cũ được lưu trong `HSCA_LEGACY_TESTS` để giữ đúng ý nghĩa lịch sử và bản nháp trước nâng cấp.
 - Nội dung học/bài tập có sẵn trong web; các link Drive và tên handout/PDF trong lịch là tham khảo tùy chọn, không phải tệp đã nhập nguyên văn. Truyện mới và đề so sánh được ghi rõ tự biên soạn.
 
@@ -24,6 +25,9 @@ Web tĩnh HTML/CSS/Vanilla JS, không npm, không build, không cần tải dữ
 index.html
 css/style.css
 data/tests.js              # Đề thi, bản cũ, rubric, kịch bản/dàn ý/ngữ liệu viết
+data/fresh-exams.js        # 2 đề mô phỏng 90 phút có ngữ liệu mới
+data/micro-practice.js     # 6 bộ Đọc hiểu ngắn có dẫn chứng và phân tích nhiễu
+data/write-revision-examples.js # 4 cặp bài viết trước và sau khi sửa
 data/reading-modules.js    # 8 chuyên đề, 63 câu luyện, lý thuyết và checklist
 data/study-plan.js         # Toàn bộ lịch gốc B00–B31
 js/app.js                  # Phòng thi, phòng viết, công cụ đọc, giao diện
@@ -39,7 +43,7 @@ tests/regression.cjs      # Kiểm tra dữ liệu và logic lưu trữ
 
 ## Dữ liệu trình duyệt
 
-`localStorage` giữ lịch sử thi, bản nháp thi/tự luận, điểm tự chấm, sổ lỗi sai, tô sáng, checkbox chuyên đề và tiến độ lộ trình. Vào **Bản đồ năng lực & Sổ lỗi sai** để xuất/nhập `.json` (hỗ trợ bản sao lưu v2 và v3). Khi nhập, hệ thống kiểm tra toàn bộ tệp trước khi ghi và hoàn tác nếu hết dung lượng. Các khóa có trong bản sao lưu thay thế mục tương ứng; mục khác trên máy được giữ.
+`localStorage` giữ lịch sử thi, bản nháp, hai phiên bản bài viết, điểm tham khảo, lịch ôn lỗi, tiến độ bộ luyện ngắn, tô sáng và lộ trình. Vào **Bản đồ năng lực & Sổ lỗi sai** để xuất/nhập `.json` (hỗ trợ bản sao lưu v2 và v3). Khi nhập, hệ thống kiểm tra toàn bộ tệp trước khi ghi và hoàn tác nếu hết dung lượng. Các khóa có trong bản sao lưu thay thế mục tương ứng; mục khác trên máy được giữ.
 
 Bản GitHub Pages lưu tiến độ theo trình duyệt và địa chỉ web. Khi chuyển sang máy chủ riêng, xuất bản sao lưu từ Pages rồi nhập vào địa chỉ mới để tiếp tục từ bản nháp hiện tại.
 
@@ -72,6 +76,7 @@ Sau khi Worker chạy, đặt `HSCA_GEMINI_ONLINE_URL` trong `js/gemini-config.j
 node tests/regression.cjs
 node --test tests/essay-coach.cjs
 node --test tests/essay-coach-online.mjs
+node --test tests/today-review.cjs
 ```
 
 Mở `index.html` hoặc dùng máy chủ tĩnh bất kỳ. Tất cả script, stylesheet và ảnh dùng đường dẫn `./...`. GitHub Pages dùng nhánh `main`, thư mục `/ (root)`; không có bước npm/build.

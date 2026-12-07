@@ -200,6 +200,8 @@
     html += '  </div>';
     html += '</section>';
 
+    if (window.HSCA_READING_PACKS) html += window.HSCA_READING_PACKS.render();
+
     // Search & Filter Toolbar
     html += '<div class="study-toolbar">';
     html += '  <input type="search" class="study-search-input" id="study-search-input" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Tìm chuyên đề, từ khóa (vd: cấu tứ, nói mỉa, tùy bút, 20 dạng)..." aria-label="Tìm kiếm chuyên đề">';

@@ -3082,6 +3082,52 @@ mark.user-hl:hover {
   margin: 0 0 0.75em;
 }
 
+.reading-pack-layout,
+.revision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.reading-pack-header,
+.reading-pack-sources {
+  margin-top: 16px;
+}
+
+.reading-pack-passage,
+.revision-version {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.reading-pack-passage { align-self: start; }
+.reading-pack-passage .passage-body { white-space: pre-line; }
+.reading-pack-questions { display: grid; gap: 12px; }
+.reading-pack-options { display: grid; gap: 6px; margin-bottom: 10px; }
+.reading-pack-option { justify-content: start; text-align: left; white-space: normal; }
+.reading-pack-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-subtle); }
+.reading-pack-option.is-correct { background: var(--ok-bg); border-color: var(--ok); }
+.reading-pack-option.is-wrong { background: var(--danger-bg); border-color: var(--danger); }
+.reading-pack-options button:disabled { opacity: 1; }
+.reading-pack-feedback { overflow-wrap: anywhere; }
+.revision-text { white-space: pre-wrap; }
+.revision-version h4 { margin-top: 0; }
+.essay-coach-result blockquote, .revision-version blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-subtle);
+}
+.revision-library > article + article { margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .reading-pack-layout,
+  .revision-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .essay-outline-tabs {
   display: flex;
   flex-wrap: wrap;

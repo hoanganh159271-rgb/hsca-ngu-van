@@ -7,8 +7,13 @@
   var available = availability === 'ready' || Boolean(onlineUrl);
   var accessCode = '';
   var accessKey = 'geminiOnlineAccess';
+  var googleKey = /^(?:AQ\.[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{20,})$/;
   if (onlineUrl) {
-    try { accessCode = localStorage.getItem(accessKey) || ''; } catch (error) {}
+    try {
+      var savedCode = localStorage.getItem(accessKey) || '';
+      if (googleKey.test(savedCode)) localStorage.removeItem(accessKey);
+      else if (savedCode.length >= 32) accessCode = savedCode;
+    } catch (error) {}
   }
 
   function entry() {
@@ -59,6 +64,10 @@
     append(target, 'h3', grade ? 'Điểm tham khảo: ' + format.format(result.total) + ' / ' + format.format(result.maxScore) + ' điểm' : 'Câu hỏi gợi mở');
     append(target, 'p', result.summary);
     if (grade) {
+      if (result.excerpt) {
+        append(target, 'h4', 'Đoạn cần xem lại trong bản nháp');
+        append(target, 'blockquote', result.excerpt);
+      }
       var scores = append(target, 'dl', '');
       result.criteria.forEach(function (criterion) {
         append(scores, 'dt', criterion.label + ' · ' + format.format(criterion.score) + ' / ' + format.format(criterion.maxScore) + ' điểm');
@@ -78,6 +87,11 @@
     var input = form.elements.namedItem('access-code');
     var code = input.value.trim();
     var status = form.querySelector('[role="status"]');
+    if (googleKey.test(code)) {
+      input.value = '';
+      status.textContent = 'Đây là khóa API Google. Hãy dán mã truy cập web do người quản lý HSCA cấp.';
+      return;
+    }
     if (code.length < 32) {
       status.textContent = 'Mã truy cập chưa đầy đủ.';
       return;
@@ -142,7 +156,9 @@
         return;
       }
       renderResult(output, result, mode);
-      status.textContent = 'Đã nhận phản hồi cho bản hiện tại.';
+      var revisions = window.HSCA_ESSAY_REVISIONS;
+      var stored = mode !== 'grade' || !revisions || revisions.recordGrade(card, draft, result);
+      status.textContent = stored ? 'Đã nhận phản hồi cho bản hiện tại.' : 'Đã nhận phản hồi. Trình duyệt chưa lưu được điểm vào bản so sánh.';
     } catch (error) {
       output.replaceChildren();
       status.textContent = error instanceof SyntaxError || error instanceof TypeError ? 'Chưa kết nối được máy chủ. Bạn thử lại nhé.' : error.message;

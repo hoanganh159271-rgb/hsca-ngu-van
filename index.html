@@ -15,7 +15,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=3">
+  <link rel="stylesheet" href="./css/style.css?v=4">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -61,6 +61,7 @@
             Mô phỏng giao diện phòng thi máy tính Đại học Sư phạm TP.HCM: đọc hiểu 3 ngữ liệu độc lập với 20 câu trắc nghiệm, công cụ tô sáng văn bản, phóng to sơ đồ và chẩn đoán điểm xuất phát theo thể loại.
           </p>
           <div class="home-quick-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-home-today-review">Ôn hôm nay</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-home-baseline-errors">
               Giải thích 5 câu sai đầu vào (15/20)
             </button>
@@ -225,11 +226,11 @@
 
         <section class="result-summary-grid" aria-label="Tổng quan điểm số">
           <div class="metric-card">
-            <span class="metric-label">Số câu đúng</span>
+            <span class="metric-label">Số câu Đọc hiểu đúng</span>
             <strong class="metric-value tabular" id="res-correct-count">0/20</strong>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Điểm quy đổi (thang 10)</span>
+            <span class="metric-label">Điểm Đọc hiểu quy đổi (/10)</span>
             <strong class="metric-value tabular" id="res-score-10">0,0</strong>
           </div>
           <div class="metric-card">
@@ -241,6 +242,11 @@
             <strong class="metric-level-badge" id="res-level-badge">Mức A</strong>
             <p class="metric-level-desc" id="res-level-desc"></p>
           </div>
+        </section>
+
+        <section class="section-block" id="res-writing-section" aria-labelledby="res-writing-heading" hidden>
+          <h2 class="section-title" id="res-writing-heading">Tự luận · Điểm tham khảo theo bản đã nộp</h2>
+          <div id="res-writing-summary" class="revision-grid"></div>
         </section>
 
         <section class="section-block" aria-labelledby="breakdown-heading">
@@ -354,16 +360,21 @@
     </div>
   </div>
 
-  <script src="./data/tests.js?v=2"></script>
+  <script src="./data/tests.js?v=3"></script>
+  <script src="./data/fresh-exams.js"></script>
   <script src="./data/essay-rubrics.js"></script>
   <script src="./data/reading-modules.js"></script>
   <script src="./data/essay-library.js"></script>
+  <script src="./data/micro-practice.js"></script>
+  <script src="./data/write-revision-examples.js"></script>
   <script src="./data/study-plan.js"></script>
   <script src="./js/gemini-config.js"></script>
-  <script src="./js/essay-coach.js?v=3"></script>
-  <script src="./js/app.js?v=2"></script>
-  <script src="./js/study.js"></script>
-  <script src="./js/analytics.js"></script>
+  <script src="./js/essay-revisions.js"></script>
+  <script src="./js/essay-coach.js?v=4"></script>
+  <script src="./js/reading-packs.js"></script>
+  <script src="./js/app.js?v=3"></script>
+  <script src="./js/study.js?v=2"></script>
+  <script src="./js/analytics.js?v=2"></script>
   <script src="./js/study-plan.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ window.HSCA_TESTS = [
     "code": "Đề 01",
     "title": "Đề minh họa ĐGNL Chuyên biệt HSCA 2025 – Phần I: Đọc hiểu (20 câu)",
     "subtitle": "Đề thi Đánh giá năng lực chuyên biệt môn Ngữ văn – ĐH Sư phạm TP.HCM (HCMUE)",
+    "sourceUrl": "https://dgnl.hcmue.edu.vn/images/PDF/dethi/2025_DGNLCN_De-minh-hoa_Ngu-van.pdf",
     "defaultMinutes": 30,
     "timeOptions": [
       25,

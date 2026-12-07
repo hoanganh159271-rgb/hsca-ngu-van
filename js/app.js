@@ -26,7 +26,7 @@
     lightboxZoom: 1,
     pendingSelection: null,
     // Essay Studio state
-    essaySubtab: 'studio', // 'studio' | 'outlines' | 'samples'
+    essaySubtab: 'studio', // 'studio' | 'outlines' | 'samples' | 'revisions'
     essayScenario: 'scenarioA',
     selectedPromptBySlot: {
       scenarioA_c1: 'essay-1',
@@ -42,6 +42,7 @@
     },
     outlineOpenBySlot: {},
     customPracticePrompt: null,
+    writingAttempt: null,
     outlineFilters: { center: 'all', length: 'all', type: 'all', query: '' },
     sampleFilters: { center: 'all', length: 'all', type: 'all', query: '' },
     essayTimers: {
@@ -261,7 +262,7 @@
       var test = TESTS[i];
       var draft = getDraft(test.id);
       var latest = getLatestAttemptForTest(test.id);
-      var selectedMode = state.selectedModeByTest[test.id] || 'reading';
+      var selectedMode = state.selectedModeByTest[test.id] || test.defaultMode || 'reading';
       var selectedMins = state.selectedMinutesByTest[test.id];
       if (selectedMins === undefined) {
         selectedMins = test.defaultMinutes;
@@ -276,6 +277,7 @@
       html += '    <div>';
       html += '      <h3 class="test-card-title">' + escapeHtml(test.code + ': ' + test.title) + '</h3>';
       html += '      <p class="test-card-sub">' + escapeHtml(test.subtitle) + '</p>';
+      if (test.sourceUrl) html += '      <a class="module-source-line" href="' + escapeHtml(test.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Xem PDF gốc của HCMUE</a>';
       html += '    </div>';
       html += '  </div>';
 
@@ -363,7 +365,7 @@
 
     clearBtn.hidden = false;
     var html = '<div class="table-wrap"><table class="history-table"><thead><tr>';
-    html += '<th>Thời điểm nộp</th><th>Đề thi</th><th>Số câu đúng</th><th>Điểm (thang 10)</th><th>Thời gian làm</th><th>Mức xuất phát</th><th>Thao tác</th>';
+    html += '<th>Thời điểm nộp</th><th>Đề thi</th><th>Số câu Đọc hiểu đúng</th><th>Điểm Đọc hiểu (/10)</th><th>Thời gian làm</th><th>Mức xuất phát</th><th>Thao tác</th>';
     html += '</tr></thead><tbody>';
 
     for (var i = 0; i < history.length; i++) {
@@ -392,7 +394,7 @@
     if (!test) return;
 
     var hasEssays = Array.isArray(test.essays) && test.essays.length >= 2;
-    var mode = overrideMode || state.selectedModeByTest[testId] || 'reading';
+    var mode = overrideMode || state.selectedModeByTest[testId] || test.defaultMode || 'reading';
     if (mode === 'full90' && !hasEssays) mode = 'reading';
 
     var mins = mode === 'full90' ? 90 : state.selectedMinutesByTest[testId];
@@ -481,8 +483,9 @@
       var slotKey = i === 0 ? 'c1' : 'c2';
       var saved = (state.draft.essays && state.draft.essays[essay.id]) || '';
       var wc = countWords(saved);
-      var wcState = getEssayWordCountState(wc, slotKey);
-      var rangeHint = slotKey === 'c1' ? 'Mục tiêu: 180–250 chữ' : 'Mục tiêu: 550–650 chữ';
+      var targetRange = essay.targetRange || (slotKey === 'c1' ? [180, 250] : [550, 650]);
+      var wcState = getEssayWordCountState(wc, slotKey, targetRange);
+      var rangeHint = 'Mục tiêu: ' + targetRange[0] + '–' + targetRange[1] + ' chữ';
 
       html += '<article class="essay-card" data-exam-essay-id="' + escapeHtml(essay.id) + '" data-slot="' + slotKey + '">';
       html += '  <div class="essay-card-head">';
@@ -490,6 +493,7 @@
       html += '    <span class="passage-range-tag">' + rangeHint + '</span>';
       html += '  </div>';
       html += '  <p class="essay-prompt">' + escapeHtml(essay.prompt) + '</p>';
+      if (essay.referenceText) html += '<details class="essay-outline-box" open><summary>Ngữ liệu đề viết</summary><div class="essay-reference">' + escapeHtml(essay.referenceText) + '</div></details>';
       html += '  <div class="essay-editor-bar">';
       html += '    <div class="word-counter-group">';
       html += '      <span class="word-count-badge ' + wcState.cls + '" id="exam-wc-badge-' + escapeHtml(essay.id) + '"><span id="exam-wc-val-' + escapeHtml(essay.id) + '">' + wc + '</span> chữ · ' + escapeHtml(wcState.label) + '</span>';
@@ -1007,24 +1011,9 @@
       }
     }
 
-    // Sync any full90 essays into essay drafts storage for immediate Rubric self-scoring
     var essayWordCounts = {};
     if (state.draft.mode === 'full90' && state.draft.essays) {
-      var savedEssayDrafts = readJson(STORAGE_KEYS.essayDrafts, {});
-      var previousRubrics = readJson(STORAGE_KEYS.essayRubric, {});
-      var eKeys = Object.keys(state.draft.essays);
-      for (var ek = 0; ek < eKeys.length; ek++) {
-        var eid = eKeys[ek];
-        var txt = state.draft.essays[eid] || '';
-        essayWordCounts[eid] = countWords(txt);
-        if (savedEssayDrafts[eid] !== txt) delete previousRubrics[eid];
-        savedEssayDrafts[eid] = txt;
-      }
-      writeJson(STORAGE_KEYS.essayDrafts, savedEssayDrafts);
-      writeJson(STORAGE_KEYS.essayRubric, previousRubrics);
-      for (var esi = 0; esi < (test.essays || []).length; esi++) {
-        saveEssayAssessment(test.essays[esi].id, esi === 0 ? 'c1' : 'c2');
-      }
+      Object.entries(state.draft.essays).forEach(function (entry) { essayWordCounts[entry[0]] = countWords(entry[1]); });
     }
 
     var attempt = {
@@ -1071,6 +1060,35 @@
   // =========================================================
   // RESULT & DIAGNOSTIC VIEW
   // =========================================================
+  function attemptEssayId(attempt, essay) {
+    return 'submitted-' + attempt.attemptId + '-' + essay.id;
+  }
+
+  function renderSubmittedWriting(test, attempt) {
+    var section = $('res-writing-section');
+    var essays = test.essays || [];
+    section.hidden = attempt.mode !== 'full90' || !essays.length;
+    if (section.hidden) return;
+
+    var scores = readJson('hsca_essay_scores_v1', {});
+    var revisions = window.HSCA_ESSAY_REVISIONS;
+    $('res-writing-summary').innerHTML = essays.map(function (essay, index) {
+      var text = (attempt.essays && attempt.essays[essay.id]) || '';
+      var id = attemptEssayId(attempt, essay);
+      var hasText = Boolean(text.trim());
+      var saved = [scores[id], scores[essay.id]].find(function (item) {
+        return hasText && item && item.text === text && Object.values(item.checked || {}).some(Boolean);
+      });
+      var grade = hasText && revisions && (revisions.getGrade(id, text) || revisions.getGrade(essay.id, text));
+      var maxScore = index === 0 ? 2 : 4;
+      var original = hasText ? '<details><summary>Đọc bản đã nộp</summary><p class="revision-text">' + escapeHtml(text) + '</p></details>' : '';
+      return '<article class="revision-version"><h4>' + escapeHtml(essay.label) + ' · ' + maxScore + ' điểm</h4><p class="questions-hint">' +
+        (hasText ? countWords(text) + ' chữ đã nộp' : 'Chưa có bài viết') + '</p><p>Tự chấm: <strong>' +
+        (saved ? formatViDecimal(saved.score) + ' / ' + maxScore : 'Chưa tự chấm bản đã nộp') + '</strong></p><p>Gemini: <strong>' +
+        (grade ? formatViDecimal(grade.total) + ' / ' + maxScore : 'Chưa chấm bản đã nộp') + '</strong></p>' + original + '</article>';
+    }).join('');
+  }
+
   function renderResultView(attempt) {
     var test = getTestById(attempt.testId);
     if (!test) return;
@@ -1085,6 +1103,7 @@
     $('res-correct-count').textContent = attempt.correctCount + '/' + attempt.totalQuestions;
     $('res-score-10').textContent = formatScore10(attempt.correctCount, attempt.totalQuestions);
     $('res-duration').textContent = formatDuration(attempt.elapsedSeconds);
+    renderSubmittedWriting(test, attempt);
 
     var lvl = getDiagnosticLevel(attempt.correctCount, attempt.totalQuestions);
     var levelCard = $('res-level-card');
@@ -1237,19 +1256,15 @@
     return trimmed.split(/\s+/).filter(Boolean).length;
   }
 
-  function getEssayWordCountState(wc, slotKey) {
+  function getEssayWordCountState(wc, slotKey, targetRange) {
     if (!wc) return { cls: '', label: 'Chưa viết' };
-    if (slotKey === 'c1') {
-      if (wc >= 180 && wc <= 250) return { cls: 'is-in-range', label: 'Đạt chuẩn 180–250 chữ' };
-      if (wc < 150) return { cls: 'is-warn-range', label: 'Cảnh báo: Dưới 150 chữ' };
-      if (wc > 280) return { cls: 'is-warn-range', label: 'Cảnh báo: Vượt quá 280 chữ' };
-      return { cls: 'is-near-range', label: wc < 180 ? 'Gần đạt ngưỡng dưới' : 'Hơi vượt ngưỡng 250' };
-    }
-    // c2 (~600 words)
-    if (wc >= 550 && wc <= 650) return { cls: 'is-in-range', label: 'Đạt chuẩn 550–650 chữ' };
-    if (wc < 500) return { cls: 'is-warn-range', label: 'Cảnh báo: Dưới 500 chữ' };
-    if (wc > 750) return { cls: 'is-warn-range', label: 'Cảnh báo: Vượt quá 750 chữ' };
-    return { cls: 'is-near-range', label: wc < 550 ? 'Gần đạt ngưỡng dưới' : 'Hơi vượt ngưỡng 650' };
+    var short = slotKey === 'c1';
+    var range = targetRange || (short ? [180, 250] : [550, 650]);
+    var lowerWarning = short ? 150 : 500, upperWarning = short ? 280 : 750;
+    if (wc >= range[0] && wc <= range[1]) return { cls: 'is-in-range', label: 'Đạt chuẩn ' + range[0] + '–' + range[1] + ' chữ' };
+    if (wc < lowerWarning) return { cls: 'is-warn-range', label: 'Cảnh báo: Dưới ' + lowerWarning + ' chữ' };
+    if (wc > upperWarning) return { cls: 'is-warn-range', label: 'Cảnh báo: Vượt quá ' + upperWarning + ' chữ' };
+    return { cls: 'is-near-range', label: wc < range[0] ? 'Gần đạt ngưỡng dưới ' + range[0] : 'Hơi vượt ngưỡng ' + range[1] };
   }
 
   function stopEssayTimer(slotKey) {
@@ -1357,23 +1372,37 @@
         break;
       }
     }
-    var isUsingCustomPrompt = Boolean(state.customPracticePrompt && state.customPracticePrompt.slotKey === slot.slotKey);
+    var writing = state.writingAttempt;
+    var submitted = writing && writing.test.essays[slot.slotKey === 'c1' ? 0 : 1];
+    var isUsingCustomPrompt = Boolean(!writing && state.customPracticePrompt && state.customPracticePrompt.slotKey === slot.slotKey);
     if (isUsingCustomPrompt) {
       activePrompt = state.customPracticePrompt;
     }
+    if (submitted) {
+      var referencePrompt = slot.prompts.find(function (prompt) { return prompt.id === submitted.id; });
+      activePrompt = {
+        id: attemptEssayId(writing.attempt, submitted), source: writing.test.code + ' · ' + submitted.label,
+        prompt: submitted.prompt, referenceText: submitted.referenceText || (referencePrompt && referencePrompt.referenceText)
+      };
+    }
     if (!activePrompt) return '';
 
-    var savedText = drafts[activePrompt.id] || '';
+    var savedText = Object.prototype.hasOwnProperty.call(drafts, activePrompt.id) ? drafts[activePrompt.id] :
+      submitted && writing.attempt.essays ? (writing.attempt.essays[submitted.id] || '') : '';
     var wc = countWords(savedText);
-    var wcState = getEssayWordCountState(wc, slot.slotKey);
+    var wcState = getEssayWordCountState(wc, slot.slotKey, submitted ? submitted.targetRange : slot.targetRange);
     var timerObj = state.essayTimers[slot.slotKey];
     var checkedMap = rubricState[activePrompt.id] || {};
     var estScore = computeRubricScore(rubricDef, checkedMap);
 
     var html = '<article class="essay-card" data-slot-key="' + slot.slotKey + '" data-prompt-id="' + escapeHtml(activePrompt.id) + '">';
     html += '  <div class="essay-card-head">';
-    html += '    <span class="passage-genre-tag">' + escapeHtml(slot.badge) + '</span>';
-    html += '    <span class="passage-range-tag">Chuẩn xanh: ' + slot.targetRange[0] + '–' + slot.targetRange[1] + ' chữ · Cảnh báo: &lt;' + slot.warnBounds[0] + ' hoặc &gt;' + slot.warnBounds[1] + ' chữ</span>';
+    html += '    <span class="passage-genre-tag">' + escapeHtml(submitted ? submitted.label + ' · ' + submitted.typeLabel : slot.badge) + '</span>';
+    if (submitted && submitted.targetRange) {
+      html += '    <span class="passage-range-tag">Mục tiêu của đề: ' + submitted.targetRange[0] + '–' + submitted.targetRange[1] + ' chữ</span>';
+    } else {
+      html += '    <span class="passage-range-tag">Chuẩn xanh: ' + slot.targetRange[0] + '–' + slot.targetRange[1] + ' chữ · Cảnh báo: &lt;' + slot.warnBounds[0] + ' hoặc &gt;' + slot.warnBounds[1] + ' chữ</span>';
+    }
     html += '  </div>';
 
     if (isUsingCustomPrompt) {
@@ -1381,7 +1410,7 @@
       html += '    <span class="meta-chip is-accent">Đề từ Kho bài mẫu: ' + escapeHtml(activePrompt.label) + '</span>';
       html += '    <button type="button" class="btn btn-ghost btn-xs" data-action="clear-custom-prompt" data-slot-key="' + slot.slotKey + '">Quay lại bộ đề mặc định</button>';
       html += '  </div>';
-    } else if (slot.prompts.length > 1) {
+    } else if (!submitted && slot.prompts.length > 1) {
       html += '  <div class="essay-prompt-picker" role="group" aria-label="Chọn đề luyện tập">';
       html += '    <span class="time-selector-label">Chọn đề:</span>';
       for (var pi = 0; pi < slot.prompts.length; pi++) {
@@ -1411,7 +1440,7 @@
     html += '  </div>';
 
     // Collapsible Interactive Outline
-    if (slot.outlines && slot.outlines.length) {
+    if (!submitted && slot.outlines && slot.outlines.length) {
       var activeOutlineId = state.selectedOutlineBySlot[stateSlotKey] || slot.outlines[0].id;
       var activeOutline = slot.outlines[0];
       for (var oi = 0; oi < slot.outlines.length; oi++) {
@@ -1458,6 +1487,7 @@
 
     html += '  <textarea class="essay-textarea" id="essay-input-' + escapeHtml(activePrompt.id) + '" data-essay-id="' + escapeHtml(activePrompt.id) + '" data-slot="' + slot.slotKey + '" placeholder="Gõ bài làm của bạn tại đây để đếm chữ theo thời gian thực và tự động lưu vào trình duyệt...">' + escapeHtml(savedText) + '</textarea>';
     if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.panel(slot.slotKey);
+    if (window.HSCA_ESSAY_REVISIONS) html += window.HSCA_ESSAY_REVISIONS.panel(activePrompt.id);
 
     // Interactive Self-Scoring Rubric Checklist (EMPIRE GV p.11-13)
     if (rubricDef && rubricDef.items) {
@@ -1790,6 +1820,7 @@
     html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'studio' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="studio" role="tab" aria-selected="' + (state.essaySubtab === 'studio') + '">Luyện viết &amp; Tự chấm</button>';
     html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'outlines' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="outlines" role="tab" aria-selected="' + (state.essaySubtab === 'outlines') + '">Dàn ý 200 &amp; 600 chữ (' + outlinesCount + ')</button>';
     html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'samples' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="samples" role="tab" aria-selected="' + (state.essaySubtab === 'samples') + '">Kho Bài mẫu (' + samplesCount + ') &amp; Link Drive</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'revisions' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="revisions" role="tab" aria-selected="' + (state.essaySubtab === 'revisions') + '">Bài mẫu trước và sau khi sửa</button>';
     html += '</div>';
 
     if (state.essaySubtab === 'outlines') {
@@ -1804,19 +1835,31 @@
       return;
     }
 
-    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.entry();
-    html += '<section class="scenario-switcher" role="group" aria-label="Chọn kịch bản đề Tự luận">';
-    var scKeys = ['scenarioA', 'scenarioB'];
-    for (var s = 0; s < scKeys.length; s++) {
-      var sc = scenarios[scKeys[s]];
-      if (!sc) continue;
-      var isAct = sc.id === activeScenario.id;
-      html += '  <button type="button" class="scenario-btn' + (isAct ? ' is-active' : '') + '" data-action="pick-scenario" data-scenario="' + escapeHtml(sc.id) + '">';
-      html += '    <strong>' + escapeHtml(sc.label) + '</strong>';
-      html += '    <span>' + escapeHtml(sc.shortDesc) + '</span>';
-      html += '  </button>';
+    if (state.essaySubtab === 'revisions') {
+      container.innerHTML = html + (window.HSCA_ESSAY_REVISIONS ? window.HSCA_ESSAY_REVISIONS.renderExamples() : '');
+      return;
     }
-    html += '</section>';
+
+    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.entry();
+    if (state.writingAttempt) {
+      html += '<section class="rubric-checklist"><h2 class="rubric-title">Sửa bài đã nộp · ' + escapeHtml(state.writingAttempt.test.code) + '</h2>' +
+        '<p class="questions-hint">Bạn đang sửa một bản làm việc của bài đã nộp lúc ' + escapeHtml(formatDateTime(state.writingAttempt.attempt.submittedAt)) + '.</p>' +
+        '<div class="test-actions"><button type="button" class="btn btn-outline btn-sm" data-action="return-writing-result">Xem kết quả lượt thi</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="exit-writing-attempt">Về đề luyện viết mặc định</button></div></section>';
+    } else {
+      html += '<section class="scenario-switcher" role="group" aria-label="Chọn kịch bản đề Tự luận">';
+      var scKeys = ['scenarioA', 'scenarioB'];
+      for (var s = 0; s < scKeys.length; s++) {
+        var sc = scenarios[scKeys[s]];
+        if (!sc) continue;
+        var isAct = sc.id === activeScenario.id;
+        html += '  <button type="button" class="scenario-btn' + (isAct ? ' is-active' : '') + '" data-action="pick-scenario" data-scenario="' + escapeHtml(sc.id) + '">';
+        html += '    <strong>' + escapeHtml(sc.label) + '</strong>';
+        html += '    <span>' + escapeHtml(sc.shortDesc) + '</span>';
+        html += '  </button>';
+      }
+      html += '</section>';
+    }
 
     html += '<p id="essay-total-score" class="essay-total-score" role="status"></p>';
     html += '<p class="module-source-line">Đánh dấu từng tiêu chí để ước lượng điểm. Hệ thống lưu bài viết và điểm tự chấm; chất lượng lập luận cần được bạn hoặc giáo viên đối chiếu.</p>';
@@ -1909,6 +1952,9 @@
         }
       });
     }
+    $('btn-home-today-review').addEventListener('click', function () {
+      if (window.HSCA_ANALYTICS && window.HSCA_ANALYTICS.openTodayReview) window.HSCA_ANALYTICS.openTodayReview();
+    });
     if ($('btn-home-essay-library')) {
       $('btn-home-essay-library').addEventListener('click', function () {
         state.essaySubtab = 'outlines';
@@ -1971,7 +2017,9 @@
         saveDraft();
 
         var wc = countWords(txt);
-        var wcState = getEssayWordCountState(wc, slotKey);
+        var currentTest = getTestById(state.activeTestId);
+        var examEssay = currentTest && (currentTest.essays || []).find(function (essay) { return essay.id === eid; });
+        var wcState = getEssayWordCountState(wc, slotKey, examEssay && examEssay.targetRange);
         var badge = $('exam-wc-badge-' + eid);
         var cc = $('exam-cc-val-' + eid);
         if (badge) {
@@ -2205,16 +2253,21 @@
     // Result view controls
     if ($('btn-result-essay')) {
       $('btn-result-essay').addEventListener('click', function () {
-        if (state.lastAttempt && state.lastAttempt.essays) {
-          var restored = readJson(STORAGE_KEYS.essayDrafts, {});
-          Object.keys(state.lastAttempt.essays).forEach(function (id) { restored[id] = state.lastAttempt.essays[id]; });
-          writeJson(STORAGE_KEYS.essayDrafts, restored);
-        }
-        if (state.lastAttempt && state.lastAttempt.testId.indexOf('spt-2025') === 0) {
-          state.essayScenario = 'scenarioB';
-        } else {
-          state.essayScenario = 'scenarioA';
-        }
+        var attempt = state.lastAttempt;
+        var test = attempt && getTestById(attempt.testId);
+        if (!test || attempt.mode !== 'full90' || !test.essays || !test.essays.length) return;
+        var drafts = readJson(STORAGE_KEYS.essayDrafts, {});
+        var revisions = window.HSCA_ESSAY_REVISIONS;
+        test.essays.forEach(function (essay) {
+          var id = attemptEssayId(attempt, essay);
+          var text = (attempt.essays && attempt.essays[essay.id]) || '';
+          if (!Object.prototype.hasOwnProperty.call(drafts, id)) drafts[id] = text;
+          if (revisions) revisions.seedSubmitted(id, text, attempt.submittedAt);
+        });
+        writeJson(STORAGE_KEYS.essayDrafts, drafts);
+        state.essayScenario = test.id.indexOf('spt-2025') === 0 ? 'scenarioB' : 'scenarioA';
+        state.essaySubtab = 'studio';
+        state.writingAttempt = { test: test, attempt: attempt };
         renderEssayView();
         switchView('essay');
       });
@@ -2275,7 +2328,9 @@
 
       saveEssayAssessment(essayId, slotKey);
       var wc = countWords(text);
-      var wcState = getEssayWordCountState(wc, slotKey);
+      var writing = state.writingAttempt;
+      var submitted = writing && writing.test.essays[slotKey === 'c1' ? 0 : 1];
+      var wcState = getEssayWordCountState(wc, slotKey, submitted && submitted.targetRange);
       var wcVal = $('wc-val-' + essayId);
       var wcStatus = $('wc-status-' + essayId);
       var ccVal = $('cc-val-' + essayId);
@@ -2354,6 +2409,7 @@
           }
         }
         if (pickedSample) {
+          state.writingAttempt = null;
           var targetSlotKey = pickedSample.length === '200' ? 'c1' : 'c2';
           if (pickedSample.type === 'NLXH' && targetSlotKey === 'c2') state.essayScenario = 'scenarioA';
           else if (pickedSample.type === 'NLVH' && targetSlotKey === 'c1') state.essayScenario = 'scenarioA';
@@ -2380,6 +2436,15 @@
       if (action === 'clear-custom-prompt') {
         state.customPracticePrompt = null;
         renderEssayView();
+        return;
+      }
+      if (action === 'exit-writing-attempt') {
+        state.writingAttempt = null;
+        renderEssayView();
+        return;
+      }
+      if (action === 'return-writing-result' && state.writingAttempt) {
+        renderResultView(state.writingAttempt.attempt);
         return;
       }
       if (action === 'pick-scenario') {
@@ -2538,6 +2603,8 @@
       if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
     },
     openWriting: function (scenario) {
+      state.writingAttempt = null;
+      state.essaySubtab = 'studio';
       state.essayScenario = scenario;
       renderEssayView();
       switchView('essay');

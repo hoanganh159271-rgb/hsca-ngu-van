@@ -3,13 +3,15 @@
 
   var ERROR_LOG_KEY = 'hsca_error_log_v1';
   var MODULES = Array.isArray(window.HSCA_READING_MODULES) ? window.HSCA_READING_MODULES : [];
+  var REVIEW_INTERVALS = [1, 3, 7];
+  var REVIEW_LIMIT = 5;
 
   var ui = {
     baselineFilter: 'all', // 'all' | 'nl2' | 'nl3'
     errorFilter: 'active', // 'active' | 'resolved' | 'all'
     radarSearch: '',
     radarModuleFilter: 'all',
-    quiz: null // { keys: [...], index: 0, picked: null, graded: false, resolvedNow: 0, roundCorrect: 0, done: false }
+    quiz: null
   };
 
   function $(id) {
@@ -89,6 +91,38 @@
     return joined;
   }
 
+  function reviewDate(days) {
+    var date = new Date();
+    date.setDate(date.getDate() + days);
+    return String(date.getFullYear()) + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function validReviewState(review) {
+    if (!validObject(review) || !Number.isInteger(review.stage) || review.stage < 0 || review.stage > REVIEW_INTERVALS.length + 1 ||
+        !Array.isArray(review.seenTransfers) || !review.seenTransfers.every(function (id) { return typeof id === 'string'; })) return false;
+    if (review.stage > REVIEW_INTERVALS.length) return review.due === null;
+    if (typeof review.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(review.due)) return false;
+    var date = new Date(review.due + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === review.due;
+  }
+
+  function getReviewState(entry) {
+    if (validReviewState(entry.review)) return entry.review;
+    return entry.status === 'active' ? { stage: 0, due: reviewDate(0), seenTransfers: [] } : null;
+  }
+
+  function resetReview(previous, due) {
+    return { stage: 0, due: due, seenTransfers: previous ? previous.seenTransfers : [] };
+  }
+
+  function restartReviewAfterWrong(entry) {
+    var previous = entry ? getReviewState(entry) : null;
+    var today = reviewDate(0);
+    // Regular practice can reset an interval without making a delayed card due again the same day.
+    var due = previous && previous.due > today ? reviewDate(1) : today;
+    return resetReview(previous, due);
+  }
+
   function upsertWrongEntry(logMap, item) {
     var prev = logMap[item.key];
     logMap[item.key] = {
@@ -104,12 +138,14 @@
       quote: item.quote || null,
       options: item.options,
       answer: item.answer,
+      baselineId: item.baselineId || (prev && prev.baselineId) || null,
       lastWrongPick: item.lastWrongPick || null,
       explanation: item.explanation || '',
       distractorNote: item.distractorNote || '',
       wrongCount: prev ? (prev.wrongCount || 1) + 1 : 1,
       consecutiveCorrect: 0,
       status: 'active',
+      review: restartReviewAfterWrong(prev),
       updatedAt: new Date().toISOString()
     };
   }
@@ -155,6 +191,7 @@
           quote: q.quote || null,
           options: q.options,
           answer: q.answer,
+          baselineId: q.baselineId,
           lastWrongPick: userAns,
           explanation: q.explanation || '',
           distractorNote: q.distractorNote || ''
@@ -180,7 +217,7 @@
       var q = questions[i];
       var picked = ansMap ? ansMap[q.id] : null;
       if (!picked) continue;
-      var key = 'study:' + mod.id + ':q' + q.id;
+      var key = 'study:' + (mod.practiceLogId || mod.id) + ':q' + q.id;
       var ps = pMap[q.passageId] || passages[0] || {};
 
       if (picked !== q.answer) {
@@ -197,6 +234,7 @@
           quote: q.quote || null,
           options: q.options,
           answer: q.answer,
+          baselineId: q.baselineId,
           lastWrongPick: picked,
           explanation: q.explanation || '',
           distractorNote: q.distractorNote || ''
@@ -358,13 +396,16 @@
     if (key === 'hsca_essay_drafts_v1') return Object.values(value).every(function (v) { return typeof v === 'string'; });
     if (key === 'hsca_essay_rubric_v1') return Object.values(value).every(function (v) { return validObject(v) && Object.values(v).every(function (b) { return typeof b === 'boolean'; }); });
     if (key === 'hsca_essay_scores_v1') return Object.values(value).every(function (v) { return validObject(v) && typeof v.text === 'string' && Number.isFinite(v.score) && Number.isFinite(v.maxScore) && v.score >= 0 && v.score <= v.maxScore; });
+    if (key === 'hsca_essay_revisions_v1') return Boolean(window.HSCA_ESSAY_REVISIONS && window.HSCA_ESSAY_REVISIONS.validateStore(value));
+    if (key === 'hsca_reading_packs_v1') return Boolean(window.HSCA_READING_PACKS && window.HSCA_READING_PACKS.validateStore(value));
     if (key === 'hsca_study_plan_v1') return Object.entries(value).every(function (pair) {
       return /^B(?:0\d|[12]\d|3[01])$/.test(pair[0]) && validObject(pair[1]) && typeof pair[1].completed === 'boolean' && typeof pair[1].note === 'string';
     });
     if (key === ERROR_LOG_KEY) return Object.values(value).every(function (v) {
       return validObject(v) && typeof v.key === 'string' && typeof v.prompt === 'string' && validObject(v.options) &&
         ['A', 'B', 'C', 'D'].every(function (k) { return typeof v.options[k] === 'string'; }) && /^[ABCD]$/.test(v.answer) &&
-        ['active', 'resolved'].includes(v.status) && Number.isFinite(v.consecutiveCorrect);
+        ['active', 'resolved'].includes(v.status) && Number.isFinite(v.consecutiveCorrect) &&
+        (v.review === undefined || validReviewState(v.review));
     });
     if (key === 'hsca_study_v1') {
       var booleans = function (v) { return typeof v === 'boolean'; };
@@ -444,7 +485,50 @@
     });
   }
 
-  function startErrorQuiz(customKeys) {
+  function getScheduledReviews(logMap) {
+    return Object.keys(logMap).map(function (key) {
+      var entry = logMap[key];
+      var review = entry && getReviewState(entry);
+      return review && review.due ? { key: key, due: review.due, wrongCount: entry.wrongCount || 0 } : null;
+    }).filter(Boolean).sort(function (a, b) {
+      return a.due.localeCompare(b.due) || b.wrongCount - a.wrongCount;
+    });
+  }
+
+  function findUnseenTransfer(entry, selected) {
+    var baseline = window.HSCA_BASELINE_ERRORS;
+    var baselineId = entry.baselineId;
+    if (!baselineId && typeof entry.key === 'string' && baseline && baseline.meta) {
+      var keyPrefix = 'exam:' + baseline.meta.testId + ':q';
+      if (entry.key.indexOf(keyPrefix) === 0) baselineId = Number(entry.key.slice(keyPrefix.length));
+    }
+    if (!baselineId) return null;
+    var materials = window.HSCA_MICRO_PRACTICE || [];
+    var packs = window.HSCA_READING_PACKS;
+    for (var m = 0; m < materials.length; m++) {
+      var material = materials[m];
+      var question = material.questions.find(function (item) {
+        return item.baselineId === baselineId && selected.indexOf(item.id) < 0 &&
+          (!packs || typeof packs.hasSeenQuestion !== 'function' || !packs.hasSeenQuestion(item.id));
+      });
+      if (question) return {
+        id: question.id,
+        sourceLabel: material.title,
+        passageExcerpt: material.passage.join('\n\n'),
+        prompt: question.prompt,
+        options: question.options,
+        answer: question.answer,
+        explanation: question.explanation,
+        distractorNote: Object.keys(question.distractors).map(function (option) {
+          return option + '. ' + question.distractors[option];
+        }).join(' '),
+        evidence: question.evidence
+      };
+    }
+    return null;
+  }
+
+  function startErrorQuiz(customKeys, scheduled) {
     var logMap = loadErrorLog();
     var targetKeys = [];
     if (Array.isArray(customKeys) && customKeys.length) {
@@ -458,8 +542,24 @@
       }
     }
     if (!targetKeys.length) return;
+    var items = [];
+    var selected = scheduled ? Object.keys(logMap).flatMap(function (key) {
+      var entry = logMap[key];
+      var seen = entry && validReviewState(entry.review) ? entry.review.seenTransfers.slice() : [];
+      if (key.indexOf('study:micro-') === 0) seen.push(key.split(':q')[1]);
+      return seen;
+    }) : [];
+    targetKeys.forEach(function (key) {
+      var transfer = scheduled ? findUnseenTransfer(logMap[key], selected) : null;
+      items.push({ key: key, hasTransfer: Boolean(transfer) });
+      if (transfer) {
+        selected.push(transfer.id);
+        items.push({ key: key, transfer: transfer });
+      }
+    });
     ui.quiz = {
-      keys: targetKeys,
+      items: items,
+      scheduled: Boolean(scheduled),
       index: 0,
       picked: null,
       graded: false,
@@ -467,6 +567,8 @@
       justResolved: false,
       resolvedNow: 0,
       roundCorrect: 0,
+      reviewMessage: '',
+      pairPassed: false,
       done: false
     };
     renderAnalyticsView();
@@ -510,6 +612,7 @@
           passageExcerpt: extractPassageExcerptFromTestPassage(ps),
           prompt: item.prompt,
           quote: item.quote || null,
+          baselineId: item.questionId,
           options: item.options,
           answer: item.correctAnswer,
           lastWrongPick: item.userPicked,
@@ -518,6 +621,7 @@
           wrongCount: existing ? (existing.wrongCount || 1) : 1,
           consecutiveCorrect: 0,
           status: 'active',
+          review: restartReviewAfterWrong(existing),
           updatedAt: new Date().toISOString()
         };
       }
@@ -650,15 +754,17 @@
     if (qz.done) {
       var htmlDone = '<section class="error-quiz-shell">';
       htmlDone += '  <div class="error-quiz-head">';
-      htmlDone += '    <div><h3 class="trap-title">Hoàn thành lượt ôn tập Sổ lỗi sai</h3><p class="module-source-line">Bạn làm đúng <strong>' + qz.roundCorrect + '/' + qz.keys.length + '</strong> câu trong phiên này · Có <strong>' + qz.resolvedNow + '</strong> câu đã đạt mốc 2 lần đúng liên tiếp và chuyển sang trạng thái Đã khắc phục.</p></div>';
-      htmlDone += '    <button type="button" class="btn btn-primary btn-sm" data-action="close-error-quiz">Quay lại Sổ lỗi sai</button>';
+      htmlDone += '    <div><h3 class="trap-title">' + (qz.scheduled ? 'Hoàn thành lượt ôn hôm nay' : 'Hoàn thành lượt ôn tập Sổ lỗi sai') + '</h3><p class="module-source-line">Bạn làm đúng <strong>' + qz.roundCorrect + '/' + qz.items.length + '</strong> câu trong phiên này.';
+      if (!qz.scheduled) htmlDone += ' Có <strong>' + qz.resolvedNow + '</strong> câu đã đạt 2 lần đúng liên tiếp.';
+      htmlDone += '</p></div>';
+      htmlDone += '    <button type="button" class="btn btn-primary btn-sm" data-action="close-error-quiz">' + (qz.scheduled ? 'Kết thúc lượt ôn' : 'Quay lại Sổ lỗi sai') + '</button>';
       htmlDone += '  </div>';
       htmlDone += '</section>';
       return htmlDone;
     }
 
-    var key = qz.keys[qz.index];
-    var entry = logMap[key];
+    var item = qz.items[qz.index];
+    var entry = logMap[item.key] && (item.transfer || logMap[item.key]);
     if (!entry) {
       qz.done = true;
       return renderErrorQuizHtml(logMap);
@@ -667,11 +773,11 @@
     var html = '<section class="error-quiz-shell" aria-label="Phiên luyện lại câu sai">';
     html += '  <div class="error-quiz-head">';
     html += '    <div>';
-    html += '      <span class="module-code">Luyện lại câu sai · Câu ' + (qz.index + 1) + '/' + qz.keys.length + '</span>';
+    html += '      <span class="module-code">' + (item.transfer ? 'Cùng kỹ năng, ngữ liệu mới' : qz.scheduled ? 'Ôn hôm nay' : 'Luyện lại câu sai') + ' · Câu ' + (qz.index + 1) + '/' + qz.items.length + '</span>';
     html += '      <h3 class="trap-title">' + escapeHtml(entry.sourceLabel) + '</h3>';
     html += '    </div>';
     html += '    <div class="test-actions">';
-    html += '      <span class="error-streak-badge tabular">Chuỗi đúng liên tiếp: ' + (entry.consecutiveCorrect || 0) + '/2</span>';
+    if (!qz.scheduled) html += '      <span class="error-streak-badge tabular">Chuỗi đúng liên tiếp: ' + (entry.consecutiveCorrect || 0) + '/2</span>';
     html += '      <button type="button" class="btn btn-ghost btn-xs" data-action="close-error-quiz">Thoát phiên ôn</button>';
     html += '    </div>';
     html += '  </div>';
@@ -713,7 +819,10 @@
 
     if (qz.graded) {
       html += '  <div class="error-quiz-feedback ' + (qz.isCorrectPick ? 'is-ok' : 'is-bad') + '">';
-      if (qz.isCorrectPick) {
+      if (qz.scheduled) {
+        html += qz.isCorrectPick ? '<p><strong>Chính xác.</strong></p>' : '<p><strong>Chưa chính xác.</strong> Đáp án đúng là <strong>' + escapeHtml(entry.answer) + '</strong>.</p>';
+        if (qz.reviewMessage) html += '<p>' + escapeHtml(qz.reviewMessage) + '</p>';
+      } else if (qz.isCorrectPick) {
         if (qz.justResolved) {
           html += '<p><strong>Chính xác (2/2 lần liên tiếp)!</strong> Câu hỏi này đã được chuyển sang trạng thái <strong>Đã khắc phục</strong>.</p>';
         } else {
@@ -725,17 +834,70 @@
       if (entry.explanation) {
         html += '<p style="margin:6px 0 0;"><strong>Lời giải:</strong> ' + escapeHtml(entry.explanation) + '</p>';
       }
+      if (entry.evidence) {
+        html += '<p style="margin:6px 0 0;"><strong>Căn cứ trong đoạn:</strong> ' + escapeHtml(entry.evidence) + '</p>';
+      }
       if (entry.distractorNote) {
         html += '<p style="margin:6px 0 0;"><strong>Phân tích bẫy:</strong> ' + escapeHtml(entry.distractorNote) + '</p>';
       }
       html += '    <div style="margin-top: 12px;">';
-      html += '      <button type="button" class="btn btn-primary btn-sm" data-action="next-error-quiz">' + (qz.index + 1 < qz.keys.length ? 'Câu tiếp theo' : 'Hoàn tất phiên ôn') + '</button>';
+      html += '      <button type="button" class="btn btn-primary btn-sm" data-action="next-error-quiz">' + (qz.index + 1 < qz.items.length ? 'Câu tiếp theo' : 'Hoàn tất phiên ôn') + '</button>';
       html += '    </div>';
       html += '  </div>';
     }
 
     html += '</section>';
     return html;
+  }
+
+  function displayReviewDate(date) {
+    return date.split('-').reverse().join('/');
+  }
+
+  function recordScheduledReview(entry, passed, transferId) {
+    var review = entry.review;
+    var today = reviewDate(0);
+    if (transferId && review.seenTransfers.indexOf(transferId) < 0) review.seenTransfers.push(transferId);
+    if (!review.due || review.due > today) return '';
+
+    if (!passed) {
+      entry.review = resetReview(review, reviewDate(1));
+      return 'Lượt kế tiếp từ ' + displayReviewDate(entry.review.due) + '.';
+    }
+    var days = REVIEW_INTERVALS[review.stage];
+    review.stage += 1;
+    review.due = days ? reviewDate(days) : null;
+    return review.due ? 'Lượt kế tiếp từ ' + displayReviewDate(review.due) + '.' : 'Đã hoàn thành các mốc ôn của kỹ năng này.';
+  }
+
+  function renderTodayReview() {
+    var logMap = loadErrorLog();
+    var scheduled = getScheduledReviews(logMap);
+    var today = reviewDate(0);
+    var dueCount = scheduled.filter(function (item) { return item.due <= today; }).length;
+    var baseline = window.HSCA_BASELINE_ERRORS;
+    var hasBaseline = baseline && Array.isArray(baseline.items) && baseline.items.some(function (item) {
+      return !logMap['exam:' + ((baseline.meta || {}).testId || 'hsca-2025-minh-hoa') + ':q' + item.questionId];
+    });
+    var html = '<section class="pinned-rec-banner" id="today-review" aria-labelledby="today-review-title">';
+    html += '<div class="pinned-rec-head"><div><h2 id="today-review-title" class="recommend-title">Ôn hôm nay</h2>';
+    if (dueCount) {
+      html += '<p class="module-source-line" style="margin-top:4px;">' + dueCount + ' câu trong Sổ lỗi sai đến hạn. Mỗi lượt ôn tối đa ' + REVIEW_LIMIT + ' câu trong sổ, có thể kèm câu cùng kỹ năng trên ngữ liệu mới.</p>';
+    } else if (scheduled.length) {
+      html += '<p class="module-source-line" style="margin-top:4px;">Hôm nay không còn câu đến hạn. Lượt kế tiếp từ ' + displayReviewDate(scheduled[0].due) + '.</p>';
+    } else {
+      html += '<p class="module-source-line" style="margin-top:4px;">Câu sai từ bài thi và Luyện nhanh sẽ xuất hiện ở đây. Mỗi câu được hẹn ôn lại sau 1, 3 rồi 7 ngày nếu trả lời đúng.</p>';
+    }
+    html += '</div></div>';
+    if (ui.quiz && ui.quiz.scheduled) {
+      html += renderErrorQuizHtml(logMap);
+    } else if (dueCount || hasBaseline) {
+      html += '<div class="recommend-chips" style="margin-top:12px;">';
+      if (dueCount) html += '<button type="button" class="btn btn-primary btn-sm" data-action="start-today-review">Bắt đầu ôn hôm nay</button>';
+      else html += '<button type="button" class="btn btn-outline btn-sm" data-action="seed-baseline-errors">Nạp câu sai từ bài đầu vào</button>';
+      html += '</div>';
+    }
+    return html + '</section>';
   }
 
   function renderErrorLogSection() {
@@ -759,7 +921,7 @@
     html += '    </div>';
     html += '  </div>';
 
-    if (ui.quiz) {
+    if (ui.quiz && !ui.quiz.scheduled) {
       html += renderErrorQuizHtml(logMap);
     }
 
@@ -876,6 +1038,8 @@
     html += '  <h1 class="home-title">Bản đồ năng lực &amp; Sổ lỗi sai</h1>';
     html += '  <p class="home-lead">Tổng hợp kết quả thực tế từ Phòng thi thử và Mini-Practice, tự động lưu mọi câu trả lời sai vào Sổ lỗi sai và sao lưu dữ liệu học tập dạng JSON.</p>';
     html += '</section>';
+
+    html += renderTodayReview();
 
     // Backup Bar
     html += '<section class="backup-bar" aria-label="Sao lưu và đồng bộ dữ liệu">';
@@ -1017,6 +1181,12 @@
             btn.getAttribute('data-passage-id') || 'nl2'
           );
         }
+      } else if (action === 'start-today-review') {
+        var today = reviewDate(0);
+        var dueKeys = getScheduledReviews(loadErrorLog()).filter(function (item) {
+          return item.due <= today;
+        }).slice(0, REVIEW_LIMIT).map(function (item) { return item.key; });
+        if (dueKeys.length) startErrorQuiz(dueKeys, true);
       } else if (action === 'start-error-quiz') {
         startErrorQuiz();
       } else if (action === 'close-error-quiz') {
@@ -1025,16 +1195,24 @@
       } else if (action === 'pick-error-quiz-opt') {
         if (!ui.quiz || ui.quiz.graded) return;
         var opt = btn.getAttribute('data-opt');
+        if (!/^[ABCD]$/.test(opt)) return;
         var logMap = loadErrorLog();
-        var curKey = ui.quiz.keys[ui.quiz.index];
+        var current = ui.quiz.items[ui.quiz.index];
+        var curKey = current.key;
         var entry = logMap[curKey];
         if (!entry) return;
+        if (ui.quiz.scheduled) {
+          entry.review = getReviewState(entry);
+          if (!entry.review) return;
+        }
 
         ui.quiz.picked = opt;
         ui.quiz.graded = true;
-        ui.quiz.isCorrectPick = opt === entry.answer;
-        if (ui.quiz.isCorrectPick) {
-          ui.quiz.roundCorrect += 1;
+        ui.quiz.isCorrectPick = opt === (current.transfer || entry).answer;
+        if (ui.quiz.isCorrectPick) ui.quiz.roundCorrect += 1;
+        if (current.transfer) {
+          ui.quiz.reviewMessage = recordScheduledReview(entry, ui.quiz.pairPassed && ui.quiz.isCorrectPick, current.transfer.id);
+        } else if (ui.quiz.isCorrectPick) {
           var didResolve = recordCorrectForKey(logMap, curKey);
           ui.quiz.justResolved = didResolve;
           if (didResolve) ui.quiz.resolvedNow += 1;
@@ -1044,17 +1222,25 @@
           entry.lastWrongPick = opt;
           entry.status = 'active';
           entry.updatedAt = new Date().toISOString();
+          if (!ui.quiz.scheduled) entry.review = restartReviewAfterWrong(entry);
+        }
+        if (ui.quiz.scheduled && !current.transfer) {
+          ui.quiz.pairPassed = ui.quiz.isCorrectPick;
+          ui.quiz.reviewMessage = current.hasTransfer && ui.quiz.isCorrectPick ?
+            'Làm tiếp câu cùng kỹ năng để cập nhật lịch ôn.' :
+            recordScheduledReview(entry, ui.quiz.isCorrectPick);
         }
         saveErrorLog(logMap);
         renderAnalyticsView();
       } else if (action === 'next-error-quiz') {
-        if (!ui.quiz) return;
-        if (ui.quiz.index + 1 < ui.quiz.keys.length) {
+        if (!ui.quiz || !ui.quiz.graded) return;
+        if (ui.quiz.index + 1 < ui.quiz.items.length) {
           ui.quiz.index += 1;
           ui.quiz.picked = null;
           ui.quiz.graded = false;
           ui.quiz.isCorrectPick = false;
           ui.quiz.justResolved = false;
+          ui.quiz.reviewMessage = '';
         } else {
           ui.quiz.done = true;
         }
@@ -1095,6 +1281,12 @@
         var el = $('baseline-errors-section');
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 40);
+    },
+    openTodayReview: function () {
+      renderAnalyticsView();
+      if (window.HSCA_APP) window.HSCA_APP.switchView('radar');
+      var section = document.getElementById('today-review');
+      if (section && section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     exportAllJson: exportAllJson,
     importAllJson: importAllJson
