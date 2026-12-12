@@ -1,0 +1,179 @@
+/* Kho đề, phiếu học từng ngữ liệu và hướng dẫn. Dùng cùng bảng màu với phòng thi. */
+[hidden] { display:none !important }
+:where(button, summary, input, a):focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+#test-list-heading, .bank-detail, .guide-panel, .guide-answer, .guide-focus { scroll-margin-top:150px }
+.home-container { padding-top:24px }
+.study-cover {
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(115deg,#102f5d,#174a89 72%,#195888);
+  color:#fff; border-radius:18px; max-width:none;
+  margin-bottom:30px; padding:26px 34px; gap:22px;
+}
+.study-cover .home-title { font-family:var(--font-serif); font-weight:600; margin-bottom:8px }
+.cover-kicker { font-weight:600; letter-spacing:.17em; color:#ffda86; font-size:.78rem; margin:0 0 5px }
+.study-cover .home-lead { color:#e7efff; font-size:1rem }
+.cover-art { width:30%; max-height:174px; flex:none }
+.study-cover .btn { background:#ffffff11; color:white; border-color:#ffffff57 }
+.study-cover .btn:hover { background:#ffffff27 }
+.study-cover .btn:first-child { background:#fff1cf; color:#133864; border-color:transparent }
+.study-cover .btn:focus-visible { outline-color:white }
+.bank-head,.bank-search,.bank-links,.bank-switch,.last-read,.tutor-bar,.guide-controls,.next-step,.guide-end,.bank-title {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px
+}
+.bank-head .section-title { font-size:1.45rem }
+.bank-switch { border-radius:10px; background:var(--surface-subtle); padding:4px; gap:4px }
+.bank-switch button,.bank-item,.bank-mode,.guide-number,.guide-option,.study-passage-link {
+  font-family:inherit; color:var(--ink); font-size:1rem; cursor:pointer; line-height:1.5;
+  background:var(--surface); border:1px solid var(--border-strong); border-radius:10px
+}
+.bank-switch button { border:0; background:transparent; color:var(--ink-secondary); font-size:.9rem; font-weight:600; padding:9px 14px; border-radius:7px }
+.bank-switch button[aria-pressed="true"] { color:var(--accent); background:var(--surface); box-shadow:var(--shadow-sm) }
+.bank-search { margin:16px 0; justify-content:flex-start; gap:18px }
+#exam-query { background:var(--surface); color:var(--ink); padding:11px 14px; border-radius:9px; border:1px solid var(--border-strong); font:inherit; font-size:.94rem; flex:1 1 220px; min-width:0 }
+#exam-query::placeholder { color:var(--ink-muted) }
+#exam-chips { margin:0; flex-wrap:wrap; gap:7px; display:flex }
+#exam-chips .filter-pill { margin:0; white-space:nowrap; padding:8px 13px }
+.bank-body { display:grid; grid-template-columns:minmax(260px, 31%) minmax(0,1fr); align-items:start; gap:20px }
+.bank-menu { display:grid; gap:7px; min-width:0 }
+.bank-item { background:var(--surface); border:1px solid var(--border); padding:12px 16px; text-align:left }
+.bank-item span,.bank-type { display:flex; justify-content:space-between; align-items:center; color:var(--ink-secondary); font-size:.83rem }
+.bank-item strong { display:block; font-weight:600; margin-top:3px }
+.bank-item em { background:var(--ok-bg); color:var(--ok); font-style:normal; font-weight:600; padding:0 8px; font-size:.79rem; border-radius:5px }
+.bank-item[aria-pressed="true"],.bank-mode[aria-pressed="true"] { background:var(--accent-subtle); border-color:var(--accent); color:var(--accent) }
+.bank-item[aria-pressed="true"] { box-shadow:inset 4px 0 var(--accent) }
+.bank-item:hover,.bank-mode:hover,.study-passage-link:hover,.guide-number:hover,.guide-option:enabled:hover { border-color:var(--accent); background-color:var(--accent-subtle) }
+.bank-detail { min-width:0; padding:24px; gap:16px }
+.bank-title { align-items:baseline; gap:6px }
+.bank-title h3 { font:600 1.34rem/1.4 var(--font-serif); margin:0 }
+.bank-tag,.guide-name { display:block; color:var(--accent); font-weight:600; font-size:.86rem; margin-bottom:4px }
+.bank-help { font-size:.95rem; margin:0; color:var(--ink-secondary) }
+.bank-modes { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.bank-mode { display:flex; flex-direction:column; align-items:start; text-align:left; gap:2px; padding:12px 16px }
+.bank-mode small,.study-passage-link small,.passage-name { font-size:.86rem; color:var(--ink-secondary) }
+.bank-setup { display:grid; gap:14px }
+.bank-setup .test-actions { justify-content:flex-start }
+.bank-setup .btn-primary { min-height:46px; flex:1 }
+.bank-pacing { display:flex; gap:6px 20px; flex-wrap:wrap; color:var(--ink-secondary); font-size:.87rem }
+.bank-pacing span { white-space:nowrap }
+.bank-setup .time-selector { flex-wrap:wrap }
+.guided-list { margin-top:6px }
+.guided-list h4 { margin:0 }
+.guided-list p { margin-bottom:10px; font-size:.86rem }
+.study-passage-link { text-align:left; width:100%; padding:10px 12px; border:1px solid var(--border); margin-top:5px; display:flex; justify-content:space-between; align-items:center; gap:14px }
+.study-passage-link b { font-size:.94rem }
+.study-passage-link>span:last-child { flex:none; color:var(--accent); font-size:.9rem; font-weight:600 }
+.passage-name { display:block; text-transform:none; overflow-wrap:anywhere }
+.bank-links { justify-content:flex-start; font-size:.88rem; gap:10px 18px }
+.bank-links a,.paper a { color:var(--accent); text-underline-offset:3px; font-weight:500 }
+.last-read { background:var(--surface-subtle); border-radius:8px; padding:6px 10px; font-size:.88rem }
+#official-papers>.bank-help { margin:16px 0 }
+.paper-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.paper,.guide-panel,.guide-passage,.walkthrough,.next-step,.bank-empty { min-width:0; border-radius:var(--radius-lg); border:1px solid var(--border); background:var(--surface); padding:22px; box-shadow:var(--shadow-sm) }
+.paper { display:flex; flex-direction:column; align-items:flex-start; gap:12px }
+.paper h3,.walkthrough h3,.next-step p { margin:0 }
+.paper p { color:var(--ink-secondary); margin:0 }
+.paper .test-actions { margin-top:auto; font-size:.9rem; justify-content:start; gap:12px 18px }
+.walkthrough,.next-step { margin:20px 0; border-left:4px solid var(--accent) }
+.walkthrough blockquote,.guide-focus blockquote { white-space:pre-line; font:500 1rem/1.75 var(--font-serif); margin:14px 0; padding:13px 18px; border-radius:8px; background:var(--surface-subtle) }
+.walkthrough details+details { margin-top:8px }
+.tutor-page { padding-block:24px 70px }
+.tutor-bar { margin-bottom:16px }
+.tutor-bar h1 { font-size:1.22rem; margin:0 }
+.tutor-bar span { color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; font-size:.94rem }
+.guide-grid { display:grid; align-items:start; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:12px }
+.guide-passage { position:sticky; top:146px; max-height:calc(100dvh - 165px); overflow:auto; scrollbar-gutter:stable }
+.guide-passage .passage-body,.guide-passage .passage-paragraph,#view-exam .passage-paragraph,.passage-modal .passage-paragraph { white-space:pre-line }
+.guide-passage .passage-body { padding:0; margin:14px 0; font-size:var(--passage-size); line-height:1.8; font-family:var(--font-serif); overflow-wrap:anywhere }
+.guide-passage h2,.guide-focus h2 { margin:0; font-size:1.1rem; line-height:1.55 }
+.guide-passage h2 { font-family:var(--font-serif); font-size:1.22rem }
+.guide-passage .bank-links { margin-top:12px }
+.guide-nav,.guide-options { display:flex; flex-wrap:wrap; gap:7px }
+.guide-nav { margin-bottom:20px }
+.guide-number { min-width:37px; height:37px; font-size:.9rem; font-weight:600; font-variant-numeric:tabular-nums }
+.guide-number[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:2px; color:var(--accent) }
+.guide-focus:focus { outline:0 }
+.guide-options { display:grid; gap:9px }
+.guide-option { display:flex; align-items:baseline; gap:12px; text-align:left; padding:13px 15px; line-height:1.6 }
+.guide-option:disabled { opacity:1; cursor:default }
+.guide-option b { flex:none }
+.guide-option.good,.guide-feedback.good,.guide-number[data-state="good"] { background:var(--ok-bg); border-color:var(--ok); color:var(--ok) }
+.guide-option.bad,.guide-feedback.bad,.guide-number[data-state="bad"] { background:var(--danger-bg); border-color:var(--danger); color:var(--danger) }
+.guide-feedback { border-radius:8px; padding:10px 15px; font-weight:600 }
+.guide-controls,.guide-end { border-top:1px solid var(--border); margin-top:18px; padding-top:16px; font-size:.94rem }
+.guide-hint { margin:12px 0 16px }
+.guide-answer,.guide-hint[open] { background:var(--surface-subtle); padding:12px 16px; border-radius:9px; font-size:.95rem; line-height:1.7 }
+.guide-answer { margin-top:10px }
+.guide-answer summary,.guide-hint summary,.walkthrough summary { cursor:pointer; color:var(--accent); font-weight:600 }
+.guide-answer li { margin-bottom:8px }
+.guide-answer :is(ul,ol) { padding-left:22px }
+.guide-answer .evidence { background:var(--surface); border-radius:8px; padding:10px 14px; white-space:pre-line }
+@media(max-width:900px) {
+  .cover-art { width:25% }
+  .bank-body,.guide-grid { grid-template-columns:minmax(0,1fr); gap:12px }
+  .bank-menu { display:flex; overflow-x:auto; padding:5px 4px 9px; scroll-snap-type:x proximity }
+  .bank-item { flex:0 0 208px; padding:10px 12px; scroll-snap-align:start }
+  .bank-item strong { font-size:.92rem }
+  .guide-passage { position:relative; top:auto; max-height:45dvh }
+  .study-cover { padding:24px }
+  .site-header { position:relative }
+  #test-list-heading,.bank-detail,.guide-panel,.guide-answer,.guide-focus { scroll-margin-top:12px }
+  .paper-list { grid-template-columns:1fr }
+}
+@media(max-width:640px) {
+  .home-container { padding-top:14px }
+  .study-cover { padding:20px 17px; margin-bottom:20px; border-radius:13px }
+  .study-cover .home-lead { font-size:.93rem; max-width:33ch }
+  .cover-art { position:absolute; top:7px; right:-4px; width:25%; z-index:-1 }
+  .study-cover .home-title { font-size:1.5rem; max-width:80% }
+  .study-cover .home-quick-actions { gap:7px; margin-top:12px }
+  .study-cover .home-quick-actions .btn { width:auto; min-height:36px; flex:0 1 auto; font-size:.82rem; padding:7px 10px }
+  .bank-detail,.guide-panel,.guide-passage,.walkthrough,.paper { padding:15px; gap:12px }
+  .bank-head,.bank-search { gap:9px }
+  .bank-switch { display:grid; grid-template-columns:1fr 1.4fr; width:100% }
+  .bank-switch button { padding:8px 6px; font-size:.82rem }
+  .bank-search { margin:12px 0 6px }
+  #exam-chips { max-width:100%; flex-wrap:nowrap; overflow-x:auto; padding:4px 0 8px }
+  #exam-chips .filter-pill { font-size:.84rem; padding:6px 12px }
+  .bank-title h3 { font-size:1.16rem }
+  .bank-modes { gap:7px }
+  .bank-mode { padding:9px; font-size:.9rem }
+  .bank-mode small { font-size:.8rem }
+  .bank-pacing { display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:.81rem }
+  .bank-setup .time-selector { gap:6px }
+  .bank-setup .time-pill { font-size:.84rem; padding:7px 10px }
+  .study-passage-link { padding:9px; gap:7px }
+  .study-passage-link>span:last-child { flex-basis:77px; font-size:.84rem; text-align:right }
+  .passage-name { font-size:.83rem }
+  .tutor-bar { justify-content:flex-start; gap:8px 12px }
+  .tutor-bar h1 { font-size:1rem }
+  .guide-passage { max-height:40dvh }
+  .guide-option { padding:10px 12px }
+  .main-nav { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:4px }
+  .main-nav .nav-tab { white-space:nowrap; flex:0 0 auto; padding:9px 12px; min-height:42px }
+  .header-inner { gap:8px }
+  .header-inner .brand { font-size:.98rem }
+}
+@media (prefers-reduced-motion:reduce) { .view:not([hidden]) { animation:none } }
+
+.short-label { display:none }
+@media(max-width:900px) {
+  .header-inner .main-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible; gap:2px }
+  .header-inner .main-nav .nav-tab { grid-column:auto; min-width:0; min-height:40px; white-space:normal; padding:7px 2px; font-size:.88rem }
+  .short-label { display:inline }
+  .nav-label { display:none }
+  .study-cover .home-quick-actions .btn { flex:0 1 auto; width:auto }
+  .bank-menu { scroll-padding-left:4px }
+}
+@media(max-width:480px) {
+  .header-inner .main-nav .nav-tab { font-size:.8rem; padding:4px 0 }
+  .header-inner .main-nav { grid-template-columns:1fr 1.15fr .72fr .82fr 1.1fr }
+  .study-cover .home-quick-actions .btn { min-height:34px; font-size:.82rem }
+  .study-cover { padding:17px }
+  .bank-setup .test-actions .btn { font-size:.9rem; padding:10px 12px }
+}
+@media(max-width:355px) {
+  .cover-art { display:none }
+  .bank-pacing { grid-template-columns:1fr }
+  .bank-switch { display:flex; flex-direction:column; align-items:stretch }
+}

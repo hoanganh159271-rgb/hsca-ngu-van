@@ -42,7 +42,20 @@
       var raw = localStorage.getItem(ERROR_LOG_KEY);
       if (!raw) return {};
       var parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      // Cập nhật phần giải thích đã hiệu đính khi ôn một lỗi chuyên đề đã lưu.
+      // Giữ nguyên lựa chọn, số lần sai và lịch ôn. Lịch sử thi vẫn dùng dữ liệu theo phiên bản.
+      MODULES.forEach(function (mod) {
+        (mod.practice?.questions || []).forEach(function (q) {
+          var entry = parsed['study:' + mod.id + ':q' + q.id];
+          if (!entry || entry.answer !== q.answer) return;
+          var ps = mod.practice.passages.find(p => p.id === q.passageId);
+          Object.assign(entry, { prompt:q.prompt, options:q.options, explanation:q.explanation,
+            distractorNote:q.distractorNote, passageTitle:ps?.title || '',
+            passageExcerpt:extractPassageExcerptFromStudyPassage(ps), passageFigure:ps?.figure || null });
+        });
+      });
+      return parsed;
     } catch (e) {
       return {};
     }
@@ -176,12 +189,19 @@
       var userAns = attempt.answers && attempt.answers[q.id] ? attempt.answers[q.id] : null;
       var key = 'exam:' + test.id + ':q' + q.id;
       var ps = pMap[q.passageId] || {};
+      if (test.diagramVersion === 1 && q.id === 9 && logMap[key]?.answer === 'A') key += ':old-figure';
+      if (test.diagramVersion === 2 && q.id === 9 && logMap[key] && logMap[key].answer === 'C') {
+        // Không tính việc đổi hình là một lần sửa đúng hoặc sai trên hình cũ.
+        var archivedKey = key + ':old-figure';
+        logMap[archivedKey] = { ...logMap[key], key: archivedKey, sourceLabel: logMap[key].sourceLabel + ' · Hình cũ' };
+        delete logMap[key];
+      }
 
       if (userAns !== q.answer) {
         upsertWrongEntry(logMap, {
           key: key,
           sourceType: 'exam',
-          sourceLabel: test.code + ' · Câu ' + q.id + ' (' + (ps.category || 'Đọc hiểu') + ')',
+          sourceLabel: (attempt.guided ? 'Luyện riêng · ' : '') + test.code + ' · Câu ' + q.id + ' (' + (ps.category || 'Đọc hiểu') + ')',
           moduleId: mapCategoryToModuleId(ps.category, null),
           category: ps.category || 'Đọc hiểu tổng hợp',
           passageTitle: ps.title || ps.label || '',
@@ -254,7 +274,7 @@
     var studyState = window.HSCA_STUDY ? window.HSCA_STUDY.loadStudyState() : { practiceAnswers: {} };
     var modulesList = window.HSCA_STUDY ? window.HSCA_STUDY.getModules() : MODULES;
 
-    var catMap = {};
+    var catMap = Object.create(null);
     var totalExamAttempts = history.length;
     var totalPracticeAnswered = 0;
 
@@ -292,22 +312,42 @@
       }
     }
 
-    // Default First-Visit Baseline
-    if (totalExamAttempts === 0 && totalPracticeAnswered === 0) {
+    // Latest checked answers only. Unanswered items do not enter a practice denominator.
+    var guided = window.HSCA_TUTOR ? window.HSCA_TUTOR.read() : {};
+    var guidedCount = 0;
+    function addPick(category, q, choice) {
+      if (!choice) return;
+      var item = catMap[category] || (catMap[category] = { category: category, correct: 0, total: 0 });
+      item.total++;
+      if (choice === q.answer) item.correct++;
+      guidedCount++;
+    }
+    (window.HSCA_TESTS || []).forEach(function (test) {
+      if (!guided[test.id]) return;
+      test.questions.forEach(function (q) {
+        var ps = test.passages.find(p => p.id === q.passageId);
+        addPick(ps.category, q, guided[test.id][q.id]);
+      });
+    });
+    var packs = window.HSCA_READING_PACKS?.results?.() || {};
+    (window.HSCA_MICRO_PRACTICE || []).forEach(function (pack) {
+      var answers = packs[pack.id];
+      if (!answers) return;
+      var cat = pack.genre === 'poetry' ? 'Văn bản nghệ thuật - Thơ' : 'Văn bản nghị luận xã hội';
+      pack.questions.forEach(q => { if (answers.checked[q.id]) addPick(cat, q, answers.picks[q.id]); });
+    });
+
+    if (totalExamAttempts === 0 && totalPracticeAnswered === 0 && !guidedCount) {
       return {
         isBaseline: true,
-        sourceLabel: 'Hồ sơ chẩn đoán đầu vào mặc định (Thông tin 100% · Nghị luận 71,4% · Thơ 62,5%)',
-        pinnedTitle: 'Cần học ngay: Thơ & Văn bản Nghị luận',
-        pinnedDesc: 'Kết quả đầu vào cho thấy Đọc hiểu Thơ (62,5%) và Văn bản Nghị luận (71,4%) cần được ưu tiên khắc phục trước khi bước vào luyện đề full 90 phút.',
+        sourceLabel: 'Chưa có bài làm. Các thanh sẽ cập nhật khi bạn trả lời câu luyện tập hoặc nộp bài.',
+        pinnedTitle: 'Bắt đầu từ một ngữ liệu',
+        pinnedDesc: 'Thử một đoạn thơ hoặc một văn bản nghị luận. Sau khi làm bài, bạn sẽ thấy phần nào cần ôn thêm.',
         pinnedModules: [
-          { moduleId: 'cd1-tho', label: 'Học ngay CĐ1: Đọc hiểu Thơ (62,5%)' },
-          { moduleId: 'cd2-nghi-luan', label: 'Học ngay CĐ2: Văn bản Nghị luận (71,4%)' }
+          { moduleId: 'cd1-tho', label: 'Đọc hiểu Thơ' },
+          { moduleId: 'cd2-nghi-luan', label: 'Văn bản Nghị luận' }
         ],
-        genres: [
-          { category: 'Văn bản thông tin', correct: 5, total: 5, pct: 100 },
-          { category: 'Văn bản nghị luận xã hội', correct: 5, total: 7, pct: 71.4 },
-          { category: 'Văn bản nghệ thuật - Thơ', correct: 5, total: 8, pct: 62.5 }
-        ]
+        genres: ['Thông tin', 'Nghị luận', 'Thơ / Văn nghệ'].map(category => ({category, correct:0, total:0, pct:0}))
       };
     }
 
@@ -323,7 +363,8 @@
     var pinnedModules = [];
     for (var gi = 0; gi < genres.length; gi++) {
       if (genres[gi].pct < 80) {
-        var modId = mapCategoryToModuleId(genres[gi].category, null);
+        var matching = modulesList.find(m => m.genreKey === genres[gi].category);
+        var modId = mapCategoryToModuleId(genres[gi].category, matching && matching.id);
         if (!pinnedModules.some(function (x) { return x.moduleId === modId; })) {
           pinnedModules.push({
             moduleId: modId,
@@ -341,6 +382,7 @@
 
     var srcParts = [];
     if (totalExamAttempts > 0) srcParts.push(totalExamAttempts + ' lượt thi thử');
+    if (guidedCount) srcParts.push(guidedCount + ' câu luyện riêng và bộ ngắn');
     if (totalPracticeAnswered > 0) srcParts.push(totalPracticeAnswered + ' câu Luyện nhanh chuyên đề');
 
     return {
@@ -348,18 +390,20 @@
       sourceLabel: 'Tổng hợp thực tế từ ' + srcParts.join(' + '),
       pinnedTitle: pinnedModules.length && genres[0] && genres[0].pct < 80
         ? 'Cần học ngay: ' + pinnedModules.slice(0, 2).map(function (p) { return p.label.replace('Cần củng cố: ', ''); }).join(' & ')
-        : 'Phong độ Đọc hiểu đang rất ổn định (≥ 80%)',
+        : 'Bạn đạt từ 80% ở các phần đã làm',
       pinnedDesc: 'Hệ thống tự động tổng hợp điểm từ cả Phòng thi thử và Mini-Practice để đề xuất chuyên đề cần ưu tiên.',
       pinnedModules: pinnedModules.slice(0, 3),
-      genres: ['Thông tin', 'Nghị luận', 'Thơ / Văn nghệ'].map(function (name) {
+      genres: ['Thông tin', 'Nghị luận', 'Thơ / Văn nghệ', 'Tiếng Việt & tổng hợp'].map(function (name) {
         var group = genres.filter(function (g) {
           var folded = foldVi(g.category);
-          return name === 'Thông tin' ? folded.indexOf('thong tin') !== -1 : name === 'Nghị luận' ? folded.indexOf('nghi luan') !== -1 : folded.indexOf('thong tin') === -1 && folded.indexOf('nghi luan') === -1;
+          var bucket = folded.includes('thong tin') ? 'Thông tin' : folded.includes('nghi luan') ? 'Nghị luận' :
+            /tieng viet|tong hop|tac gia/.test(folded) ? 'Tiếng Việt & tổng hợp' : 'Thơ / Văn nghệ';
+          return name === bucket;
         });
         var correct = group.reduce(function (sum, g) { return sum + g.correct; }, 0);
         var total = group.reduce(function (sum, g) { return sum + g.total; }, 0);
         return { category: name, correct: correct, total: total, pct: total ? Math.round(correct / total * 1000) / 10 : 0 };
-      })
+      }).filter(item => item.total || item.category !== 'Tiếng Việt & tổng hợp')
     };
   }
 
@@ -397,6 +441,7 @@
     if (key === 'hsca_essay_rubric_v1') return Object.values(value).every(function (v) { return validObject(v) && Object.values(v).every(function (b) { return typeof b === 'boolean'; }); });
     if (key === 'hsca_essay_scores_v1') return Object.values(value).every(function (v) { return validObject(v) && typeof v.text === 'string' && Number.isFinite(v.score) && Number.isFinite(v.maxScore) && v.score >= 0 && v.score <= v.maxScore; });
     if (key === 'hsca_essay_revisions_v1') return Boolean(window.HSCA_ESSAY_REVISIONS && window.HSCA_ESSAY_REVISIONS.validateStore(value));
+    if (key === 'hsca_guided_v1') return Boolean(window.HSCA_TUTOR && window.HSCA_TUTOR.validate(value));
     if (key === 'hsca_reading_packs_v1') return Boolean(window.HSCA_READING_PACKS && window.HSCA_READING_PACKS.validateStore(value));
     if (key === 'hsca_study_plan_v1') return Object.entries(value).every(function (pair) {
       return /^B(?:0\d|[12]\d|3[01])$/.test(pair[0]) && validObject(pair[1]) && typeof pair[1].completed === 'boolean' && typeof pair[1].note === 'string';
@@ -660,7 +705,7 @@
     var html = '<section id="baseline-errors-section" class="baseline-errors-section" aria-labelledby="baseline-errors-heading">';
     html += '  <div class="error-log-head">';
     html += '    <div>';
-    html += '      <h2 id="baseline-errors-heading" class="widget-heading" style="margin:0 0 6px;">Giải mã chuyên sâu 5 câu sai bài Test đầu vào (' + escapeHtml(meta.scoreText || '15/20') + ' · ' + escapeHtml(meta.duration || '23:32') + ')</h2>';
+    html += '      <h2 id="baseline-errors-heading" class="widget-heading" style="margin:0 0 6px;">Bài mẫu · Phân tích 5 câu sai của Đề 01 (' + escapeHtml(meta.scoreText || '15/20') + ' · ' + escapeHtml(meta.duration || '23:32') + ')</h2>';
     html += '      <p class="module-source-line">' + escapeHtml(meta.summary || '') + (resolvedBaselineCount > 0 ? ' · Đã khắc phục trong Sổ lỗi sai: ' + resolvedBaselineCount + '/5 câu.' : '') + '</p>';
     html += '    </div>';
     html += '    <div class="test-actions">';
@@ -1074,7 +1119,7 @@
       var item = comp.genres[g];
       var gCls = item.pct >= 80 ? ' is-ok' : item.pct >= 70 ? '' : ' is-warn';
       html += '  <div class="genre-bar-item">';
-      html += '    <div class="progress-row"><strong>' + escapeHtml(item.category) + '</strong><span class="tabular">' + item.correct + '/' + item.total + ' câu (' + (item.total ? String(item.pct).replace('.', ',') + '%' : 'chưa có dữ liệu') + ')</span></div>';
+      html += '    <div class="progress-row"><strong>' + escapeHtml(item.category) + '</strong><span class="tabular">' + (item.total ? item.correct + '/' + item.total + ' câu (' + String(item.pct).replace('.', ',') + '%)' : 'Chưa có dữ liệu') + '</span></div>';
       html += '    <div class="progress-track"><div class="progress-fill' + gCls + '" style="width:' + Math.min(100, item.pct) + '%;"></div></div>';
       html += '  </div>';
     }

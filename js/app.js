@@ -118,11 +118,29 @@
 
   function getTestById(testId) {
     for (var i = 0; i < TESTS.length; i++) {
-      if (TESTS[i].id === testId) return TESTS[i];
+      if (TESTS[i].id === testId) {
+        return state.draft && state.draft.testId === testId ? versionForRecord(TESTS[i], state.draft) : TESTS[i];
+      }
     }
     var legacy = window.HSCA_LEGACY_TESTS || [];
     for (var j = 0; j < legacy.length; j++) if (legacy[j].id === testId) return legacy[j];
-    return TESTS[0] || null;
+    return null;
+  }
+
+  // Đề 02 trước đây dùng hình vẽ theo độ cao. Giữ cả hình và khóa chấm của lượt cũ.
+  function versionForRecord(test, record) {
+    if (!test || test.diagramVersion !== 2 || !record || record.diagramVersion === 2) return test;
+    var previous = window.HSCA_LEGACY_TESTS.find(t => t.id === 'spt-2025-legacy-10');
+    var oldImage = previous.passages[1].blocks.find(b => b.type === 'figure');
+    return { ...test, diagramVersion: 1, title: test.title + ' (hình cũ)',
+      questions: test.questions.map(q => q.id === 9 ? { ...previous.questions[6], id:9 } : q),
+      passages: test.passages.map(p => p.id !== 'nl2' ? p :
+        { ...p, blocks: p.blocks.map(b => b.type === 'figure' ? oldImage : b) })
+    };
+  }
+
+  function attemptTest(attempt) {
+    return versionForRecord(getTestById(attempt.testId), attempt);
   }
 
   // Storage helpers
@@ -215,6 +233,7 @@
     state.currentView = viewName;
     var isExam = viewName === 'exam';
     $('main-header').hidden = isExam;
+    $('view-tutor').hidden = viewName !== 'tutor';
     $('view-home').hidden = viewName !== 'home';
     $('view-exam').hidden = viewName !== 'exam';
     $('view-result').hidden = viewName !== 'result';
@@ -224,7 +243,7 @@
     if ($('view-radar')) $('view-radar').hidden = viewName !== 'radar';
     if ($('view-plan')) $('view-plan').hidden = viewName !== 'plan';
 
-    var activeTabKey = viewName === 'study-detail' ? 'study' : viewName;
+    var activeTabKey = viewName === 'study-detail' ? 'study' : (viewName === 'tutor' || viewName === 'result' ? 'home' : viewName);
     var tabs = document.querySelectorAll('.nav-tab');
     for (var i = 0; i < tabs.length; i++) {
       var navTarget = tabs[i].getAttribute('data-nav');
@@ -242,6 +261,7 @@
     if (viewName !== 'study-detail' && window.HSCA_STUDY && typeof window.HSCA_STUDY.stopPracticeTimer === 'function') {
       window.HSCA_STUDY.stopPracticeTimer();
     }
+    if (viewName === 'home') window.HSCA_BANK.alignMenu();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -249,106 +269,7 @@
   // HOME VIEW
   // =========================================================
   function renderHome() {
-    var container = $('test-list');
-    if (!container) return;
-
-    if (!TESTS.length) {
-      container.innerHTML = '<p class="empty-state">Chưa có dữ liệu đề thi trong <code>data/tests.js</code>.</p>';
-      return;
-    }
-
-    var html = '';
-    for (var i = 0; i < TESTS.length; i++) {
-      var test = TESTS[i];
-      var draft = getDraft(test.id);
-      var latest = getLatestAttemptForTest(test.id);
-      var selectedMode = state.selectedModeByTest[test.id] || test.defaultMode || 'reading';
-      var selectedMins = state.selectedMinutesByTest[test.id];
-      if (selectedMins === undefined) {
-        selectedMins = test.defaultMinutes;
-        state.selectedMinutesByTest[test.id] = selectedMins;
-      }
-
-      var answeredInDraft = draft && draft.answers ? Object.keys(draft.answers).length : 0;
-      var hasEssays = Array.isArray(test.essays) && test.essays.length >= 2;
-
-      html += '<article class="test-card" data-test-id="' + escapeHtml(test.id) + '">';
-      html += '  <div class="test-card-top">';
-      html += '    <div>';
-      html += '      <h3 class="test-card-title">' + escapeHtml(test.code + ': ' + test.title) + '</h3>';
-      html += '      <p class="test-card-sub">' + escapeHtml(test.subtitle) + '</p>';
-      if (test.sourceUrl) html += '      <a class="module-source-line" href="' + escapeHtml(test.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Xem PDF gốc của HCMUE</a>';
-      html += '    </div>';
-      html += '  </div>';
-
-      html += '  <ul class="test-meta-list">';
-      html += '    <li class="meta-chip">' + test.totalQuestions + ' câu trắc nghiệm</li>';
-      if (hasEssays) {
-        html += '    <li class="meta-chip">+ 2 câu Tự luận (200 &amp; 600 chữ)</li>';
-      }
-      for (var p = 0; p < test.passages.length; p++) {
-        var ps = test.passages[p];
-        html += '    <li class="meta-chip">' + escapeHtml(ps.category) + ' (Câu ' + ps.questionRange[0] + '–' + ps.questionRange[1] + ')</li>';
-      }
-      html += '  </ul>';
-
-      if (latest) {
-        var lvl = getDiagnosticLevel(latest.correctCount, latest.totalQuestions);
-        html += '  <div class="latest-attempt-bar">';
-        html += '    <div class="latest-stats">';
-        html += '      <span>Bài gần nhất: <strong>' + latest.correctCount + '/' + latest.totalQuestions + ' câu</strong></span>';
-        html += '      <span>Điểm: <strong>' + formatScore10(latest.correctCount, latest.totalQuestions) + '/10</strong></span>';
-        html += '      <span>Thời gian: <strong>' + formatDuration(latest.elapsedSeconds) + '</strong></span>';
-        if (latest.mode === 'full90') {
-          html += '      <span class="meta-chip">Chế độ Full 90\'</span>';
-        }
-        html += '      <span class="level-tag level-' + lvl.code + '">' + escapeHtml(lvl.label) + '</span>';
-        html += '    </div>';
-        html += '    <div class="test-actions">';
-        html += '      <button type="button" class="btn btn-outline btn-sm" data-action="review-latest" data-test-id="' + escapeHtml(test.id) + '">Xem lại bài làm gần nhất</button>';
-        html += '      <button type="button" class="btn btn-ghost btn-sm" data-action="restart-test" data-test-id="' + escapeHtml(test.id) + '">Làm lại từ đầu</button>';
-        html += '    </div>';
-        html += '  </div>';
-      }
-
-      if (hasEssays) {
-        html += '  <div class="exam-mode-selector" role="group" aria-label="Chọn chế độ thi">';
-        html += '    <span class="time-selector-label">Chế độ thi:</span>';
-        html += '    <button type="button" class="mode-pill' + (selectedMode === 'reading' ? ' is-active' : '') + '" data-action="pick-mode" data-test-id="' + escapeHtml(test.id) + '" data-mode="reading">Luyện nhanh Đọc hiểu (' + test.defaultMinutes + ' phút)</button>';
-        html += '    <button type="button" class="mode-pill' + (selectedMode === 'full90' ? ' is-active' : '') + '" data-action="pick-mode" data-test-id="' + escapeHtml(test.id) + '" data-mode="full90">Thi thử Full 90 phút (Chuẩn H-SCA)</button>';
-        html += '  </div>';
-      }
-
-      html += '  <div class="test-setup-row">';
-      if (selectedMode === 'full90' && hasEssays) {
-        html += '    <div class="full90-schedule-preview">Phân bổ khuyến nghị 90\': <strong>0–25\'</strong> Đọc hiểu → <strong>25–45\'</strong> Đoạn 200 chữ → <strong>45–85\'</strong> Bài 600 chữ → <strong>85–90\'</strong> Soát bài</div>';
-      } else {
-        html += '    <div class="time-selector" role="group" aria-label="Chọn thời gian làm bài">';
-        html += '      <span class="time-selector-label">Thời gian:</span>';
-        for (var t = 0; t < test.timeOptions.length; t++) {
-          var mins = test.timeOptions[t];
-          var label = mins === 0 ? 'Không giới hạn' : mins + ' phút';
-          var activeCls = selectedMins === mins ? ' is-active' : '';
-          html += '      <button type="button" class="time-pill' + activeCls + '" data-action="pick-time" data-test-id="' + escapeHtml(test.id) + '" data-minutes="' + mins + '">' + label + '</button>';
-        }
-        html += '    </div>';
-      }
-
-      html += '    <div class="test-actions">';
-      if (draft) {
-        var draftModeLabel = draft.mode === 'full90' ? 'Full 90\'' : 'Đọc hiểu';
-        html += '      <button type="button" class="btn btn-primary" data-action="resume-test" data-test-id="' + escapeHtml(test.id) + '">Tiếp tục ' + draftModeLabel + ' (' + answeredInDraft + '/' + test.totalQuestions + ')</button>';
-        html += '      <button type="button" class="btn btn-outline" data-action="restart-test" data-test-id="' + escapeHtml(test.id) + '">Làm lại từ đầu</button>';
-      } else {
-        html += '      <button type="button" class="btn btn-primary" data-action="start-test" data-test-id="' + escapeHtml(test.id) + '">' + (selectedMode === 'full90' ? 'Bắt đầu thi Full 90\'' : 'Bắt đầu làm bài') + '</button>';
-      }
-      html += '    </div>';
-      html += '  </div>';
-      html += '</article>';
-    }
-
-    if (getDraft('spt-2025-legacy-10')) html += '<article class="test-card"><h3>Tiếp tục Đề 02 bản cũ (10 câu)</h3><p>Bản nháp trước nâng cấp được giữ nguyên.</p><button type="button" class="btn btn-outline" data-action="resume-test" data-test-id="spt-2025-legacy-10">Tiếp tục bản nháp cũ</button></article>';
-    container.innerHTML = html;
+    window.HSCA_BANK.render({ state, getDraft, getHistory, formatDuration });
     renderHistoryPanel();
   }
 
@@ -389,22 +310,23 @@
   // =========================================================
   // EXAM LOGIC (SPLIT-SCREEN + FULL 90' MODE)
   // =========================================================
-  function startNewTest(testId, overrideMode) {
+  function startNewTest(testId, overrideMode, previousDraft) {
     var test = getTestById(testId);
     if (!test) return;
 
     var hasEssays = Array.isArray(test.essays) && test.essays.length >= 2;
-    var mode = overrideMode || state.selectedModeByTest[testId] || test.defaultMode || 'reading';
+    var settings = window.HSCA_BANK.settings(test, state, previousDraft);
+    var mode = overrideMode || settings.mode;
     if (mode === 'full90' && !hasEssays) mode = 'reading';
 
-    var mins = mode === 'full90' ? 90 : state.selectedMinutesByTest[testId];
-    if (mins === undefined) mins = test.defaultMinutes;
+    var mins = mode === 'full90' ? 90 : settings.mins;
 
     state.activeTestId = test.id;
     state.activePassageId = test.passages[0].id;
     state.draft = {
       testId: test.id,
       dataVersion: 2,
+      diagramVersion: test.diagramVersion,
       mode: mode,
       activePart: 'reading',
       durationSeconds: mins > 0 ? mins * 60 : 0,
@@ -431,6 +353,7 @@
     if (!draft.essays) draft.essays = {};
     state.activeTestId = test.id;
     state.draft = draft;
+    test = versionForRecord(test, draft);
     state.activePassageId = draft.activePassageId || test.passages[0].id;
     openExamView(test);
   }
@@ -1017,6 +940,7 @@
     }
 
     var attempt = {
+      diagramVersion: test.diagramVersion,
       attemptId: 'att_' + Date.now(),
       testId: test.id,
       testTitle: test.code + ': ' + test.title,
@@ -1090,9 +1014,10 @@
   }
 
   function renderResultView(attempt) {
-    var test = getTestById(attempt.testId);
+    var test = attemptTest(attempt);
     if (!test) return;
 
+    if (state.lastAttempt !== attempt) state.reviewFilter = 'all';
     state.lastAttempt = attempt;
     state.activeTestId = test.id;
 
@@ -1127,6 +1052,23 @@
       tbodyHtml += '</tr>';
     }
     $('res-breakdown-body').innerHTML = tbodyHtml;
+    var weakest = attempt.breakdown.slice().sort(function (a,b) {
+      return a.correct / a.total - b.correct / b.total;
+    })[0];
+    var focus = weakest && test.passages.find(p => p.category === weakest.category);
+    var missed = focus && test.questions.find(q => q.passageId === focus.id && attempt.answers[q.id] !== q.answer);
+    var next = $('result-next');
+    next.innerHTML = '';
+    if (test.diagramVersion === 1) {
+      next.innerHTML = '<p class="bank-help">Lượt này giữ cách chấm theo hình cũ minh họa độ cao. Bản mới đã đổi hình và đáp án câu 9 để khớp SPT 2025.</p>';
+    } else if (missed && TESTS.includes(test)) {
+      next.innerHTML = '<div class="next-step"><div><b>Ôn tiếp · ' + escapeHtml(window.HSCA_TUTOR.category(focus)) +
+        ' (' + weakest.correct + '/' + weakest.total + ')</b><p>Thử lại câu ' + missed.id +
+        (missed.skill ? ' về ' + escapeHtml(missed.skill.toLowerCase()) : '') +
+        ' trước khi xem lời giải.</p></div><button class="btn btn-outline btn-sm" id="next-guided">Học lại ngữ liệu này</button></div>';
+      var nextBtn = next.querySelector('button');
+      if (nextBtn) nextBtn.onclick = () => { window.HSCA_BANK.choose(test.id); window.HSCA_TUTOR.open(test, focus.id, missed.id); };
+    }
 
     // Filter counts
     var wrongCount = 0;
@@ -1233,10 +1175,7 @@
       }
       html += '  </div>';
 
-      html += '  <div class="review-explanation"><strong>Lời giải:</strong> ' + escapeHtml(q.explanation) + '</div>';
-      if (q.distractorNote) {
-        html += '  <div class="review-distractor"><strong>Phân tích phương án nhiễu &amp; bẫy:</strong> ' + escapeHtml(q.distractorNote) + '</div>';
-      }
+      html += window.HSCA_TUTOR.explanation(q, ps, userAns);
       html += '</article>';
     }
 
@@ -1382,7 +1321,7 @@
       var referencePrompt = slot.prompts.find(function (prompt) { return prompt.id === submitted.id; });
       activePrompt = {
         id: attemptEssayId(writing.attempt, submitted), source: writing.test.code + ' · ' + submitted.label,
-        prompt: submitted.prompt, referenceText: submitted.referenceText || (referencePrompt && referencePrompt.referenceText)
+        prompt: submitted.prompt, guidelines: submitted.guidelines, referenceText: submitted.referenceText || (referencePrompt && referencePrompt.referenceText)
       };
     }
     if (!activePrompt) return '';
@@ -1390,7 +1329,7 @@
     var savedText = Object.prototype.hasOwnProperty.call(drafts, activePrompt.id) ? drafts[activePrompt.id] :
       submitted && writing.attempt.essays ? (writing.attempt.essays[submitted.id] || '') : '';
     var wc = countWords(savedText);
-    var wcState = getEssayWordCountState(wc, slot.slotKey, submitted ? submitted.targetRange : slot.targetRange);
+    var wcState = getEssayWordCountState(wc, slot.slotKey, submitted ? submitted.targetRange : (activePrompt.targetRange || slot.targetRange));
     var timerObj = state.essayTimers[slot.slotKey];
     var checkedMap = rubricState[activePrompt.id] || {};
     var estScore = computeRubricScore(rubricDef, checkedMap);
@@ -1398,8 +1337,9 @@
     var html = '<article class="essay-card" data-slot-key="' + slot.slotKey + '" data-prompt-id="' + escapeHtml(activePrompt.id) + '">';
     html += '  <div class="essay-card-head">';
     html += '    <span class="passage-genre-tag">' + escapeHtml(submitted ? submitted.label + ' · ' + submitted.typeLabel : slot.badge) + '</span>';
-    if (submitted && submitted.targetRange) {
-      html += '    <span class="passage-range-tag">Mục tiêu của đề: ' + submitted.targetRange[0] + '–' + submitted.targetRange[1] + ' chữ</span>';
+    var specificRange = submitted ? submitted.targetRange : activePrompt.targetRange;
+    if (specificRange) {
+      html += '    <span class="passage-range-tag">Mục tiêu của đề: ' + specificRange[0] + '–' + specificRange[1] + ' chữ</span>';
     } else {
       html += '    <span class="passage-range-tag">Chuẩn xanh: ' + slot.targetRange[0] + '–' + slot.targetRange[1] + ' chữ · Cảnh báo: &lt;' + slot.warnBounds[0] + ' hoặc &gt;' + slot.warnBounds[1] + ' chữ</span>';
     }
@@ -1423,6 +1363,10 @@
     html += '  <p class="module-source-line">Nguồn đề: ' + escapeHtml(activePrompt.source) + '</p>';
     html += '  <p class="essay-prompt">' + escapeHtml(activePrompt.prompt) + '</p>';
     if (activePrompt.referenceText) html += '<details class="essay-outline-box" open><summary>Ngữ liệu tích hợp</summary><div class="essay-reference">' + escapeHtml(activePrompt.referenceText) + '</div></details>';
+    if (activePrompt.guidelines && activePrompt.guidelines.length) {
+      html += '<details class="guide-answer"><summary>Gợi ý triển khai đề này</summary><ol>' +
+        activePrompt.guidelines.map(line => '<li>' + escapeHtml(line) + '</li>').join('') + '</ol></details>';
+    }
     if (activePrompt.tips) {
       html += '  <p class="essay-tips-line"><strong>Gợi ý nhanh:</strong> ' + escapeHtml(activePrompt.tips) + '</p>';
     }
@@ -1896,7 +1840,7 @@
   }
 
   function openPassageModal(testId, passageId) {
-    var test = getTestById(testId);
+    var test = state.currentView === 'result' && state.lastAttempt && state.lastAttempt.testId === testId ? attemptTest(state.lastAttempt) : getTestById(testId);
     if (!test) return;
     var passage = null;
     for (var i = 0; i < test.passages.length; i++) {
@@ -1972,17 +1916,24 @@
 
       if (action === 'pick-time') {
         state.selectedMinutesByTest[testId] = parseInt(btn.getAttribute('data-minutes'), 10);
-        renderHome();
+        window.HSCA_BANK.render();
+        $('test-list').querySelector('.time-pill.is-active')?.focus({ preventScroll:true });
       } else if (action === 'pick-mode') {
         state.selectedModeByTest[testId] = btn.getAttribute('data-mode') || 'reading';
-        renderHome();
+        window.HSCA_BANK.render();
+        $('test-list').querySelector('.bank-mode[aria-pressed="true"]')?.focus({ preventScroll:true });
+      } else if (action === 'practice-writing') {
+        window.HSCA_BANK.startWriting(getTestById(testId), state);
+        renderEssayView();
+        switchView('essay');
       } else if (action === 'start-test') {
         startNewTest(testId);
       } else if (action === 'resume-test') {
         resumeTest(testId);
       } else if (action === 'restart-test') {
-        clearDraft(testId);
-        startNewTest(testId);
+        var previousDraft = getDraft(testId);
+        if (previousDraft && !window.confirm('Làm lại sẽ thay bản nháp của đề này, kể cả bài viết. Bạn muốn tiếp tục?')) return;
+        startNewTest(testId, null, previousDraft);
       } else if (action === 'review-latest') {
         var latest = getLatestAttemptForTest(testId);
         if (latest) renderResultView(latest);
@@ -2058,6 +2009,8 @@
     // Exam topbar & mobile tabs
     $('btn-exam-exit').addEventListener('click', function () {
       saveDraft();
+      state.draft = null;
+      window.HSCA_BANK.choose(state.activeTestId);
       renderHome();
       switchView('home');
     });
@@ -2265,7 +2218,7 @@
           if (revisions) revisions.seedSubmitted(id, text, attempt.submittedAt);
         });
         writeJson(STORAGE_KEYS.essayDrafts, drafts);
-        state.essayScenario = test.id.indexOf('spt-2025') === 0 ? 'scenarioB' : 'scenarioA';
+        state.essayScenario = /xã hội/i.test(test.essays[0].typeLabel) ? 'scenarioB' : 'scenarioA';
         state.essaySubtab = 'studio';
         state.writingAttempt = { test: test, attempt: attempt };
         renderEssayView();
@@ -2280,8 +2233,9 @@
 
     $('btn-result-retry').addEventListener('click', function () {
       if (state.activeTestId) {
+        if (getDraft(state.activeTestId) && !window.confirm('Làm lại sẽ thay bản nháp hiện tại. Bạn muốn tiếp tục?')) return;
         clearDraft(state.activeTestId);
-        startNewTest(state.activeTestId);
+        startNewTest(state.activeTestId, state.lastAttempt && state.lastAttempt.mode);
       }
     });
 
@@ -2290,7 +2244,7 @@
       if (!pill) return;
       state.reviewFilter = pill.getAttribute('data-filter');
       updateFilterButtons();
-      var test = getTestById(state.lastAttempt.testId);
+      var test = attemptTest(state.lastAttempt);
       if (test && state.lastAttempt) {
         renderReviewQuestions(test, state.lastAttempt);
       }
@@ -2330,7 +2284,8 @@
       var wc = countWords(text);
       var writing = state.writingAttempt;
       var submitted = writing && writing.test.essays[slotKey === 'c1' ? 0 : 1];
-      var wcState = getEssayWordCountState(wc, slotKey, submitted && submitted.targetRange);
+      var related = submitted || TESTS.flatMap(t => t.essays || []).find(x => x.id === essayId);
+      var wcState = getEssayWordCountState(wc, slotKey, related && related.targetRange);
       var wcVal = $('wc-val-' + essayId);
       var wcStatus = $('wc-status-' + essayId);
       var ccVal = $('cc-val-' + essayId);
@@ -2549,16 +2504,12 @@
     if (!history.length) {
       return {
         isBaseline: true,
-        sourceLabel: 'Hồ sơ chẩn đoán đầu vào (tham chiếu Test đầu vào H-SCA)',
-        genres: [
-          { category: 'Văn bản thông tin', correct: 5, total: 5, pct: 100 },
-          { category: 'Văn bản nghị luận xã hội', correct: 5, total: 7, pct: 71.4 },
-          { category: 'Văn bản nghệ thuật - Thơ', correct: 5, total: 8, pct: 62.5 }
-        ]
+        sourceLabel: 'Gợi ý bắt đầu. Nộp một đề để nhận gợi ý theo kết quả của bạn.',
+        genres: []
       };
     }
 
-    var map = {};
+    var map = Object.create(null);
     for (var i = 0; i < history.length; i++) {
       var att = history[i];
       var rows = att.breakdown || [];
@@ -2595,11 +2546,13 @@
       clearDraft(testId);
       startNewTest(testId, mode);
     },
+    passageHtml: buildPassageBlocksHtml,
     prepareTest: function (testId, mode) {
+      window.HSCA_BANK.choose(testId);
       state.selectedModeByTest[testId] = mode;
       renderHome();
       switchView('home');
-      var card = document.querySelector('[data-test-id="' + testId + '"]');
+      var card = document.querySelector('article[data-test-id="' + testId + '"]');
       if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
     },
     openWriting: function (scenario) {
@@ -2673,12 +2626,17 @@
 
     migrateLegacyData();
     bindEvents();
+    window.HSCA_BANK.openLink();
     renderHome();
     if (window.location && window.location.hash === '#phong-viet') {
       window.HSCA_APP.openEssaySubtab('studio');
     } else {
       switchView('home');
+      if (/^#de-(0[1-8]|goc)$/.test(window.location?.hash)) $('test-list-heading').scrollIntoView({block:'start'});
     }
+    window.addEventListener('hashchange', function () {
+      if (state.currentView !== 'exam') window.HSCA_BANK.openLink();
+    });
   }
 
   init();

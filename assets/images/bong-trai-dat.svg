@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 348" role="img" aria-labelledby="t d">
+<title id="t">Đĩa Mặt Trăng và các vùng bóng Trái Đất</title>
+<desc id="d">Vị trí I nằm trong vùng nửa tối, II ở ranh giới và III ở trong vùng bóng tối.</desc>
+<defs>
+  <radialGradient id="moon" cx=".35" cy=".28" r=".8"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#f7d591"/></radialGradient>
+  <g id="disc"><circle r="31" fill="url(#moon)" stroke="#b1752b" stroke-width="1.5"/><path d="M-19-10a8 8 0 1 1 1 0M10 16a5 5 0 1 1 1 0M-11 18a4 4 0 1 1 1 0" fill="#be8943" opacity=".2"/></g>
+</defs>
+<rect width="720" height="348" rx="16" fill="#eef4fc"/>
+<circle cx="223" cy="174" r="161" fill="#90afd4"/><circle cx="223" cy="174" r="86" fill="#193963"/>
+<use href="#disc" x="102" y="174"/><use href="#disc" x="309" y="174"/><use href="#disc" x="223" y="174"/>
+<circle cx="223" cy="174" r="86" fill="none" stroke="#42689a" stroke-width="2.5" stroke-dasharray="5 4"/>
+<g font-family="Arial,sans-serif" font-weight="bold" font-size="23" fill="#173156">
+<text x="102" y="129" text-anchor="middle">I</text><text x="320" y="129" text-anchor="middle">II</text><text x="223" y="129" fill="white" text-anchor="middle">III</text>
+<circle cx="447" cy="112" r="12" fill="#90afd4"/><text x="475" y="120">Vùng nửa tối</text>
+<circle cx="447" cy="174" r="12" fill="#193963"/><text x="475" y="182">Vùng bóng tối</text>
+<circle cx="447" cy="236" r="12" fill="url(#moon)" stroke="#b1752b"/><text x="475" y="244">Đĩa Mặt Trăng</text>
+</g></svg>

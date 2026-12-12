@@ -52,17 +52,17 @@
     var html = '<article class="baseline-error-card reading-pack-question" data-micro-question="' + escape(question.id) + '"><h4>Câu ' + number + '</h4><p>' + escape(question.prompt) + '</p><div class="reading-pack-options" role="group" aria-label="Phương án câu ' + number + '">';
     letters.forEach(function (letter) {
       var selected = chosen === letter;
-      var result = checked && letter === question.answer ? ' is-correct' : checked && selected ? ' is-wrong' : '';
+      var result = checked && selected ? (letter === question.answer ? ' is-correct' : ' is-wrong') : '';
       html += '<button type="button" class="btn btn-outline reading-pack-option' + result + '" data-micro-action="pick" data-option="' + letter + '" aria-pressed="' + selected + '"' +
         (checked ? ' disabled' : '') + '><strong>' + letter + '.</strong> ' + escape(question.options[letter]) + '</button>';
     });
     html += '</div>';
     if (!checked) return html + '<button type="button" class="btn btn-primary btn-sm" data-micro-action="grade"' + (chosen ? '' : ' disabled') + '>Kiểm tra câu ' + number + '</button></article>';
-    html += '<div class="reading-pack-feedback" role="status"><p><strong>' + (chosen === question.answer ? 'Đúng.' : 'Chưa đúng.') + ' Đáp án ' + question.answer + '.</strong> ' + escape(question.explanation) + '</p>' +
+    html += '<div class="reading-pack-feedback" role="status"><p><strong>' + (chosen === question.answer ? 'Đúng.' : 'Chưa đúng.') + '</strong></p><details><summary>Xem lời giải</summary><p>Đáp án ' + question.answer + '. ' + escape(question.explanation) + '</p>' +
       '<p><strong>Căn cứ:</strong> ' + escape(question.evidence) + '</p><details><summary>Vì sao các phương án khác sai?</summary><ul>' +
       letters.filter(function (letter) { return letter !== question.answer; }).map(function (letter) {
         return '<li><strong>' + letter + '.</strong> ' + escape(question.distractors[letter]) + '</li>';
-      }).join('') + '</ul></details></div>';
+      }) .join('') + '</ul></details></details></div>';
     return html + '</article>';
   }
 
@@ -159,6 +159,7 @@
 
   window.HSCA_READING_PACKS = {
     render: render, validateStore: validateStore,
+    results: function () { return (readStore() || stored).sets; },
     hasSeenQuestion: function (id) { return Boolean((readStore() || stored).seen[id]); }
   };
 })();

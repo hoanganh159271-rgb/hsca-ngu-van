@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-labelledby="t d">
+<title id="t">Những vật thể nhân tạo quanh Trái Đất</title><desc id="d">Nhiều chấm nhỏ bao quanh Trái Đất. Theo ngữ liệu có hơn 16.000 vật thể nhân tạo trên quỹ đạo gần Trái Đất, gồm 3.000 vệ tinh đang hoặc không hoạt động và hơn 12.000 tầng động cơ, khối và mảnh vụn tên lửa đẩy.</desc>
+<defs><radialGradient id="sea" cx=".28" cy=".25" r=".8"><stop stop-color="#5db7dc"/><stop offset="1" stop-color="#2055a1"/></radialGradient>
+<pattern id="dots" width="35" height="30" patternUnits="userSpaceOnUse"><g fill="#e2edff"><circle cx="5" cy="7" r="1.6"/><circle cx="18" cy="16" r="2"/><circle cx="24" cy="4" r="1.4"/><circle cx="31" cy="22" r="1.8"/><circle cx="8" cy="26" r="1.2"/></g></pattern></defs>
+<rect width="720" height="320" rx="18" fill="#112b50"/>
+<circle cx="157" cy="160" r="138" fill="url(#dots)"/><circle cx="157" cy="160" r="113" fill="url(#dots)" transform="rotate(23 157 160)"/>
+<circle cx="157" cy="160" r="76" fill="url(#sea)"/><path d="M88 140q16-45 68-51l21 17-18 14-4 15-23 3 3 20-18 14-22-9zm42 36 25-14 26 4 15 20-24 9-10 32-17-20-8-14zm65-76 19 21-8 11-21-5z" fill="#7dd4b7"/>
+<g font-family="Arial,sans-serif" fill="white" font-size="20"><text x="315" y="52">Trên quỹ đạo gần Trái Đất</text>
+<text x="315" y="94" font-weight="bold" font-size="29" fill="#ffdb91">Hơn 16.000 vật thể</text>
+<text x="315" y="122">có nguồn gốc nhân tạo</text><path d="M315 144H674" stroke="#47648c"/>
+<text x="315" y="179" font-weight="bold">3.000 vệ tinh</text><text x="315" y="205">đang hoặc không hoạt động</text>
+<text x="315" y="244" font-weight="bold">Hơn 12.000 tầng động cơ,</text><text x="315" y="271">khối và mảnh vụn tên lửa đẩy</text>
+</g></svg>

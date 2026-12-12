@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 344" role="img" aria-labelledby="t d">
+<title id="t">Nước chảy mặt thu được sau mười phút</title><desc id="d">Khay A thu 2 lít, B thu 5 lít, C thu 8 lít.</desc>
+<rect width="740" height="344" rx="16" fill="#f0f6fa"/>
+<g font-family="Arial,sans-serif" font-size="22" fill="#183652">
+<text x="33" y="44" font-weight="bold" font-size="24">Nước chảy mặt thu được (lít)</text>
+<path d="M136 65V282H676M244 65V282M352 65V282M460 65V282M568 65V282M676 65V282" fill="none" stroke="#c2d3de" stroke-width="2"/>
+<g text-anchor="middle"><text x="136" y="314">0</text><text x="244" y="314">2</text><text x="352" y="314">4</text><text x="460" y="314">6</text><text x="568" y="314">8</text><text x="676" y="314">10</text></g>
+<g fill="#1f6996"><rect x="136" y="83" width="108" height="40" rx="4"/><rect x="136" y="152" width="270" height="40" rx="4"/><rect x="136" y="221" width="432" height="40" rx="4"/></g>
+<text x="34" y="111">Khay A</text><text x="34" y="180">Khay B</text><text x="34" y="249">Khay C</text>
+<g font-weight="bold"><text x="256" y="111">2</text><text x="418" y="180">5</text><text x="580" y="249">8</text></g></g></svg>

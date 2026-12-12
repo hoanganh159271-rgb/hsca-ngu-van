@@ -15,7 +15,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=4">
+  <link rel="stylesheet" href="./css/style.css?v=5">
+  <link rel="stylesheet" href="./css/library.css?v=1">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -28,19 +29,11 @@
         </a>
 
         <nav class="main-nav" aria-label="Điều hướng chính">
-          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home">
-            Phòng thi thử H-SCA
-          </button>
-          <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study">
-            Chuyên đề Đọc hiểu
-          </button>
-          <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay">
-            Phòng viết Tự luận
-          </button>
-          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar">
-            Bản đồ năng lực &amp; Sổ lỗi sai
-          </button>
-          <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan">Lộ trình 10 tuần</button>
+          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home" aria-label="Phòng thi thử H-SCA"><span class="nav-label">Phòng thi thử H-SCA</span><span class="short-label" aria-hidden="true">Thi thử</span></button>
+          <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study" aria-label="Chuyên đề Đọc hiểu"><span class="nav-label">Chuyên đề Đọc hiểu</span><span class="short-label" aria-hidden="true">Đọc hiểu</span></button>
+          <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay" aria-label="Phòng viết Tự luận"><span class="nav-label">Phòng viết Tự luận</span><span class="short-label" aria-hidden="true">Viết</span></button>
+          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar" aria-label="Bản đồ năng lực &amp; Sổ lỗi sai"><span class="nav-label">Bản đồ năng lực &amp; Sổ lỗi sai</span><span class="short-label" aria-hidden="true">Sổ lỗi</span></button>
+          <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan" aria-label="Lộ trình 10 tuần"><span class="nav-label">Lộ trình 10 tuần</span><span class="short-label" aria-hidden="true">Lộ trình</span></button>
         </nav>
 
         <div class="header-actions">
@@ -55,25 +48,45 @@
     <!-- VIEW 1: TRANG CHỦ -->
     <main id="view-home" class="view view-home">
       <div class="wrap home-container">
-        <section class="home-intro" aria-labelledby="home-title">
-          <h1 id="home-title" class="home-title">Luyện thi Đánh giá năng lực chuyên biệt Ngữ văn (HSCA)</h1>
-          <p class="home-lead">
-            Mô phỏng giao diện phòng thi máy tính Đại học Sư phạm TP.HCM: đọc hiểu 3 ngữ liệu độc lập với 20 câu trắc nghiệm, công cụ tô sáng văn bản, phóng to sơ đồ và chẩn đoán điểm xuất phát theo thể loại.
-          </p>
-          <div class="home-quick-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-home-today-review">Ôn hôm nay</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-home-baseline-errors">
-              Giải thích 5 câu sai đầu vào (15/20)
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-home-essay-library">
-              Kho Dàn ý &amp; Bài mẫu (Trung tâm + Drive)
-            </button>
+        <section class="home-intro study-cover" aria-labelledby="home-title">
+          <div>
+            <p class="cover-kicker">NGỮ VĂN &nbsp; / &nbsp; H-SCA</p>
+            <h1 id="home-title" class="home-title">Phòng thi thử</h1>
+            <p class="home-lead">Chọn một ngữ liệu để học từng câu, hoặc bấm giờ làm trọn đề.</p>
+            <div class="home-quick-actions">
+              <button type="button" class="btn btn-sm" id="btn-home-today-review">Ôn hôm nay</button>
+              <button type="button" class="btn btn-sm" id="btn-home-baseline-errors">5 lỗi thường gặp</button>
+              <button type="button" class="btn btn-sm" id="btn-home-essay-library">Dàn ý &amp; bài mẫu</button>
+            </div>
           </div>
+          <svg class="cover-art" viewBox="0 0 335 174" aria-hidden="true" fill="none">
+            <circle cx="180" cy="82" r="75" fill="#ffffff" opacity=".06"/>
+            <circle cx="247" cy="34" r="20" fill="#ffda86"/>
+            <g stroke="#bbd8fa" stroke-linecap="round" stroke-width="1.6">
+              <path d="M70 36h14m-7-7v14m199 53h14m-7-7v14M118 14v10m-5-5h10"/>
+              <path d="M39 121q63-8 121 37 44-39 142-39l-25-43-114 21L61 74Z" fill="#1e4a82"/>
+              <path d="M55 113q56-7 105 39 38-36 128-40l-21-42-100 24-90-25Z" fill="#83bbdd"/>
+              <path d="M160 145q-39-40-98-40l24-56q57 2 79 36l82-29 33 46q-65-4-120 43Z" fill="#fff5dd" stroke="#fff5dd"/>
+              <path d="M160 145q4-61 60-107l21 51q-47 8-81 56Z" fill="#e1ecfa" stroke="#fff"/>
+              <path d="M96 66q30 3 51 22m-56-9q30 3 51 22m-56-9q30 3 51 22" stroke="#b49263"/>
+              <path d="M161 141q-2-66 18-94l17 26q-27 30-35 68Z" fill="#b6ddfd"/>
+              <path d="M172 120q20-43 63-59" stroke="#416da2"/>
+            </g>
+          </svg>
         </section>
 
         <section class="section-block" aria-labelledby="test-list-heading">
-          <div class="section-head">
-            <h2 id="test-list-heading" class="section-title">Danh sách đề luyện tập</h2>
+          <div class="bank-head">
+            <h2 id="test-list-heading" class="section-title">Kho đề Ngữ văn</h2>
+            <div id="bank-switch" class="bank-switch" role="group" aria-label="Chọn kho đề">
+              <button type="button" id="local-exams" aria-pressed="true">Làm trên web</button>
+              <button type="button" id="school-exams" aria-pressed="false">Đề do trường công bố</button>
+            </div>
+          </div>
+          <div id="official-papers" hidden></div>
+          <div id="bank-search" class="bank-search">
+            <input type="search" id="exam-query" placeholder="Tìm đề, thể loại, chủ đề…" aria-label="Tìm kiếm đề thi">
+            <div id="exam-chips" class="filter-pills" role="group" aria-label="Lọc đề"></div>
           </div>
           <div id="test-list" class="test-grid"></div>
         </section>
@@ -87,6 +100,10 @@
         </section>
       </div>
     </main>
+
+    <section class="view" id="view-tutor" aria-label="Học từng câu" hidden>
+      <div class="wrap tutor-page" id="tutor-root"></div>
+    </section>
 
     <!-- VIEW 2: PHÒNG THI SPLIT-SCREEN -->
     <section id="view-exam" class="view view-exam" hidden aria-label="Phòng thi Đọc hiểu HSCA">
@@ -244,6 +261,7 @@
           </div>
         </section>
 
+        <div id="result-next"></div>
         <section class="section-block" id="res-writing-section" aria-labelledby="res-writing-heading" hidden>
           <h2 class="section-title" id="res-writing-heading">Tự luận · Điểm tham khảo theo bản đã nộp</h2>
           <div id="res-writing-summary" class="revision-grid"></div>
@@ -360,10 +378,11 @@
     </div>
   </div>
 
-  <script src="./data/tests.js?v=3"></script>
-  <script src="./data/fresh-exams.js"></script>
+  <script src="./data/tests.js?v=4"></script>
+  <script src="./data/extra-exams.js"></script>
+  <script src="./data/fresh-exams.js?v=2"></script>
   <script src="./data/essay-rubrics.js"></script>
-  <script src="./data/reading-modules.js"></script>
+  <script src="./data/reading-modules.js?v=2"></script>
   <script src="./data/essay-library.js"></script>
   <script src="./data/micro-practice.js"></script>
   <script src="./data/write-revision-examples.js"></script>
@@ -371,10 +390,12 @@
   <script src="./js/gemini-config.js"></script>
   <script src="./js/essay-revisions.js"></script>
   <script src="./js/essay-coach.js?v=4"></script>
-  <script src="./js/reading-packs.js"></script>
-  <script src="./js/app.js?v=3"></script>
-  <script src="./js/study.js?v=2"></script>
-  <script src="./js/analytics.js?v=2"></script>
+  <script src="./js/reading-packs.js?v=2"></script>
+  <script src="./js/tutor.js"></script>
+  <script src="./js/bank.js"></script>
+  <script src="./js/app.js?v=5"></script>
+  <script src="./js/study.js?v=3"></script>
+  <script src="./js/analytics.js?v=3"></script>
   <script src="./js/study-plan.js"></script>
 </body>
 </html>

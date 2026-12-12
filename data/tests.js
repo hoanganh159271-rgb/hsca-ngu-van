@@ -499,6 +499,7 @@ window.HSCA_TESTS = [
   },
   {
     "id": "spt-2025-chinh-thuc",
+    "diagramVersion": 2,
     "code": "Đề 02",
     "title": "Đề chuẩn hóa theo SPT 2025 – Đọc hiểu 20 câu",
     "subtitle": "Bản luyện tập mở rộng: AI (1–7), rác vũ trụ (8–14), truyện hiện đại (15–20). Các câu bổ sung được biên soạn cho hệ thống; không phải bản đề chính thức nguyên vẹn.",
@@ -556,9 +557,9 @@ window.HSCA_TESTS = [
           },
           {
             "type": "figure",
-            "src": "./assets/images/spt-2025-rac-vu-tru.svg",
-            "alt": "Sơ đồ trực quan hóa rác vũ trụ trên quỹ đạo gần Trái Đất ở các tầng độ cao dưới 600 km và từ 800 km trở lên",
-            "caption": "Hình minh họa rác vũ trụ ở các tầng độ cao quỹ đạo gần Trái Đất (600 km và 800 km)."
+            "src": "./assets/images/vi-tri-vat-the.svg",
+            "alt": "Nhiều chấm bao quanh Trái Đất. Trên quỹ đạo gần Trái Đất có hơn 16.000 vật thể nhân tạo, trong đó có 3.000 vệ tinh và hơn 12.000 tầng động cơ, khối và mảnh vụn tên lửa đẩy.",
+            "caption": "Hình dựng lại từ số liệu trong ngữ liệu. Các chấm chỉ mang tính minh họa, không theo tỉ lệ. Đây là số liệu lịch sử."
           },
           {
             "type": "paragraph",
@@ -573,7 +574,7 @@ window.HSCA_TESTS = [
             "text": "Hãng tin Ruvr cho rằng, đến thời điểm này, phương tiện vạn năng đối phó với rác thải không gian vẫn chưa ra đời. Điều an ủi duy nhất là, theo các nhà khoa học, xác suất thống kê mảnh vụn rơi xuống Trái Đất hoặc va chạm thiết bị vũ trụ rất không đáng kể. Với đà gia tăng hoạt động trong vũ trụ hiện nay của con người, khả năng rác vũ trụ rơi xuống Trái Đất ngày càng nhiều là điều không tránh khỏi."
           }
         ],
-        "source": "(Then Almanach - Những nền văn minh thế giới, NXB Hồng Đức, 2018)"
+        "source": "(Theo Almanach – Những nền văn minh thế giới, NXB Hồng Đức, 2018)"
       },
       {
         "id": "nl3",
@@ -610,6 +611,8 @@ window.HSCA_TESTS = [
     "questions": [
       {
         "id": 1,
+        "skill": "Thao tác lập luận",
+        "evidence": [3],
         "passageId": "nl1",
         "prompt": "Những thao tác nghị luận chính nào sau đây được sử dụng trong đoạn (3)?",
         "options": {
@@ -624,6 +627,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 2,
+        "skill": "Cách triển khai",
+        "evidence": [1, 2, 3],
         "passageId": "nl1",
         "prompt": "Vấn đề nghị luận trong văn bản được triển khai theo trình tự nào sau đây?",
         "options": {
@@ -638,6 +643,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 3,
+        "skill": "Nghĩa trong ngữ cảnh",
+        "evidence": [2],
         "passageId": "nl1",
         "prompt": "Trong đoạn (2), cụm từ “các phần thưởng truyền thống” chỉ điều gì sau đây?",
         "options": {
@@ -652,6 +659,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 4,
+        "skill": "Tra cứu",
+        "evidence": [1],
         "passageId": "nl1",
         "prompt": "Khả năng nào sau đây của AI giúp mở rộng và tổ chức thế giới kĩ thuật số?",
         "options": {
@@ -666,6 +675,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 5,
+        "skill": "Vai trò dẫn chứng",
+        "evidence": [3],
         "passageId": "nl1",
         "prompt": "Trong đoạn (3), thông tin “các năng lực của AI và các giao thức của con người để kiểm tra kết quả của AI cũng sẽ tiến hoá” hỗ trợ làm rõ mục đích nào sau đây?",
         "options": {
@@ -680,6 +691,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 6,
+        "skill": "Mục đích viết",
+        "evidence": [1, 2, 3],
         "passageId": "nl1",
         "prompt": "Mục đích viết xuyên suốt của văn bản về AI là gì?",
         "options": {
@@ -694,6 +707,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 7,
+        "skill": "Phép liên kết",
+        "evidence": [1, 2],
         "passageId": "nl1",
         "prompt": "Từ “Tuy nhiên” ở đầu đoạn (2) có vai trò liên kết nào?",
         "options": {
@@ -708,6 +723,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 8,
+        "skill": "Luận đề",
+        "evidence": [4, 5],
         "passageId": "nl2",
         "prompt": "Nhận định nào sau đây phù hợp với quan điểm của tác giả trong văn bản?",
         "options": {
@@ -730,12 +747,16 @@ window.HSCA_TESTS = [
           "C": "Hình dạng và độ cao của rác vũ trụ",
           "D": "Đường bay và hướng bay của rác vũ trụ"
         },
-        "answer": "C",
-        "explanation": "Sơ đồ minh họa đặt cạnh đoạn 2 thể hiện hình dạng các loại mảnh vụn/vệ tinh/tầng tên lửa phân bố theo các mốc độ cao quỹ đạo 600 km và 800 km.",
-        "distractorNote": "A: Số lượng nằm trong phần chữ; hình không cung cấp tổng số đáng tin cậy. B: Hình mô tả vị trí theo độ cao, không tái hiện đầy đủ quá trình hình thành. D: Không có dữ liệu đường bay và vectơ hướng bay của từng vật thể."
+        "answer": "A",
+        "skill": "Đọc sơ đồ",
+        "evidence": [1, 2],
+        "explanation": "Vị trí các chấm quanh Trái Đất cho biết khu vực phân bố. Mật độ chấm và phần số liệu cho thấy quy mô. Cách đọc này khớp câu 7, mã đề 123 SPT 2025. Hình trong bản luyện được vẽ lại từ ngữ liệu.",
+        "distractorNote": "B: Không có chuỗi hình chỉ các giai đoạn hình thành hoặc tiêu hủy. C: Các chấm quy ước không mô tả hình dạng thật, hình cũng không có thang đo độ cao. D: Không có mũi tên hay quỹ tích chuyển động của từng vật thể."
       },
       {
         "id": 10,
+        "skill": "Cách triển khai",
+        "evidence": [1, 3, 4, 5],
         "passageId": "nl2",
         "prompt": "Phương án nào sau đây nêu đúng trật tự tổ chức thông tin trong văn bản?",
         "options": {
@@ -750,6 +771,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 11,
+        "skill": "Vai trò dẫn chứng",
+        "evidence": [1],
         "passageId": "nl2",
         "prompt": "Các số liệu 16.000, 3.000, 12.000, 1–10 cm, 200.000–600.000 có tác dụng làm rõ thông tin nào?",
         "options": {
@@ -764,6 +787,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 12,
+        "skill": "Tra cứu",
+        "evidence": [3, 5],
         "passageId": "nl2",
         "prompt": "Rác vũ trụ trên quỹ đạo gần Trái Đất có thể gây ra những nguy cơ nào sau đây?",
         "options": {
@@ -778,6 +803,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 13,
+        "skill": "Tra cứu",
+        "evidence": [4],
         "passageId": "nl2",
         "prompt": "Theo văn bản, phương án dùng lưới xử lí rác vũ trụ diễn ra theo trình tự nào?",
         "options": {
@@ -792,6 +819,8 @@ window.HSCA_TESTS = [
       },
       {
         "id": 14,
+        "skill": "Phạm vi kết luận",
+        "evidence": [1, 4],
         "passageId": "nl2",
         "prompt": "Nhận xét nào đúng về mức độ chắc chắn của thông tin trong văn bản rác vũ trụ?",
         "options": {
@@ -1503,7 +1532,7 @@ window.HSCA_LEGACY_TESTS = [
             "text": "Hãng tin Ruvr cho rằng, đến thời điểm này, phương tiện vạn năng đối phó với rác thải không gian vẫn chưa ra đời. Điều an ủi duy nhất là, theo các nhà khoa học, xác suất thống kê mảnh vụn rơi xuống Trái Đất hoặc va chạm thiết bị vũ trụ rất không đáng kể. Với đà gia tăng hoạt động trong vũ trụ hiện nay của con người, khả năng rác vũ trụ rơi xuống Trái Đất ngày càng nhiều là điều không tránh khỏi."
           }
         ],
-        "source": "(Then Almanach - Những nền văn minh thế giới, NXB Hồng Đức, 2018)"
+        "source": "(Theo Almanach – Những nền văn minh thế giới, NXB Hồng Đức, 2018)"
       }
     ],
     "questions": [

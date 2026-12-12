@@ -6,7 +6,8 @@
     information: 'Văn bản thông tin',
     argument: 'Văn bản nghị luận xã hội',
     poetry: 'Văn bản nghệ thuật - Thơ',
-    prose: 'Văn bản nghệ thuật - Truyện'
+    prose: 'Văn bản nghệ thuật - Truyện',
+    drama: 'Văn bản nghệ thuật - Kịch'
   };
   const source = '(Ngữ liệu tự biên soạn cho đề mô phỏng H-SCA.)';
   const rubricC1 = [
@@ -55,7 +56,8 @@
         instruction: 'Đọc văn bản và chọn một phương án đúng cho mỗi câu từ ' + first + ' đến ' + last + '.',
         title: section.title,
         blocks: section.text.map((part) => section.genre === 'poetry' ?
-          { type: 'stanza', lines: part } : { type: 'paragraph', text: part }),
+          { type: 'stanza', lines: part } : { type: 'paragraph', text: part }).concat(section.figure || []),
+        references: section.references || [],
         source: section.source || source
       };
     });
@@ -518,5 +520,19 @@
     }
   ]);
 
-  window.HSCA_TESTS.push(exam04, exam05);
+  const practice = (window.HSCA_EXTRA_EXAMS || []).map(spec =>
+    mock(spec.code, 'Đề mô phỏng H-SCA · ' + spec.title, spec.sections, spec.essays));
+  window.HSCA_TESTS.push(exam04, exam05, ...practice);
+
+  // Cùng một đề có thể luyện viết độc lập hoặc sửa bản đã nộp, mỗi bản có khóa riêng.
+  for (const test of [exam04, exam05, ...practice]) {
+    const scenario = /xã hội/i.test(test.essays[0].typeLabel) ? 'scenarioB' : 'scenarioA';
+    const slots = window.HSCA_ESSAY_SCENARIOS[scenario].slots;
+    test.essays.forEach((essay, index) => {
+      slots[index ? 'c2' : 'c1'].prompts.push({
+        ...essay, label: test.code + ' · ' + test.passages[2].title,
+        source: test.code + ' · Đề luyện tự biên soạn'
+      });
+    });
+  }
 })();

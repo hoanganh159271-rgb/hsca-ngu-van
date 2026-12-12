@@ -741,7 +741,7 @@ window.HSCA_READING_MODULES = [
         "summary": "Văn bản thông tin hiện đại thường kết hợp yếu tố miêu tả, tự sự hoặc nghị luận.",
         "bullets": [
           "Chức năng cốt lõi vẫn là cung cấp tri thức xác thực về sự vật, hiện tượng tự nhiên/văn hóa/xã hội.",
-          "Các yếu tố tự sự, miêu tả hoặc biểu cảm được lồng vào để tăng sức hấp dẫn (vd: phóng sự lễ hội Chợ tình Khau Vai) nhưng vẫn dựa trên cứ liệu địa danh, thời gian xác thực."
+          "Các yếu tố tự sự, miêu tả hoặc biểu cảm được lồng vào để tăng sức hấp dẫn (vd: phóng sự lễ hội Chợ tình Khâu Vai) nhưng vẫn dựa trên cứ liệu địa danh, thời gian xác thực."
         ]
       }
     ],
@@ -789,18 +789,24 @@ window.HSCA_READING_MODULES = [
       }
     ],
     "practice": {
-      "title": "Thực hành Đọc hiểu Văn bản Thông tin (PEDA B20: Chợ tình Khau Vai)",
+      "title": "Thực hành Đọc hiểu Văn bản Thông tin (PEDA B20: Chợ tình Khâu Vai)",
       "targetMinutes": 6,
       "passages": [
         {
           "id": "cd3-p1",
-          "title": "CHỢ TÌNH KHAU VAI — Văn bản Thông tin tổng hợp",
-          "source": "PEDA Buổi 20 — Bài tập thực hành 10 VBTT",
+          "title": "CHỢ TÌNH KHÂU VAI — Văn bản thông tin tổng hợp",
+          "source": "Theo ngữ liệu PEDA B20, có biên tập. Địa danh ở đoạn 1 theo thời điểm của ngữ liệu. Năm 2026, lễ hội tại xã Khâu Vai, tỉnh Tuyên Quang diễn ra ngày 26–27 tháng 3 âm lịch.",
           "paragraphs": [
-            "(1) Chợ tình Khau Vai thuộc xã Khau Vai, huyện Mèo Vạc, tỉnh Hà Giang. Đây là một phiên chợ tình độc đáo của Việt Nam nói riêng và thế giới nói chung.",
-            "(2) Mới 3 giờ chiều ngày 26/3 (âm lịch), phiên chợ Khau Vai nằm trong làng người Nùng, trong một thung lũng khá rộng và bằng phẳng đã chật người. Đủ màu sắc phục trang của các dân tộc H’Mông, Dao, Giáy, Tày, Nùng… khiến cả phiên chợ cứ rực lên như rừng hoa chuối. Các cô gái, chàng trai thậm chí cả người già, người trung tuổi ai nấy đều không giấu nổi được nét rạo rực, bồn chồn trên khuôn mặt, trong bộ quần áo mới phẳng phiu, có lẽ đã được dành cất cả năm đến phiên chợ trọng đại này mới đem ra dùng.",
-            "(3) Từ ngày hôm trước, lều quán đã được dựng khắp thung lũng nhưng nhiều nhất vẫn là những quán rượu ngô, thắng cố, nơi dừng chân đầu tiên của những cặp tình nhân trẻ cũng như già, mới cũng như cũ. Và cũng ngay từ chiều hôm trước, nhiều cặp vợ chồng, tình nhân vì đường xa, đã 'xôi đùm, ngô nắm' lên yên ngựa hoặc thong thả theo đường núi cho kịp chợ tình trong tiếng khèn, tiếng sáo réo rắt suốt ngày đêm không tắt trên các triền núi xa xa dẫn đến Khau Vai ngày chợ.",
-            "(4) Cuộc sống ở vùng cao thường rất buồn tẻ. Cả năm mới có một phiên chợ, lại là phiên chợ tình, bởi vậy, có nhiều gia đình cả bố, mẹ, con dâu, con trai dắt díu nhau đến chợ vui như trảy hội. Thậm chí có nhiều cặp vợ chồng lấy nhau từ hơn chục năm nay, đã có với nhau bốn mặt con và sống cách chợ Khau Vai gần hai ngày đường cũng lặn lội đến đây tìm niềm vui…"
+            "(1) Chợ tình Khâu Vai thuộc xã Khâu Vai, huyện Mèo Vạc, tỉnh Hà Giang. Đây là một phiên chợ tình độc đáo của Việt Nam nói riêng và thế giới nói chung.",
+            "(2) Mới 3 giờ chiều ngày 26/3 (âm lịch), phiên chợ Khâu Vai nằm trong làng người Nùng, trong một thung lũng khá rộng và bằng phẳng đã chật người. Đủ màu sắc phục trang của các dân tộc H’Mông, Dao, Giáy, Tày, Nùng… khiến cả phiên chợ cứ rực lên như rừng hoa chuối. Các cô gái, chàng trai thậm chí cả người già, người trung tuổi ai nấy đều không giấu nổi được nét rạo rực, bồn chồn trên khuôn mặt, trong bộ quần áo mới phẳng phiu, có lẽ đã được dành cất cả năm đến phiên chợ trọng đại này mới đem ra dùng.",
+            "(3) Từ ngày hôm trước, lều quán đã được dựng khắp thung lũng nhưng nhiều nhất vẫn là những quán rượu ngô, thắng cố, nơi dừng chân đầu tiên của những cặp tình nhân trẻ cũng như già, mới cũng như cũ. Và cũng ngay từ chiều hôm trước, nhiều cặp vợ chồng, tình nhân vì đường xa, đã 'xôi đùm, ngô nắm' lên yên ngựa hoặc thong thả theo đường núi cho kịp chợ tình trong tiếng khèn, tiếng sáo réo rắt suốt ngày đêm không tắt trên các triền núi xa xa dẫn đến Khâu Vai ngày chợ.",
+            "(4) Cả năm mới có một phiên chợ, lại là phiên chợ tình, bởi vậy, có nhiều gia đình cả bố, mẹ, con dâu, con trai dắt díu nhau đến chợ vui như trảy hội. Thậm chí có nhiều cặp vợ chồng lấy nhau từ hơn chục năm nay, đã có với nhau bốn mặt con và sống cách chợ Khâu Vai gần hai ngày đường cũng lặn lội đến đây tìm niềm vui…"
+          ],
+          "references": [
+            [
+              "Lịch lễ hội 2026 · Cổng thông tin tỉnh Tuyên Quang",
+              "https://www.tuyenquang.gov.vn/vi/post/khau-vai-san-sang-cho-mua-le-hoi-phien-cho-tinh-mai-goi?id=224800&type=NEWS"
+            ]
           ]
         }
       ],
@@ -809,16 +815,16 @@ window.HSCA_READING_MODULES = [
           "id": 1,
           "passageId": "cd3-p1",
           "level": "Nhận biết",
-          "prompt": "Theo văn bản, phiên chợ tình Khau Vai được tổ chức vào thời điểm nào hằng năm?",
+          "prompt": "Theo đoạn (2), lúc người viết ghi nhận thung lũng đã chật người là khi nào?",
           "options": {
-            "A": "Ngày 26/3 dương lịch hằng năm.",
-            "B": "Ngày 26/3 âm lịch hằng năm (và chuẩn bị từ hôm trước).",
-            "C": "Mỗi tháng một phiên vào chiều ngày 26.",
-            "D": "Dịp Tết Nguyên đán cổ truyền của người Nùng."
+            "A": "Ba giờ chiều ngày 26 tháng 3 dương lịch.",
+            "B": "Ba giờ chiều ngày 26 tháng 3 âm lịch.",
+            "C": "Ba giờ sáng ngày 26 tháng 3 âm lịch.",
+            "D": "Chiều hôm trước khi dựng lều quán."
           },
           "answer": "B",
-          "explanation": "Đoạn (2) ghi rõ '3 giờ chiều ngày 26/3 (âm lịch)' và đoạn (4) cho biết 'Cả năm mới có một phiên chợ'.",
-          "distractorNote": "Cẩn thận bẫy đổi lịch từ 'âm lịch' sang 'dương lịch' ở phương án A."
+          "explanation": "Đọc đủ ba chi tiết “3 giờ chiều”, “26/3” và “âm lịch”. Đây là thời điểm người viết quan sát đám đông. Riêng câu văn này chưa cho phép xác định toàn bộ thời gian diễn ra lễ hội.",
+          "distractorNote": "A đổi loại lịch, C đổi buổi. D lấy mốc dựng lều ở đoạn (3) thay cho thời điểm quan sát ở đoạn (2)."
         },
         {
           "id": 2,
@@ -869,7 +875,7 @@ window.HSCA_READING_MODULES = [
           "id": 5,
           "passageId": "cd3-p1",
           "level": "Thông hiểu",
-          "prompt": "Thái độ, tình cảm ẩn sau lời giới thiệu của người viết về phiên chợ tình Khau Vai trong đoạn (1)–(4) là gì?",
+          "prompt": "Thái độ, tình cảm ẩn sau lời giới thiệu của người viết về phiên chợ tình Khâu Vai trong đoạn (1)–(4) là gì?",
           "options": {
             "A": "Trân trọng, ngợi ca nét độc đáo văn hóa vùng cao và ý nghĩa tinh thần sâu sắc mà phiên chợ mang lại.",
             "B": "Thờ ơ, chỉ liệt kê khô cứng số liệu hành chính địa lí.",
@@ -1757,16 +1763,22 @@ window.HSCA_READING_MODULES = [
       }
     ],
     "practice": {
-      "title": "Bộ test hỗn hợp 25 câu Tiếng Việt & Biện pháp tu từ (Chuẩn PEDA CĐ11)",
+      "title": "25 câu thực hành Tiếng Việt và biện pháp tu từ",
       "targetMinutes": 15,
       "passages": [
         {
           "id": "cd7-p1",
           "title": "PHẦN THI HỖN HỢP TIẾNG VIỆT & BIỆN PHÁP TU TỪ (25 CÂU)",
-          "source": "Ngữ liệu luyện tập đầy đủ trích từ [PEDA] CĐ11 - Buổi 30-31 - Chuyên đề Biện pháp tu từ.pdf",
+          "source": "Theo chủ đề PEDA CĐ11, có biên tập và bổ sung câu hỏi. Câu 23 đối chiếu bài Giọt mồ hôi của Thanh Tịnh.",
           "paragraphs": [
-            "Hướng dẫn làm bài: Bộ 25 câu kiểm tra toàn diện các kỹ năng Tiếng Việt & Biện pháp tu từ theo chuẩn đề ĐGNL (Từ – Câu – Văn bản – Biện pháp tu từ): nhận diện chính xác định nghĩa, phân tích biện pháp tu từ trong thơ/văn xuôi (Nguyễn Du, Xuân Diệu, Quang Dũng, Nguyễn Tuân, Thanh Hải, Tố Hữu...) và phát hiện lỗi sai kiến thức ở các nhận định (Câu 16–19).",
-            "Mẹo tốc độ: Với dạng 'Xác định từ/cụm từ SAI trong nhận định', kiểm tra ngay các cặp khái niệm đối lập ('tương đồng/tương phản', 'có/không có câu trả lời', 'gần gũi/đối lập', 'từ láy/biện pháp tu từ')."
+            "Bộ 1 giúp nhận diện biện pháp tu từ qua từ ngữ và hình ảnh. Bộ 2 tập trung phân tích ngữ cảnh, phân biệt khái niệm và tìm lỗi. Bộ 3 luyện giải thích tác dụng của cách diễn đạt.",
+            "Khi gặp câu tìm lỗi, hãy thử thay từ nghi ngờ bằng một từ chính xác hơn rồi đọc lại cả nhận định. Phân biệt cấu tạo từ (chẳng hạn từ láy) với thao tác sắp xếp câu (chẳng hạn đảo ngữ)."
+          ],
+          "references": [
+            [
+              "Giọt mồ hôi · Thanh Tịnh",
+              "https://www.thivien.net/Thanh-T%E1%BB%8Bnh/Gi%E1%BB%8Dt-m%E1%BB%93-h%C3%B4i/poem-LYCzxmi5H_uCdPh8OWZAsA"
+            ]
           ]
         }
       ],
@@ -1865,16 +1877,16 @@ window.HSCA_READING_MODULES = [
           "id": 7,
           "passageId": "cd7-p1",
           "level": "Thông hiểu",
-          "prompt": "Trong bài 'Đây mùa thu tới' (Xuân Diệu), câu thơ 'Đã nghe rét mướt luồn trong gió...' sử dụng biện pháp tu từ nào là tiêu biểu nhất?",
+          "prompt": "Trong câu “Đã nghe rét mướt luồn trong gió” (Đây mùa thu tới, Xuân Diệu), cách kết hợp “nghe rét mướt” gợi sự chuyển đổi cảm giác nào khi lấy động từ “nghe” theo nghĩa gốc?",
           "options": {
-            "A": "Nhân hoá",
-            "B": "Ẩn dụ",
-            "C": "Hoán dụ",
-            "D": "Chuyển đổi cảm giác"
+            "A": "Từ vị giác sang thính giác.",
+            "B": "Từ thị giác sang khứu giác.",
+            "C": "Từ cảm giác về nhiệt độ sang vị giác.",
+            "D": "Dùng từ chỉ hoạt động thính giác để cảm nhận cái lạnh vốn thuộc xúc giác."
           },
           "answer": "D",
-          "explanation": "'Nghe' (thính giác) kết hợp với 'rét mướt' (xúc giác) tạo thành biện pháp chuyển đổi cảm giác tinh tế.",
-          "distractorNote": "Đây là ví dụ kinh điển nhất của chuyển đổi cảm giác."
+          "explanation": "“Nghe” thường đi với âm thanh. Ghép từ ấy với cái rét khiến người đọc như nghe được bước đi của mùa thu qua gió.",
+          "distractorNote": "A và C đưa vị giác vào dù câu không gợi vị. B đòi cả hình ảnh nhìn thấy lẫn mùi hương, không khớp tổ hợp cần xét."
         },
         {
           "id": 8,
@@ -1910,31 +1922,31 @@ window.HSCA_READING_MODULES = [
           "id": 10,
           "passageId": "cd7-p1",
           "level": "Vận dụng",
-          "prompt": "Đoạn trích 'Con Sông Đà tuôn dài tuôn dài như một áng tóc trữ tình... Mùa thu nước Sông Đà lừ lừ chín đỏ như da mặt một người bầm đi vì rượu bữa...' (Nguyễn Tuân) sử dụng tổ hợp biện pháp tu từ nào?",
+          "prompt": "Trong cụm “tuôn dài tuôn dài như một áng tóc trữ tình” (Nguyễn Tuân), hai dấu hiệu lặp nguyên cụm từ và dùng từ “như” lần lượt cho thấy những biện pháp nào?",
           "options": {
-            "A": "So sánh, liệt kê, điệp ngữ",
-            "B": "Nhân hoá, ẩn dụ, liệt kê",
-            "C": "So sánh, nhân hoá, hoán dụ",
-            "D": "Điệp ngữ, so sánh, nhân hoá"
+            "A": "So sánh và liệt kê.",
+            "B": "Nhân hóa và ẩn dụ.",
+            "C": "Điệp ngữ và hoán dụ.",
+            "D": "Điệp ngữ và so sánh."
           },
           "answer": "D",
-          "explanation": "Điệp ngữ ('tuôn dài tuôn dài'), So sánh ('như một áng tóc trữ tình', 'như da mặt...'), và Nhân hóa (gán cho sông Đà mái tóc, nét mặt).",
-          "distractorNote": "Không có phép hoán dụ hay liệt kê hàng loạt danh từ."
+          "explanation": "“Tuôn dài” được nhắc liền nhau, kéo dài nhịp câu. Từ “như” nối dòng sông với hình ảnh áng tóc, gợi dáng mềm mại của dòng chảy.",
+          "distractorNote": "A đảo vị trí dấu hiệu và gán phép liệt kê. B thiếu phép lặp. C nhầm quan hệ giống nhau về dáng vẻ với quan hệ gần gũi của hoán dụ."
         },
         {
           "id": 11,
           "passageId": "cd7-p1",
           "level": "Vận dụng",
-          "prompt": "Ý nào xác định đúng cụm từ chứa NGHỊCH NGỮ trong câu: 'Như một bậc vĩ nhân nhũn nhặn, nó giơ quả đấm chào loài người, nhẩy xuống đấy, lên xe hơi.'?",
+          "prompt": "Trong câu văn của Vũ Trọng Phụng, lời ví “như một bậc vĩ nhân nhũn nhặn” đi liền với việc nhân vật “giơ quả đấm chào loài người”. Cách đọc nào lí giải thuyết phục nhất tiếng cười trào phúng?",
           "options": {
-            "A": "Như một bậc vĩ nhân nhũn nhặn",
-            "B": "Nó giơ quả đấm chào loài người",
-            "C": "Nhẩy xuống đấy",
-            "D": "Lên xe hơi"
+            "A": "Lời tán tụng trang trọng đặt cạnh động tác phô trương tạo độ vênh mỉa mai.",
+            "B": "“Vĩ nhân” có nghĩa là người cao ngạo nên luôn trái nghĩa với “nhũn nhặn”.",
+            "C": "Hành động giơ nắm đấm là bằng chứng trực tiếp về đức khiêm nhường.",
+            "D": "Câu văn chỉ giới thiệu trình tự chào hỏi theo nghi lễ."
           },
           "answer": "A",
-          "explanation": "Kết hợp hai nét nghĩa đối lập 'vĩ nhân' (lớn lao, cao ngạo) và 'nhũn nhặn' (khiêm nhường) tạo nghịch ngữ mỉa mai sắc sảo.",
-          "distractorNote": "Nghịch ngữ nằm ở sự kết hợp hai khái niệm tự mâu thuẫn trong một cụm."
+          "explanation": "Cần đặt lời ví von cạnh hành động cụ thể. Sự bất tương xứng giữa giọng tôn vinh và dáng điệu nhân vật làm bật hàm ý chế giễu.",
+          "distractorNote": "B hiểu sai nghĩa “vĩ nhân”. Một người có công lao lớn vẫn có thể khiêm nhường. C và D bỏ qua độ vênh giữa lời tán tụng và cử chỉ."
         },
         {
           "id": 12,
@@ -2008,23 +2020,23 @@ window.HSCA_READING_MODULES = [
             "D": "sôi động"
           },
           "answer": "B",
-          "explanation": "'Từ láy' là khái niệm thuộc cấu tạo từ vựng tiếng Việt, KHÔNG phải một biện pháp tu từ.",
-          "distractorNote": "Rất dễ trượt qua lỗi sai này nếu quen dùng nhầm ngoài giao tiếp."
+          "explanation": "“Lao xao” đúng là từ láy tượng thanh. Chỗ sai là gọi “từ láy” thành tên một biện pháp tu từ. Đưa “lao xao” lên đầu câu là đảo ngữ, giúp âm thanh chợ cá nổi lên trước cảnh vật.",
+          "distractorNote": "Có thể sửa thành “dùng từ láy tượng thanh kết hợp đảo ngữ”. Các từ còn lại đều phù hợp với đối tượng và hiệu quả được nói tới."
         },
         {
           "id": 17,
           "passageId": "cd7-p1",
           "level": "Vận dụng cao",
-          "prompt": "Xác định cụm từ SAI về kiến thức trong nhận định: 'Câu hỏi tu từ là cách sử dụng câu hỏi có câu trả lời nhằm biểu thị một ý nghĩa nào đó trong diễn đạt.'",
+          "prompt": "Xác định cụm từ SAI về kiến thức trong nhận định: 'Câu hỏi tu từ là cách sử dụng câu hỏi luôn đòi người nghe trả lời để cung cấp thông tin nhằm biểu thị một ý nghĩa nào đó trong diễn đạt.'",
           "options": {
             "A": "sử dụng",
-            "B": "có câu trả lời",
+            "B": "luôn đòi người nghe trả lời để cung cấp thông tin",
             "C": "ý nghĩa",
             "D": "diễn đạt"
           },
           "answer": "B",
           "explanation": "Câu hỏi tu từ dùng hình thức câu hỏi nhưng KHÔNG cần câu trả lời thông tin để bộc lộ cảm xúc hoặc khẳng định/phủ định.",
-          "distractorNote": "Đọc lướt dễ bỏ qua chữ 'có' thay vì 'không cần/không có'."
+          "distractorNote": "Một câu hỏi tu từ vẫn có thể hàm chứa lời đáp. Dấu hiệu cần xét là mục đích giao tiếp của người hỏi."
         },
         {
           "id": 18,
@@ -2045,31 +2057,31 @@ window.HSCA_READING_MODULES = [
           "id": 19,
           "passageId": "cd7-p1",
           "level": "Vận dụng cao",
-          "prompt": "Xác định một từ/cụm từ SAI về ngữ pháp/ngữ nghĩa/logic/phong cách trong nhận định sau: \"Nghĩa của nghịch ngữ gần gũi với nghĩa của các cụm từ khác trong câu hoặc trong các câu gần kề, nhấn mạnh sự phát hiện mới hay cảm nhận, liên tưởng chủ quan...\"",
+          "prompt": "Cụm nào cần sửa trong nhận định “Nghịch ngữ đặt các yếu tố gần như đồng nghĩa cạnh nhau để gợi một liên tưởng bất ngờ”?",
           "options": {
-            "A": "gần gũi",
-            "B": "mới",
-            "C": "liên tưởng",
-            "D": "khác hẳn"
+            "A": "gần như đồng nghĩa",
+            "B": "các yếu tố",
+            "C": "cạnh nhau",
+            "D": "một liên tưởng bất ngờ"
           },
           "answer": "A",
-          "explanation": "Nghĩa của nghịch ngữ phải ĐỐI LẬP / TRÁI NGƯỢC với nghĩa của các cụm từ khác trong câu hoặc trong các câu gần kề, không thể là 'gần gũi'.",
-          "distractorNote": "Bẫy tương tự câu 18: tráo từ khóa 'trái ngược' thành 'gần gũi'."
+          "explanation": "Thay “gần như đồng nghĩa” bằng “có vẻ trái ngược hoặc khó dung hòa về nghĩa”. Ví dụ, “sự im lặng ồn ào” đặt hai nét nghĩa xung khắc trong cùng một kết hợp, buộc người đọc tìm nghĩa trong ngữ cảnh.",
+          "distractorNote": "Các cụm còn lại lần lượt nêu thành phần, cách kết hợp và tác dụng có thể có. Không phải mọi cặp từ trái nghĩa đều tạo nghịch ngữ."
         },
         {
           "id": 20,
           "passageId": "cd7-p1",
           "level": "Vận dụng cao",
-          "prompt": "Đọc đoạn trích: \"Con Sông Đà tuôn dài tuôn dài như một áng tóc trữ tình, đầu tóc chân tóc ẩn hiện trong mây trời Tây Bắc bung nở hoa ban hoa gạo tháng hai...\" (Nguyễn Tuân). Phương án nào nêu đúng các biện pháp tu từ được sử dụng trong câu văn trên?",
+          "prompt": "Trong lời tả Sông Đà của Nguyễn Tuân, ba chi tiết “tuôn dài tuôn dài”, “như một áng tóc trữ tình” và “hoa ban hoa gạo” lần lượt minh họa những cách diễn đạt nào?",
           "options": {
-            "A": "So sánh, nhân hoá, điệp ngữ",
-            "B": "So sánh, liệt kê, nhân hoá",
-            "C": "Hoán dụ, nhân hoá, chơi chữ",
-            "D": "Liệt kê, ẩn dụ, điệp ngữ"
+            "A": "So sánh, nhân hóa, điệp ngữ.",
+            "B": "Điệp ngữ, so sánh, liệt kê.",
+            "C": "Hoán dụ, nhân hóa, chơi chữ.",
+            "D": "Liệt kê, ẩn dụ, điệp ngữ."
           },
           "answer": "B",
-          "explanation": "So sánh ('tuôn dài như một áng tóc trữ tình'), Liệt kê (hoa ban, hoa gạo, mùa xuân...), Nhân hoá (Sông Đà có 'đầu tóc, chân tóc').",
-          "distractorNote": "Cẩn thận bỏ sót phép liệt kê hoặc nhầm 'tuôn dài tuôn dài' là trọng tâm câu hỏi thay cho bộ 3 chuẩn So sánh + Liệt kê + Nhân hóa."
+          "explanation": "Xét đúng thứ tự. Cụm động từ được lặp lại. Tiếp theo, từ “như” dẫn hình ảnh so sánh. Cuối cùng, hai loài hoa được kể nối nhau làm hiện lên sắc xuân Tây Bắc.",
+          "distractorNote": "A gán so sánh cho cụm lặp. C không có căn cứ cho chơi chữ. D nhầm lặp một cụm với kể nhiều đối tượng khác nhau."
         },
         {
           "id": 21,
@@ -2105,16 +2117,16 @@ window.HSCA_READING_MODULES = [
           "id": 23,
           "passageId": "cd7-p1",
           "level": "Vận dụng cao",
-          "prompt": "Đọc đoạn thơ: \"Mồ hôi mà đổ xuống đồng / Lúa mọc lên bông đẹp như vàng / Mồ hôi mà đổ xuống làng / Đất nở ra ngọc, đường bàng hoàng vui...\" (Thanh Hải). Các biện pháp tu từ được đan cài tinh tế trong đoạn thơ trên là gì?",
+          "prompt": "Trong Giọt mồ hôi (Thanh Tịnh), ba dòng mở đầu bằng “Mồ hôi mà đổ xuống” rồi lần lượt gọi tên đồng, vườn, đầm. Cách lặp này có tác dụng nổi bật nào?",
           "options": {
-            "A": "Hoán dụ kết hợp câu hỏi tu từ và chơi chữ.",
-            "B": "Ẩn dụ kết hợp phóng đại (cường điệu) và điệp cấu trúc.",
-            "C": "Nói mỉa kết hợp nghịch ngữ và liệt kê tăng tiến.",
-            "D": "So sánh không ngang bằng kết hợp đảo ngữ và nhân hóa."
+            "A": "Tạo câu hỏi tu từ để phủ nhận kết quả lao động.",
+            "B": "Tạo nhịp điệu bằng điệp cấu trúc, nối nhiều không gian cùng in dấu công sức lao động.",
+            "C": "Châm biếm người nông dân bằng cách nói mỉa.",
+            "D": "So sánh hơn kém giữa năng suất của ba địa điểm."
           },
           "answer": "B",
-          "explanation": "Điệp cấu trúc 'Mồ hôi mà đổ xuống...', phóng đại (lúa thành vàng, đất nở ra ngọc) và ẩn dụ giá trị cao quý của lao động.",
-          "distractorNote": "Không có câu hỏi tu từ hay nói mỉa trong khổ thơ ngợi ca lao động này."
+          "explanation": "Khung câu được giữ nguyên, địa điểm cuối dòng thay đổi. Đọc theo hai trục ấy sẽ thấy nhịp lặp và sự mở rộng của bức tranh lao động, từ trồng trọt đến nuôi cá.",
+          "distractorNote": "A không có hình thức câu hỏi. C không phù hợp giọng ngợi ca. D đòi một phép so sánh về mức độ mà các dòng thơ chưa nêu."
         },
         {
           "id": 24,
@@ -2135,16 +2147,16 @@ window.HSCA_READING_MODULES = [
           "id": 25,
           "passageId": "cd7-p1",
           "level": "Vận dụng cao",
-          "prompt": "Đọc câu văn: \"Họ sống vững chãi trong sự sụp đổ của hoàn cảnh, họ nở hoa trên những mảnh đất cằn cỗi và nở nụ cười trong nước mắt.\" Cụm từ 'nở nụ cười trong nước mắt' tiêu biểu cho biện pháp tu từ nào?",
+          "prompt": "Trong câu tự biên soạn “Căn phòng chìm trong một sự im lặng ồn ào, ai cũng nghe rõ lời trách móc chưa nói ra”, việc đặt “im lặng” bên cạnh “ồn ào” là cách diễn đạt nào?",
           "options": {
-            "A": "Phép so sánh tương phản — Khuyên con người sống giả tạo trước nghịch cảnh.",
-            "B": "Phép nghịch ngữ (kết hợp hai trạng thái đối lập cười – khóc trong một khoảnh khắc).",
-            "C": "Phép hoán dụ cảm giác — Diễn tả sự bối rối tâm lý khi gặp hoạn nạn.",
-            "D": "Phép nói mỉa mai — Châm biếm những kẻ vô cảm trước nỗi đau thời đại."
+            "A": "Liệt kê hai sự việc theo thứ tự thời gian.",
+            "B": "Nghịch ngữ, đặt hai nét nghĩa có vẻ loại trừ nhau trong cùng một cụm.",
+            "C": "Điệp cấu trúc giữa hai câu hỏi.",
+            "D": "So sánh trực tiếp hai âm thanh bằng từ “như”."
           },
           "answer": "B",
-          "explanation": "'Nụ cười' (lạc quan) đặt đối lập trực diện với 'nước mắt' (đau thương) trong một cụm từ tạo phép nghịch ngữ đắt giá, tôn vinh nghị lực vượt lên nghịch cảnh.",
-          "distractorNote": "Đây là kết hợp từ đối chọi (nghịch ngữ) mang sắc thái ngợi ca, không phải nói mỉa châm biếm."
+          "explanation": "“Im lặng” gợi sự vắng âm thanh, “ồn ào” lại gợi nhiều âm thanh. Trong ngữ cảnh, không ai nói nhưng sức ép của những lời trách chưa thốt ra rất lớn.",
+          "distractorNote": "A sai vì hai nét nghĩa cùng tồn tại, không nối tiếp. C thiếu hai câu hỏi, D thiếu cấu trúc so sánh."
         }
       ]
     },
@@ -2283,16 +2295,22 @@ window.HSCA_READING_MODULES = [
         {
           "id": "cd8-p1",
           "title": "Ôn Tác gia (Nguyễn Trãi – Nguyễn Du – Hồ Chí Minh) & Văn bản Rác vũ trụ (SPT 2025)",
-          "source": "PEDA CĐ7 + Đề thi chính thức SPT 2025",
+          "source": "Bài luyện có biên tập từ PEDA và SPT 2025. Số liệu thuộc ngữ liệu lịch sử. Hình vẽ lại để luyện đọc, không phải ảnh gốc.",
           "paragraphs": [
             "Ngữ liệu Rác vũ trụ (SPT 2025): Năm Quốc tế Du hành Vũ trụ (2011) đã kết thúc, một số chuyên gia về vũ trụ đánh giá rằng, khối lượng rác trên quỹ đạo gần Trái Đất đã đạt tới mức báo động. Trên quỹ đạo gần Trái Đất hiện nay có hơn 16.000 vật thể có nguồn gốc nhân tạo. Trong số này có 3.000 vệ tinh đang hoặc không hoạt động, hơn 12.000 tầng động cơ, khối và mảnh vụn tên lửa đẩy. Số lượng những vật thể kích thước bé hơn, từ 1–10 cm, theo ước tính khác nhau, vào khoảng 200.000–600.000. Những loại rác nhỏ hơn nữa được giới chuyên gia cho là lên tới hàng chục triệu.",
             "Yếu tố duy nhất cứu vùng không gian gần Trái Đất tránh khỏi nguy cơ hoàn toàn trở thành bãi rác thải là những mảnh vụn đang bay ở độ cao dưới 600 km, sau một thời gian, sẽ cháy trong khí quyển. Nhưng ở quỹ đạo 800 km và cao hơn, các vật thể sẽ lơ lửng tồn tại với vài thập kỉ. Đã xảy ra không ít trường hợp mảnh vụn làm vô hiệu hoá vệ tinh truyền thông và định vị. Trạm Không gian Quốc tế (ISS) hàng trăm lần phải đổi đường bay để tránh va chạm với các mảnh vụn vô chủ."
           ],
           "figure": {
-            "src": "./assets/images/spt-2025-rac-vu-tru.svg",
-            "alt": "Sơ đồ trực quan hóa rác vũ trụ trên quỹ đạo gần Trái Đất ở các tầng độ cao 600 km và 800 km",
-            "caption": "Sơ đồ rác vũ trụ trích từ Đề thi chính thức SPT 2025 (600 km – 800 km)."
-          }
+            "src": "./assets/images/vi-tri-vat-the.svg",
+            "alt": "Nhiều chấm quanh Trái Đất. Hơn 16.000 vật thể nhân tạo trên quỹ đạo gần Trái Đất, trong đó có 3.000 vệ tinh.",
+            "caption": "Hình dựng lại từ ngữ liệu. Các chấm có tính minh họa, không theo tỉ lệ."
+          },
+          "references": [
+            [
+              "Đối chiếu SPT 2025 · Mã 123",
+              "https://drive.google.com/file/d/1TAfAovZ1mFnitCWA2EBGfBww7i4uTvm5/view"
+            ]
+          ]
         }
       ],
       "questions": [
@@ -2330,16 +2348,16 @@ window.HSCA_READING_MODULES = [
           "id": 3,
           "passageId": "cd8-p1",
           "level": "Thông hiểu (Đọc sơ đồ SPT 2025)",
-          "prompt": "Hình minh hoạ rác vũ trụ trong Đề chính thức SPT 2025 trực quan hoá thông tin nào sau đây?",
+          "prompt": "Từ hình minh họa được vẽ lại, điều nào có thể khẳng định mà không cần suy đoán thêm?",
           "options": {
-            "A": "Số lượng và vị trí chính xác của từng vệ tinh",
-            "B": "Sự hình thành và thiêu hủy của rác vũ trụ",
-            "C": "Hình dạng và độ cao phân bố của rác vũ trụ (mốc 600 km và 800 km)",
-            "D": "Đường bay và vận tốc rơi của tên lửa đẩy"
+            "A": "Có thể xác định tọa độ chính xác của từng vệ tinh.",
+            "B": "Hình tái hiện quá trình rác hình thành rồi cháy hết.",
+            "C": "Hình cho biết quy mô số lượng và khu vực phân bố của các vật thể quanh Trái Đất.",
+            "D": "Có thể tính vận tốc của từng mảnh vỡ."
           },
           "answer": "C",
-          "explanation": "Nhấp phóng to sơ đồ có thể thấy rõ các hình dạng rác khác nhau gắn liền với hai vạch mốc độ cao 600 km và 800 km trên quỹ đạo Trái Đất.",
-          "distractorNote": "Hình không có mũi tên vận tốc hay số lượng đếm trên từng tầng."
+          "explanation": "Phần chữ cho biết số lượng theo ngữ liệu, còn các chấm cho thấy vị trí tương đối quanh Trái Đất. Câu luyện đã đổi thứ tự lựa chọn. Trong câu 7 mã 123 của SPT 2025, ý về số lượng và vị trí nằm ở phương án A.",
+          "distractorNote": "A đòi độ chính xác tới từng tọa độ. B cần thông tin về các giai đoạn. D cần dữ kiện quãng đường và thời gian. Hình không cung cấp những thông tin ấy."
         },
         {
           "id": 4,

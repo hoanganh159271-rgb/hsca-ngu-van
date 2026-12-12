@@ -155,7 +155,7 @@
     recs.push({
       moduleId: 'cd7-tieng-viet-bptt',
       label: 'CĐ7: Tiếng Việt & Biện pháp tu từ',
-      reasonPct: 'Nền tảng bắt buộc'
+      reasonPct: 'Ôn nền tảng'
     });
     if (infoPct !== null && infoPct < 80) {
       recs.unshift({
@@ -187,7 +187,7 @@
     // Personalized Recommendation Banner
     html += '<section class="recommend-banner" aria-labelledby="recommend-heading">';
     html += '  <div class="recommend-head">';
-    html += '    <h2 id="recommend-heading" class="recommend-title">Khuyên học ngay theo hồ sơ năng lực</h2>';
+    html += '    <h2 id="recommend-heading" class="recommend-title">Gợi ý chuyên đề</h2>';
     html += '    <span class="recommend-source">' + escapeHtml(genreStats.sourceLabel) + '</span>';
     html += '  </div>';
     html += '  <div class="recommend-chips">';
@@ -551,6 +551,7 @@
     html += '</nav>';
 
     if (ui.activeSubTab === 'theory') {
+      html += window.HSCA_TUTOR.miniLesson(mod.id);
       html += '<section class="theory-list">';
       for (var t = 0; t < mod.theoryCards.length; t++) {
         var card = mod.theoryCards[t];
@@ -670,6 +671,7 @@
     html += '  </div>';
     html += '  <h2 class="practice-passage-title">' + escapeHtml(activePassage.title) + '</h2>';
     html += '  <p class="practice-passage-source">' + escapeHtml(activePassage.source) + '</p>';
+    if (activePassage.references) html += '<div class="bank-links">' + window.HSCA_TUTOR.links(activePassage.references) + '</div>';
     html += '  <div class="practice-passage-text" id="study-passage-body" data-hl-key="' + escapeHtml(hlKey) + '">';
     for (var paraIdx = 0; paraIdx < activePassage.paragraphs.length; paraIdx++) {
       html += '<p data-p-idx="' + paraIdx + '">' + renderHighlightedParagraph(activePassage.paragraphs[paraIdx], paraIdx, hlList) + '</p>';
@@ -712,7 +714,7 @@
         var cls = 'practice-opt-btn';
         if (picked === optKey) cls += ' is-selected';
         if (showAnswer) {
-          if (optKey === q.answer) cls += ' is-right-ans';
+          if (picked === optKey && optKey === q.answer) cls += ' is-right-ans';
           else if (picked === optKey && optKey !== q.answer) cls += ' is-wrong-ans';
         }
         html += '<button type="button" class="' + cls + '" data-action="answer-practice-q" data-q-id="' + q.id + '" data-opt="' + optKey + '"' + (picked ? ' disabled' : '') + '>';
