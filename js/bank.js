@@ -122,6 +122,12 @@
     $('school-exams').setAttribute('aria-pressed', String(schools));
     $('bank-search').hidden = $('test-list').hidden = schools;
     $('official-papers').hidden = !schools;
+    const matchesLesson = query.split(/\s+/).every(word =>
+      'chua de doc hieu logic doi dap an nghi luan xa hoi nlxh than tuong lech lac tho chieu song thuong huu thinh cau 12 13 14 18'.includes(word));
+    const showLesson = !schools && matchesLesson && ['Tất cả', 'Thơ', 'Mới'].includes(filter);
+    const requested = query.match(/\b(12|13|14|18)\b/);
+    const poetry = filter === 'Thơ' || /\b(tho|chieu|song|thuong|huu|thinh)\b/.test(query);
+    $('logic-entry-home').innerHTML = showLesson ? window.HSCA_LOGIC.entry(requested ? Number(requested[1]) : poetry ? 13 : 12) : '';
     if (schools) { $('official-papers').innerHTML = sources(); return; }
     $('exam-chips').innerHTML = filters.map(f =>
       '<button type="button" class="filter-pill' + (filter === f ? ' is-active' : '') + '" aria-pressed="' + (filter === f) + '" data-bank-filter="' + f + '">' + f + '</button>').join('');
@@ -130,7 +136,8 @@
       visible.find(t => fresh(t) && !latest(t)) || visible[0];
     const legacy = getDraft('spt-2025-legacy-10') ? '<button type="button" class="btn btn-outline" data-action="resume-test" data-test-id="spt-2025-legacy-10">Tiếp tục Đề 02 bản cũ (10 câu)</button>' : '';
     if (!current) {
-      $('test-list').innerHTML = '<div class="bank-empty">Không có đề khớp. <button class="btn btn-outline btn-sm" data-reset-bank>Xem tất cả đề</button></div>' + legacy;
+      $('test-list').innerHTML = '<div class="bank-empty">' + (showLesson ? 'Bài chữa này gồm hai ngữ liệu đọc hiểu. ' : 'Không có đề khớp. ') +
+        '<button class="btn btn-outline btn-sm" data-reset-bank>Xem tất cả đề</button></div>' + legacy;
       return;
     }
     selected = current.id;

@@ -230,10 +230,14 @@
 
   // View Switching
   function switchView(viewName) {
+    if (state.currentView === 'logic' && viewName !== 'logic' && window.HSCA_LOGIC.isLink(window.location?.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     state.currentView = viewName;
     var isExam = viewName === 'exam';
     $('main-header').hidden = isExam;
     $('view-tutor').hidden = viewName !== 'tutor';
+    $('view-logic').hidden = viewName !== 'logic';
     $('view-home').hidden = viewName !== 'home';
     $('view-exam').hidden = viewName !== 'exam';
     $('view-result').hidden = viewName !== 'result';
@@ -243,7 +247,7 @@
     if ($('view-radar')) $('view-radar').hidden = viewName !== 'radar';
     if ($('view-plan')) $('view-plan').hidden = viewName !== 'plan';
 
-    var activeTabKey = viewName === 'study-detail' ? 'study' : (viewName === 'tutor' || viewName === 'result' ? 'home' : viewName);
+    var activeTabKey = viewName === 'study-detail' || viewName === 'logic' ? 'study' : (viewName === 'tutor' || viewName === 'result' ? 'home' : viewName);
     var tabs = document.querySelectorAll('.nav-tab');
     for (var i = 0; i < tabs.length; i++) {
       var navTarget = tabs[i].getAttribute('data-nav');
@@ -333,6 +337,7 @@
       elapsedSeconds: 0,
       activePassageId: test.passages[0].id,
       answers: {},
+      firstAnswers: {},
       flagged: {},
       highlights: {}, // { nl1: [ { blockIdx, start, end } ], ... }
       essays: {}
@@ -952,6 +957,7 @@
       correctCount: correctCount,
       totalQuestions: test.totalQuestions,
       answers: Object.assign({}, state.draft.answers),
+      firstAnswers: Object.assign({}, state.draft.firstAnswers),
       flagged: Object.assign({}, state.draft.flagged),
       essayWordCounts: essayWordCounts,
       essays: Object.assign({}, state.draft.essays || {}),
@@ -1028,6 +1034,7 @@
     $('res-correct-count').textContent = attempt.correctCount + '/' + attempt.totalQuestions;
     $('res-score-10').textContent = formatScore10(attempt.correctCount, attempt.totalQuestions);
     $('res-duration').textContent = formatDuration(attempt.elapsedSeconds);
+    $('result-changes').innerHTML = window.HSCA_LOGIC.changeSummary(test.questions, attempt.firstAnswers, attempt.answers);
     renderSubmittedWriting(test, attempt);
 
     var lvl = getDiagnosticLevel(attempt.correctCount, attempt.totalQuestions);
@@ -1125,6 +1132,10 @@
       html += '  <div class="review-card-head">';
       html += '    <div class="review-badges">';
       html += '      <span class="question-num">Câu ' + q.id + '</span>';
+      var initial = attempt.firstAnswers?.[q.id];
+      if (initial && initial !== userAns && userAns) {
+        html += '<span class="meta-chip">Lần đầu ' + escapeHtml(initial) + ' → Chốt ' + escapeHtml(userAns) + '</span>';
+      }
       if (ps) {
         html += '      <span class="meta-chip">' + escapeHtml(ps.category) + '</span>';
       }
@@ -2141,6 +2152,11 @@
       var radio = e.target.closest('.option-radio');
       if (!radio || !state.draft) return;
       var qId = parseInt(radio.getAttribute('data-q-id'), 10);
+      // An old draft may already have an answer with no known first choice.
+      if (!state.draft.answers[qId]) {
+        if (!state.draft.firstAnswers) state.draft.firstAnswers = {};
+        state.draft.firstAnswers[qId] = radio.value;
+      }
       state.draft.answers[qId] = radio.value;
       saveDraft();
 
@@ -2628,14 +2644,22 @@
     bindEvents();
     window.HSCA_BANK.openLink();
     renderHome();
-    if (window.location && window.location.hash === '#phong-viet') {
-      window.HSCA_APP.openEssaySubtab('studio');
-    } else {
-      switchView('home');
-      if (/^#de-(0[1-8]|goc)$/.test(window.location?.hash)) $('test-list-heading').scrollIntoView({block:'start'});
+    if (!window.HSCA_LOGIC.openLink()) {
+      if (window.location && window.location.hash === '#phong-viet') {
+        window.HSCA_APP.openEssaySubtab('studio');
+      } else {
+        switchView('home');
+        if (/^#de-(0[1-8]|goc)$/.test(window.location?.hash)) $('test-list-heading').scrollIntoView({block:'start'});
+      }
     }
     window.addEventListener('hashchange', function () {
-      if (state.currentView !== 'exam') window.HSCA_BANK.openLink();
+      if (state.currentView === 'exam' || window.HSCA_LOGIC.openLink()) return;
+      if (state.currentView === 'logic') {
+        if (window.location.hash === '#phong-viet') return window.HSCA_APP.openEssaySubtab('studio');
+        renderHome();
+        switchView('home');
+      }
+      window.HSCA_BANK.openLink();
     });
   }
 

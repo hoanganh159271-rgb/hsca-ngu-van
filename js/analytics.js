@@ -337,6 +337,7 @@
       pack.questions.forEach(q => { if (answers.checked[q.id]) addPick(cat, q, answers.picks[q.id]); });
     });
 
+    window.HSCA_LOGIC?.addScores(addPick);
     if (totalExamAttempts === 0 && totalPracticeAnswered === 0 && !guidedCount) {
       return {
         isBaseline: true,
@@ -433,10 +434,13 @@
       return validObject(a) && typeof a.testId === 'string' && typeof a.attemptId === 'string' &&
         Number.isFinite(a.correctCount) && Number.isFinite(a.totalQuestions) && a.totalQuestions > 0 &&
         a.correctCount >= 0 && a.correctCount <= a.totalQuestions && validAnswers(a.answers) &&
+        (a.firstAnswers === undefined || validAnswers(a.firstAnswers)) &&
         (value.length === 0 || window.HSCA_APP.getTests().concat(window.HSCA_LEGACY_TESTS || []).some(function (t) { return t.id === a.testId; })) &&
         Array.isArray(a.breakdown) && a.breakdown.every(function (b) { return validObject(b) && typeof b.category === 'string' && Number.isFinite(b.correct) && Number.isFinite(b.total); });
     });
     if (!validObject(value)) return false;
+    if (key === 'hsca_reading_logic_v1') return Boolean(window.HSCA_LOGIC?.validate(value));
+    if (key.indexOf('hsca_draft_v1_') === 0 && value.firstAnswers !== undefined && !validAnswers(value.firstAnswers)) return false;
     if (key === 'hsca_essay_drafts_v1') return Object.values(value).every(function (v) { return typeof v === 'string'; });
     if (key === 'hsca_essay_rubric_v1') return Object.values(value).every(function (v) { return validObject(v) && Object.values(v).every(function (b) { return typeof b === 'boolean'; }); });
     if (key === 'hsca_essay_scores_v1') return Object.values(value).every(function (v) { return validObject(v) && typeof v.text === 'string' && Number.isFinite(v.score) && Number.isFinite(v.maxScore) && v.score >= 0 && v.score <= v.maxScore; });
@@ -1085,6 +1089,7 @@
     html += '</section>';
 
     html += renderTodayReview();
+    if (window.HSCA_LOGIC) html += window.HSCA_LOGIC.entry();
 
     // Backup Bar
     html += '<section class="backup-bar" aria-label="Sao lưu và đồng bộ dữ liệu">';

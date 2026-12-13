@@ -1,0 +1,148 @@
+/* Chữa đề Đọc hiểu */
+.logic-entry {
+  display:flex; align-items:center; gap:14px; padding:14px 18px; margin:0 0 20px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+  color:var(--ink); text-decoration:none; box-shadow:var(--shadow-sm)
+}
+.logic-entry:hover { border-color:var(--accent) }
+.logic-entry b { margin-left:auto; color:var(--accent); font-size:.9rem; flex-shrink:0 }
+.logic-entry small { display:block; color:var(--ink-secondary); font-size:.89rem }
+.logic-emblem { flex:none; display:grid; place-items:center; width:42px; height:42px; background:var(--accent-subtle); border-radius:11px; color:var(--accent) }
+.logic-emblem svg { width:23px; height:23px }
+#reading-logic-root { padding-block:26px 70px; overflow-wrap:anywhere }
+.logic-header,.logic-toolbar,.logic-feedback,.logic-foot,.logic-reader header,.logic-decision>div {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px
+}
+.logic-header h1 { font:600 clamp(1.5rem,2.6vw,2.05rem)/1.35 var(--font-serif); margin:0; letter-spacing:-.02em }
+.logic-header .bank-tag { font-size:.75rem; letter-spacing:.12em; margin-bottom:6px }
+.logic-modes { display:flex; background:var(--surface-hover); padding:4px; gap:2px; border-radius:11px }
+.logic-modes a,.logic-nav a {
+  display:flex; align-items:center; justify-content:center; color:var(--ink-secondary);
+  font-size:.91rem; font-weight:600; text-decoration:none; padding:9px 16px; border-radius:8px; text-align:center
+}
+.logic-modes a[aria-current] { background:var(--surface); box-shadow:var(--shadow-sm); color:var(--accent) }
+.logic-modes a:hover,.logic-link { color:var(--accent); text-underline-offset:3px; font-weight:600 }
+.logic-intro { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 20px; color:var(--ink-secondary); margin:10px 0 18px }
+.logic-intro p { margin:0 }
+.logic-method { font-size:.9rem }
+.logic-method summary { cursor:pointer; font-weight:600; color:var(--accent) }
+.logic-method[open] { width:100%; padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:12px }
+.logic-method ol { padding-left:22px; margin-bottom:0 }
+.logic-method li+li { margin-top:8px }
+.logic-method b { color:var(--ink) }
+.logic-toolbar { margin-bottom:18px; font-size:.9rem; font-weight:500; color:var(--ink-secondary) }
+.logic-nav { display:flex; flex-wrap:wrap; gap:8px }
+.logic-nav a { min-width:40px; height:auto; padding:8px }
+.logic-nav a[aria-current] { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-sm) }
+.logic-nav a[aria-current][data-state="good"],.logic-nav a[aria-current][data-state="bad"] { outline:2px solid var(--accent); outline-offset:2px }
+.logic-cases { display:grid; width:100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.logic-cases a { padding:12px 10px; gap:10px; color:var(--ink); border-color:var(--border) }
+.logic-cases b { white-space:nowrap; color:var(--accent) }
+.logic-cases [aria-current] b { color:inherit }
+.logic-cases span { font-weight:500; font-size:.86rem }
+.logic-layout { display:grid; align-items:start; grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr); gap:20px }
+.logic-card,.logic-reader,.logic-changes {
+  border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow-sm); border-radius:var(--radius-lg)
+}
+.logic-reader { position:sticky; top:92px; overflow:hidden }
+.logic-reader header { padding:17px 23px 15px; border-bottom:1px solid var(--border); gap:6px }
+.logic-reader h2 { font:600 1.22rem/1.45 var(--font-serif); margin:0 0 2px }
+.logic-reader small { color:var(--ink-secondary); font-size:.85rem }
+.logic-text {
+  max-height:calc(100dvh - 214px); min-height:180px; padding:20px 22px 18px; line-height:1.85;
+  overflow:auto; scrollbar-gutter:stable; font-family:var(--font-serif); font-size:var(--passage-size)
+}
+.logic-text:focus-visible { outline-offset:-4px }
+.logic-text p { margin:0 0 1.3em; padding-left:30px; position:relative; white-space:pre-line }
+.logic-text p>span { position:absolute; left:0; top:.54em; color:var(--ink-muted); font:500 .76rem/1.5 var(--font-sans); font-variant-numeric:tabular-nums }
+.logic-text mark { color:var(--ink); background:var(--warn-bg); border-bottom:2px solid var(--warn-border); padding:0 1px; border-radius:2px }
+.logic-text .at-mark { background:#ffe39a; color:#362500; border-color:#d79b17 }
+[data-theme="dark"] .logic-text .at-mark { color:#fff0c9; background:#69491a }
+.logic-text .bank-links { font-family:var(--font-sans); padding-left:30px }
+.logic-card { padding:22px 24px; min-width:0; line-height:1.68 }
+.logic-card h2 { font:600 1.13rem/1.58 var(--font-sans); margin:6px 0 18px; text-wrap:pretty }
+#logic-prompt:focus { outline:0 }
+.logic-option { border:1px solid var(--color-border); border-radius:12px; padding:15px 17px; background:var(--color-tint) }
+.logic-option>div { display:flex; gap:12px; align-items:baseline }
+.logic-option b {
+  flex:none; width:31px; height:31px; display:inline-grid; place-items:center; font-size:1rem; border-radius:50%;
+  background:var(--surface); color:var(--color-ink); border:1px solid var(--color-border)
+}
+.logic-option small { display:block; font-size:.84rem; font-weight:600; color:var(--color-ink); margin-bottom:2px }
+.logic-option strong { font-weight:600; line-height:1.55; display:block }
+.logic-option p,.logic-limit,.logic-more p,.logic-pivot { font-size:.96rem; margin:10px 0 0; line-height:1.75 }
+.logic-trap { --color-border:var(--warn-border); --color-ink:var(--warn); --color-tint:var(--warn-bg) }
+.logic-key { --color-border:var(--ok-border); --color-ink:var(--ok); --color-tint:var(--ok-bg) }
+.logic-trap + .logic-key { margin-top:14px }
+.logic-pivot { margin:16px 0; padding-left:14px; border-left:3px solid var(--accent); font-weight:500 }
+.logic-pivot b { display:block; font-size:.85rem; color:var(--accent) }
+.logic-limit { margin:16px 0; color:var(--ink-secondary) }
+.logic-limit strong { color:var(--ink) }
+.logic-more { padding:12px 0; border-top:1px solid var(--border) }
+.logic-more summary,.logic-sources summary,.logic-changes summary { cursor:pointer; color:var(--accent); font-weight:600; font-size:.93rem }
+.logic-more p strong { display:block }
+.logic-card .guide-controls { gap:10px; margin-top:8px }
+.logic-card .guide-controls .btn-primary { margin-left:auto }
+.logic-foot { align-items:baseline; margin-top:16px }
+.logic-sources { max-width:100%; font-size:.89rem; color:var(--ink-secondary) }
+.logic-sources[open] { width:100% }
+.logic-changes { width:100%; padding:14px 18px; font-size:.94rem }
+.logic-changes summary span { display:inline-block; margin-left:6px; font-weight:500; color:var(--ink-secondary) }
+.logic-changes p:last-child { margin-bottom:0 }
+#result-changes:not(:empty) { margin:16px 0 24px }
+.logic-card .guide-option[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); background:var(--accent-subtle); box-shadow:inset 3px 0 var(--accent) }
+.logic-hint,.logic-note { color:var(--ink-secondary); font-size:.91rem }
+.logic-feedback { margin:16px 0 }
+.logic-feedback .guide-feedback { font-size:.9rem; padding:6px 12px }
+.logic-feedback .btn { scroll-margin-top:100px }
+.logic-decision { display:grid; gap:9px; background:var(--surface-subtle); padding:14px; margin:16px 0; border-radius:10px; font-size:.95rem }
+.logic-decision b { color:var(--accent) }
+.logic-decision input { border-radius:8px; width:100%; min-width:0; font:inherit; font-size:1rem; background:var(--surface); padding:9px 11px; color:var(--ink); border:1px solid var(--border-strong) }
+.logic-decision>div { justify-content:flex-end }
+.logic-trace { font-size:.92rem; color:var(--accent) }
+@media(max-width:1100px) {
+  .logic-cases a { flex-direction:column; gap:2px; padding:8px 4px }
+  .logic-reader { top:140px }
+  .logic-text { max-height:calc(100dvh - 252px) }
+}
+@media(max-width:900px) {
+  #reading-logic-root { padding-top:18px }
+  .logic-layout { grid-template-columns:minmax(0,1fr); gap:12px }
+  .logic-reader { position:relative; top:auto }
+  .logic-text { max-height:33dvh; min-height:140px }
+  .logic-reader header { padding:12px 18px }
+  .logic-feedback .btn { scroll-margin-top:16px }
+}
+@media(max-width:640px) {
+  .logic-entry { padding:12px 14px; gap:9px; margin:6px 0 16px }
+  .logic-entry small { font-size:.81rem }
+  .logic-emblem { display:none }
+  .logic-entry b { font-size:.81rem; max-width:66px; text-align:right }
+  .logic-intro { font-size:.9rem; margin:8px 0 12px }
+  .logic-modes { width:100%; display:grid; grid-template-columns:1fr 1fr 1.22fr; gap:2px }
+  .logic-modes a { padding:7px 3px; line-height:1.4; font-size:.82rem; text-wrap:balance }
+  .logic-toolbar { margin-bottom:12px; gap:6px; font-size:.82rem }
+  .logic-cases { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  .logic-cases a { padding:7px 3px; gap:0; font-size:.83rem }
+  .logic-cases span { line-height:1.4; font-size:.78rem }
+  .logic-reader header { padding:10px 12px }
+  .logic-reader h2 { font-size:1rem; margin:0 }
+  .logic-reader small { font-size:.77rem }
+  .logic-reader .btn { padding:6px 8px; font-size:.78rem }
+  .logic-text { font-size:1rem; padding:13px; line-height:1.8; max-height:28dvh }
+  .logic-text p,.logic-text .bank-links { padding-left:22px }
+  .logic-text p>span { top:.4em; font-size:.7rem }
+  .logic-card { padding:15px }
+  .logic-card h2 { font-size:1.03rem }
+  .logic-option { padding:12px }
+  .logic-option>div { gap:8px }
+  .logic-option b { width:26px; height:26px }
+  .logic-card .guide-controls { font-size:.83rem; gap:8px }
+  .logic-card .guide-controls .btn { padding:6px 9px; font-size:.8rem }
+  .logic-changes summary span { margin:4px 0 0; font-size:.84rem }
+}
+@media(min-width:981px) and (max-width:1270px) {
+  .header-inner .main-nav { padding:3px; gap:2px }
+  .header-inner .nav-tab { padding:8px 7px; font-size:.81rem }
+  .header-actions .theme-label { display:none }
+}

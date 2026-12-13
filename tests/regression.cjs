@@ -399,4 +399,123 @@ check('Exam library searches without accents, links both writing prompts, and ro
     assert.match(env.elements.get('study-detail-root').innerHTML, /Tự kiểm tra ·/);
   }
 });
+check('Reading clinic keeps the four submitted keys, marks exact evidence and labels new practice separately', () => {
+  const f = environment();
+  const { passages, cases, extra } = f.window.HSCA_READING_LOGIC;
+  assert.deepEqual(Array.from(cases, q => [q.id, q.comparison, q.answer]), [[12,'B','A'],[13,'B','C'],[14,'C','A'],[18,'A','D']]);
+  assert.equal(extra.length, 11);
+  assert.equal(passages.nl.paragraphs.length, 6);
+  assert.equal(passages.tho.paragraphs.length, 6);
+  assert.equal(new Set(cases.concat(extra).map(q => q.id)).size, 15);
+  for (const q of [...cases, ...extra]) {
+    const ps = passages[q.passageId];
+    assert.ok(f.window.HSCA_READING_MODULES.some(m => m.id === ps.moduleId && m.genreKey === ps.category));
+    assert.equal(Object.keys(q.options).join(''), 'ABCD');
+    assert.equal(Object.keys(q.distractors).sort().join(''), 'ABCD'.replace(q.answer, ''));
+    assert.ok(q.evidence.length && q.evidence.every(text => ps.paragraphs.some(p => p.includes(text))));
+    if (q.comparison) assert.ok(q.limit && q.pivot && q.why && q.check.length === 2);
+  }
+  assert.match(cases[1].limit, /“ta”/);
+  const search = f.elements.get('exam-query');
+  search.value = 'chieu song thuong';
+  search.listeners.input[0]();
+  assert.match(f.elements.get('logic-entry-home').innerHTML, /#chua-de-13/);
+  assert.doesNotMatch(f.elements.get('test-list').innerHTML, /Không có đề khớp/);
+});
+
+check('Review is read-only, retries compare first and final choices, one grade per item and safe backup', () => {
+  const f = environment(), a = f.window.HSCA_ANALYTICS;
+  const root = f.elements.get('reading-logic-root');
+  const children = {};
+  root.querySelector = selector => children[selector] ||= {
+    dataset: {}, focus() {}, setAttribute() {}, scrollIntoView() {}, scrollTop:0,
+    querySelector() { return null; }
+  };
+  const open = hash => {
+    f.window.location = {hash};
+    assert.equal(f.window.HSCA_LOGIC.openLink(), true);
+  };
+  const key = 'hsca_reading_logic_v1';
+  const click = (lc, letter) => {
+    const button = { dataset:{lc,letter}, setAttribute() {}, scrollIntoView() {} };
+    root.listeners.click[0]({ target:{ closest:() => button } });
+  };
+  open('#chua-de-13');
+  assert.match(root.innerHTML, /Điểm còn tranh luận/);
+  assert.match(root.innerHTML, /<mark data-lc-mark="2">những gì ta gửi gắm<\/mark>/);
+  assert.equal(f.storage.getItem(key), null);
+  assert.equal(a.getCombinedCompetency().isBaseline, true);
+  open('#lam-lai-12');
+  assert.doesNotMatch(root.innerHTML, /<mark|logic-key|logic-pivot/);
+  click('pick','A'); click('pick','B'); click('keep'); click('pick','B');
+  root.listeners.input[0]({target:{id:'logic-note', value:'<b>Căn cứ</b>'}});
+  assert.equal(a.getCombinedCompetency().isBaseline, true);
+  open('#lam-lai-12');
+  assert.match(root.innerHTML,/&lt;b&gt;Căn cứ/);
+  click('grade'); click('grade');
+  const data = JSON.parse(f.storage.getItem(key));
+  assert.equal(data[12].first,'A'); assert.equal(data[12].pick,'B');
+  assert.equal(data[12].checked,true);
+  assert.match(root.innerHTML,/Chưa đúng theo đề/);
+  assert.doesNotMatch(root.innerHTML, /<mark|logic-key|logic-pivot/);
+  click('show');
+  assert.match(children['#logic-solution'].innerHTML, /logic-pivot/);
+  assert.match(children['#logic-solution'].innerHTML, /&lt;b&gt;Căn cứ/);
+  assert.equal(a.getErrorLog()['study:song-thuong:q12'].wrongCount, 1);
+  open('#lam-lai-13'); click('pick','B'); click('pick','C'); click('grade');
+  open('#luyen-them-15'); click('pick','C'); click('grade');
+  const comp = a.getCombinedCompetency();
+  assert.equal(comp.genres.find(g => g.category==='Nghị luận').total,1);
+  assert.equal(comp.genres.find(g => g.category==='Thơ / Văn nghệ').correct,2);
+  open('#chua-de-14'); click('seed'); click('seed');
+  const log = a.getErrorLog();
+  assert.equal(Object.keys(log).length,3);
+  assert.equal(log['study:song-thuong:q12'].wrongCount,1);
+  assert.equal(log['study:song-thuong:q18'].lastWrongPick,'A');
+  assert.equal(log['study:song-thuong:q14'].wrongCount,1);
+  const backup = a.buildBackup(), fresh = environment();
+  fresh.window.HSCA_ANALYTICS.restoreBackup(backup);
+  assert.equal(fresh.storage.getItem(key), f.storage.getItem(key));
+  data[12].first = 'Z';
+  backup.data[key] = JSON.stringify(data);
+  assert.throws(() => fresh.window.HSCA_ANALYTICS.restoreBackup(backup));
+  assert.equal(fresh.storage.getItem(key), f.storage.getItem(key));
+});
+
+check('A timed paper keeps original picks through resume and never infers them for older drafts', () => {
+  const f = environment(), test = f.window.HSCA_TESTS[0];
+  const key = 'hsca_draft_v1_' + test.id;
+  const pick = (env, id, value) => {
+    const radio = { value, getAttribute: () => String(id) };
+    env.elements.get('question-list').listeners.change[0]({target:{closest:() => radio}});
+  };
+  const correct = id => test.questions[id-1].answer;
+  const wrong = (id, i = 0) => [...'ABCD'].filter(x => x !== correct(id))[i];
+  f.window.HSCA_APP.startTestById(test.id, 'reading');
+  pick(f, 1, correct(1)); pick(f, 1, wrong(1)); pick(f, 2, wrong(2));
+  const saved = JSON.parse(f.storage.getItem(key));
+  assert.equal(saved.firstAnswers[1], correct(1));
+  assert.equal(saved.answers[1], wrong(1));
+  const resume = draft => {
+    const fresh = environment({[key]:JSON.stringify(draft)});
+    fresh.click('test-list','resume-test',{'data-test-id':test.id});
+    return fresh;
+  };
+  const resumed = resume(saved);
+  pick(resumed, 2, correct(2)); pick(resumed, 3, wrong(3)); pick(resumed, 3, wrong(3,1));
+  pick(resumed, 4, correct(4)); pick(resumed, 4, wrong(4)); pick(resumed, 4, correct(4));
+  resumed.elements.get('btn-confirm-submit').listeners.click[0]();
+  const attempt = resumed.window.HSCA_APP.getHistory()[0];
+  assert.equal(attempt.firstAnswers[2], wrong(2));
+  assert.equal(attempt.correctCount,2);
+  assert.match(resumed.elements.get('result-changes').innerHTML, /1 sai → đúng · 1 đúng → sai · 1 sai → sai/);
+  assert.doesNotMatch(resumed.elements.get('result-changes').innerHTML, /Câu 4/);
+  assert.match(resumed.elements.get('review-list').innerHTML, /Lần đầu/);
+  const backup = resumed.window.HSCA_ANALYTICS.buildBackup();
+  environment().window.HSCA_ANALYTICS.restoreBackup(backup);
+  delete saved.firstAnswers;
+  const old = resume(saved);
+  pick(old,1,correct(1)); pick(old,3,correct(3));
+  assert.deepEqual(JSON.parse(old.storage.getItem(key)).firstAnswers, {3:correct(3)});
+});
 console.log('\n' + checks + ' regression checks passed.');

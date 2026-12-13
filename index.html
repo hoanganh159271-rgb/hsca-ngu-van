@@ -17,6 +17,7 @@
   </script>
   <link rel="stylesheet" href="./css/style.css?v=5">
   <link rel="stylesheet" href="./css/library.css?v=1">
+  <link rel="stylesheet" href="./css/reading-logic.css?v=1">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -88,6 +89,7 @@
             <input type="search" id="exam-query" placeholder="Tìm đề, thể loại, chủ đề…" aria-label="Tìm kiếm đề thi">
             <div id="exam-chips" class="filter-pills" role="group" aria-label="Lọc đề"></div>
           </div>
+          <div id="logic-entry-home"></div>
           <div id="test-list" class="test-grid"></div>
         </section>
 
@@ -103,6 +105,10 @@
 
     <section class="view" id="view-tutor" aria-label="Học từng câu" hidden>
       <div class="wrap tutor-page" id="tutor-root"></div>
+    </section>
+
+    <section class="view" id="view-logic" aria-label="Chữa đề Đọc hiểu" hidden>
+      <div class="wrap" id="reading-logic-root"></div>
     </section>
 
     <!-- VIEW 2: PHÒNG THI SPLIT-SCREEN -->
@@ -262,6 +268,7 @@
         </section>
 
         <div id="result-next"></div>
+        <div id="result-changes"></div>
         <section class="section-block" id="res-writing-section" aria-labelledby="res-writing-heading" hidden>
           <h2 class="section-title" id="res-writing-heading">Tự luận · Điểm tham khảo theo bản đã nộp</h2>
           <div id="res-writing-summary" class="revision-grid"></div>
@@ -385,6 +392,7 @@
   <script src="./data/reading-modules.js?v=2"></script>
   <script src="./data/essay-library.js"></script>
   <script src="./data/micro-practice.js"></script>
+  <script src="./data/reading-logic.js?v=1"></script>
   <script src="./data/write-revision-examples.js"></script>
   <script src="./data/study-plan.js"></script>
   <script src="./js/gemini-config.js"></script>
@@ -392,10 +400,11 @@
   <script src="./js/essay-coach.js?v=4"></script>
   <script src="./js/reading-packs.js?v=2"></script>
   <script src="./js/tutor.js"></script>
-  <script src="./js/bank.js"></script>
-  <script src="./js/app.js?v=5"></script>
-  <script src="./js/study.js?v=3"></script>
-  <script src="./js/analytics.js?v=3"></script>
+  <script src="./js/reading-logic.js?v=1"></script>
+  <script src="./js/bank.js?v=2"></script>
+  <script src="./js/app.js?v=6"></script>
+  <script src="./js/study.js?v=4"></script>
+  <script src="./js/analytics.js?v=4"></script>
   <script src="./js/study-plan.js"></script>
 </body>
 </html>

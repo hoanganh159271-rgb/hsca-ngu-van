@@ -200,6 +200,7 @@
     html += '  </div>';
     html += '</section>';
 
+    html += window.HSCA_LOGIC.entry();
     if (window.HSCA_READING_PACKS) html += window.HSCA_READING_PACKS.render();
 
     // Search & Filter Toolbar
@@ -536,6 +537,8 @@
     html += '  </div>';
     html += '  <p class="theory-summary" style="margin-bottom: 0;">' + escapeHtml(mod.description) + '</p>';
     html += '</section>';
+
+    if (mod.id === 'cd1-tho' || mod.id === 'cd2-nghi-luan') html += window.HSCA_LOGIC.entry(mod.id === 'cd1-tho' ? 13 : 12);
 
     // 4 Sub-tabs
     html += '<nav class="study-subtabs" aria-label="Phần học trong chuyên đề">';
