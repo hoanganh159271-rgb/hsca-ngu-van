@@ -311,7 +311,7 @@
         html += '<tr>';
         html += '<td class="tabular"><strong>Dạng ' + f.num + '</strong></td>';
         html += '<td><span class="level-chip">' + escapeHtml(f.level) + '</span></td>';
-        html += '<td><strong>' + escapeHtml(f.name) + '</strong></td>';
+        html += '<td><strong>' + escapeHtml(f.name) + '</strong>' + window.HSCA_SCOPE.formHint(f.num) + '</td>';
         html += '<td>' + escapeHtml(f.formula) + '</td>';
         html += '</tr>';
       }
@@ -538,7 +538,8 @@
     html += '  <p class="theory-summary" style="margin-bottom: 0;">' + escapeHtml(mod.description) + '</p>';
     html += '</section>';
 
-    if (mod.id === 'cd1-tho' || mod.id === 'cd2-nghi-luan') html += window.HSCA_LOGIC.entry(mod.id === 'cd1-tho' ? 13 : 12);
+    if (mod.id === 'cd1-tho' || mod.id === 'cd2-nghi-luan') html += window.HSCA_LOGIC.entry(mod.id === 'cd1-tho' ? 13 : 12, MODULES.indexOf(mod));
+    else html += window.HSCA_SCOPE.entry(MODULES.indexOf(mod));
 
     // 4 Sub-tabs
     html += '<nav class="study-subtabs" aria-label="Phần học trong chuyên đề">';

@@ -518,4 +518,145 @@ check('A timed paper keeps original picks through resume and never infers them f
   pick(old,1,correct(1)); pick(old,3,correct(3));
   assert.deepEqual(JSON.parse(old.storage.getItem(key)).firstAnswers, {3:correct(3)});
 });
+
+function scopeSession(seed) {
+  const f = environment(seed), w = f.window, root = f.elements.get('reading-logic-root');
+  w.history = {replaceState() { w.location.hash = ''; }};
+  const nodes = {};
+  root.querySelector = selector => nodes[selector] ||= {focus(){},scrollTop:0,innerHTML:''};
+  const open = hash => {
+    w.location = {hash};
+    assert.ok(w.HSCA_LOGIC.isLink(hash), hash);
+    assert.ok(w.HSCA_LOGIC.openLink(), hash);
+    return root.innerHTML;
+  };
+  const click = (sc,i) => {
+    const b = {dataset:{sc,i:i == null ? undefined : String(i)}};
+    const target = {closest:s=> s === 'button[data-sc]' ? b : null};
+    for (const fn of root.listeners.click) fn({target});
+    return root.innerHTML;
+  };
+  const input = target => root.listeners.input.forEach(fn=>fn({target}));
+  return {f,w,root,open,click,input,nodes,read:()=>JSON.parse(f.storage.getItem('hsca_scope_v1'))};
+}
+check('Scope guide has a practice link for every form, handles Vietnamese search and matches module links', () => {
+  const {f,w,open,click,input,nodes} = scopeSession();
+  const {forms,questions,sets} = w.HSCA_SCOPE_DATA;
+  assert.equal(Object.keys(forms).length,44);
+  assert.equal(questions.length,56);
+  assert.equal(sets.length,7);
+  const page = open('#pham-vi-doc');
+  assert.equal(page.match(/<th scope="row">/g).length,44);
+  assert.match(page,/“êm ả” tả cảnh chiều/);
+  click('lens',0);
+  assert.match(nodes['.sc-example'].innerHTML,/đường cong/);
+  click('lens',2);
+  assert.match(nodes['.sc-example'].innerHTML,/Toàn ngữ liệu/);
+  input({dataset:{scFilter:'term'},value:'LUAN DE'});
+  assert.match(nodes['[data-sc-rows]'].innerHTML,/Luận đề và phạm vi/);
+  input({dataset:{scFilter:'term'},value:'zzzz'});
+  assert.match(nodes['[data-sc-rows]'].innerHTML,/0 \/ 44/);
+  click('clear');
+  assert.match(nodes['[data-sc-rows]'].innerHTML,/44 \/ 44/);
+  for (const form of Object.values(forms)) {
+    const linked = questions.filter(q=>q.type===form.code);
+    assert.ok(linked.length);
+    const filtered = open('#pham-vi-doc-'+form.code);
+    assert.match(filtered,/1 \/ 44/);
+    for (const q of linked) assert.ok(filtered.includes('href="#luyen-pham-vi-'+q.id+'"'));
+  }
+  for (const [i,m] of w.HSCA_READING_MODULES.entries()) {
+    const url = '#pham-vi-doc-'+'pnitkdvg'[i];
+    w.HSCA_STUDY.openModule(m.id,'theory');
+    const rendered = f.elements.get('study-detail-root').innerHTML;
+    assert.ok(rendered.includes('href="'+url+'"'));
+    if (!i) assert.equal(rendered.match(/class="sc-form-link"/g).length,20);
+    const count = Object.values(forms).filter(x=>x.module===i).length;
+    assert.equal(open(url).match(/<th scope="row">/g).length,count);
+  }
+  for (const hash of ['#pham-vi-doc-p21','#pham-vi-doc-unknown','#luyen-pham-vi-57','#luyen-pham-vi-0','#other'])
+    assert.equal(w.HSCA_LOGIC.isLink(hash),false);
+  assert.equal(f.storage.getItem('hsca_scope_v1'),null);
+});
+check('All 56 three-step tasks use exact excerpts, no premature key and a reason per distractor and weaker proof', () => {
+  const {w,open,click,read} = scopeSession();
+  const {areas,forms,questions,passages} = w.HSCA_SCOPE_DATA;
+  assert.equal(questions.filter(q=>forms[q.type].module===0).length,32);
+  assert.equal(questions.filter(q=>forms[q.type].module===1).length,8);
+  questions.forEach((q,i)=>{
+    assert.equal(q.id,i+1);
+    assert.ok(areas[q.area] && forms[q.type] && q.route && q.explanation);
+    assert.equal(Object.keys(q.options).join(''),'ABCD');
+    assert.equal(Object.keys(q.distractors).sort().join(''),'ABCD'.replace(q.answer,''));
+    assert.equal(q.quotes.length,3);
+    assert.equal(q.proofNotes.length,3);
+    assert.equal(q.proofNotes[q.proof],'');
+    const p = passages[q.passageId];
+    q.quotes.forEach((set,n)=>{
+      assert.ok(set.length && set.every(phrase=>phrase && p.paragraphs.some(line=>line.includes(phrase))), 'proof '+q.id);
+      if (q.proof!==n) assert.ok(q.proofNotes[n].length>20);
+    });
+    const page = open('#luyen-pham-vi-'+q.id);
+    assert.doesNotMatch(page,/<mark |data-sc="proof"|data-sc="pick"|sc-solution/);
+    if (p.figure) assert.ok(page.includes(p.figure.src));
+    assert.match(click('area',q.area),/data-sc="proof"/);
+    const choices = click('proof',q.proof);
+    assert.equal((choices.match(/<mark data-sc-mark>/g)||[]).length,q.quotes[q.proof].length);
+    assert.match(choices,/data-sc="pick"/);
+    assert.doesNotMatch(click('pick',q.answer),/sc-solution|logic-key/);
+    assert.doesNotMatch(click('submit'),/sc-solution|logic-key|Căn cứ gợi ý/);
+    const detail = click('reveal');
+    for (const note of [...q.proofNotes, q.explanation, q.route, ...Object.values(q.distractors)])
+      assert.ok(detail.includes(w.HSCA_TUTOR.escape(note)),q.id+' missing reason');
+    assert.equal(read().done[q.id].pick,q.answer);
+  });
+  assert.match(open('#loi-pham-vi'),/56 câu đạt cả ba bước/);
+  assert.equal(Object.keys(w.HSCA_ANALYTICS.getErrorLog()).length,0);
+  assert.equal(w.HSCA_APP.getHistory().length,0);
+  let total=0;
+  w.HSCA_SCOPE.addScores(()=>total++);
+  assert.equal(total,56);
+});
+check('Scope, evidence and answer are independent. Resume, retry, first choice, review log and backup agree', () => {
+  const {f,w,open,click,input,read} = scopeSession(), a = w.HSCA_ANALYTICS;
+  open('#luyen-pham-vi-1');
+  click('area','W'); click('proof',0); click('pick','A');
+  input({id:'sc-note',value:'<i>khổ cuối</i>'});
+  click('back'); click('step',0); click('area','K'); click('proof',0);
+  assert.match(open('#luyen-pham-vi-1'),/&lt;i&gt;khổ cuối/);
+  assert.equal(a.getCombinedCompetency().isBaseline,true);
+  click('pick','B');
+  const grade = click('submit');
+  assert.match(grade,/Khác gợi ý/);
+  assert.match(grade,/Căn cứ<b>Chưa đúng/);
+  assert.match(grade,/Đáp án<b>Đúng/);
+  assert.equal(a.getCombinedCompetency().isBaseline,false);
+  assert.equal(Object.keys(a.getErrorLog()).length,0);
+  assert.match(click('reveal'),/hai vụ mùa/);
+  assert.match(open('#loi-pham-vi'),/chọn căn cứ yếu hơn ở 1 câu/);
+  open('#luyen-pham-vi-2');
+  click('area','K'); click('proof',2); click('pick','D'); click('pick','A'); click('submit');
+  click('pick','D'); click('submit');
+  assert.equal(read().done[2].first,'D');
+  assert.equal(read().done[2].pick,'A');
+  assert.equal(Object.keys(a.getErrorLog()).length,1);
+  assert.equal(a.getErrorLog()['study:scope:q2'].lastWrongPick,'A');
+  assert.match(open('#loi-pham-vi'),/1 sai → đúng · 1 đúng → sai/);
+  open('#luyen-pham-vi-2');
+  click('retry'); click('area','K'); click('proof',2); click('pick','D'); click('submit');
+  click('submit');
+  assert.equal(a.getErrorLog()['study:scope:q2'].consecutiveCorrect,1);
+  open('#luyen-pham-vi-3'); click('area','W');
+  const backup = a.buildBackup();
+  const restored = scopeSession();
+  restored.w.HSCA_ANALYTICS.restoreBackup(backup);
+  assert.match(restored.open('#luyen-pham-vi-3'),/data-sc="proof"/);
+  assert.deepEqual(restored.read(),read());
+  const bad = read();
+  bad.done[1].proof=3;
+  backup.data.hsca_scope_v1=JSON.stringify(bad);
+  assert.throws(()=>a.restoreBackup(backup));
+  assert.equal(read().done[1].proof,0);
+  assert.equal(f.storage.getItem('hsca_reading_logic_v1'),null);
+});
 console.log('\n' + checks + ' regression checks passed.');

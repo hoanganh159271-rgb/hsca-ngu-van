@@ -78,16 +78,17 @@
     button.disabled = count === missing.length;
   }
 
-  function entry(id = 12) {
+  function entry(id = 12, moduleIndex) {
     const q = cases.find(q => q.id === id);
     const single = q.passageId === 'tho';
-    return '<a class="logic-entry" href="' + url('chua-de', q.id) + '">' +
+    return '<div class="sc-launch"><a class="logic-entry" href="' + url('chua-de', q.id) + '">' +
       '<span class="logic-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M5 4h13l-3-3m3 3-3 3M19 20H6l3 3m-3-3 3-3M5 12l4 4 9-8"/></svg></span>' +
       '<span><strong>Khi nào nên đổi đáp án?</strong><small>' +
       (single ? 'Chiều sông Thương · Chủ thể trữ tình, từ lặp và hình ảnh thơ' :
         'Thần tượng lệch lạc &amp; Chiều sông Thương · Câu 12, 13, 14, 18') +
-      '</small></span><b>' + (single ? 'Chữa câu ' + q.id : 'Xem bài chữa') + ' →</b></a>';
+      '</small></span><b>' + (single ? 'Chữa câu ' + q.id : 'Xem bài chữa') + ' →</b></a>' +
+      window.HSCA_SCOPE.entry(moduleIndex) + '</div>';
   }
 
   function changeSummary(questions, first, final) {
@@ -169,6 +170,7 @@
       pair(q.answer, (q.comparison ? 'Đáp án theo đề' : 'Đáp án bài luyện') +
         (item && pick === q.answer ? ' · Bạn chọn' : ''), 'logic-key', q.explanation) +
       (q.limit ? '<p class="logic-limit"><strong>' + (q.id === 13 ? 'Điểm còn tranh luận' : 'Đọc kĩ hơn') + '</strong> · ' + esc(q.limit) + '</p>' : '') +
+      (q.id === 18 ? '<p class="logic-pivot"><b>Thử đổi câu hỏi</b>Nếu chỉ hỏi trăng giống múi bưởi ở nét nào, hãy dừng ở dáng cong. Đề hỏi cảm nhận nên cần xem vầng trăng ấy hiện ra trong cảnh nào. <a class="logic-link" href="#luyen-pham-vi-5">Khi nào có thể chọn vị ngọt? Thử câu 5 →</a></p>' : '') +
       '<details class="logic-more"><summary>Đối chiếu các phương án còn lại</summary>' +
       remaining.map(k => '<p><strong>' + k + '. ' + esc(q.options[k]) + '</strong> ' + esc(q.distractors[k]) + '</p>').join('') +
       (item && item.first !== q.answer && item.first !== pick ? '<p>Lựa chọn đầu của bạn là ' + item.first + '.</p>' : '') +
@@ -243,6 +245,7 @@
       '<h1>Khi nào nên đổi đáp án?</h1></div><nav class="logic-modes" aria-label="Cách học">' +
       Object.entries(modes).map(([name, data]) => modeLink(name, data.title)).join('') + '</nav></div>' +
       '<div class="logic-intro"><p>' + subtitle + '</p>' +
+      '<a class="logic-link" href="#pham-vi-doc">Đọc đến đâu là đủ? · Tra 44 dạng →</a>' +
       '<details class="logic-method"><summary>Cách so hai đáp án</summary><ol>' +
       '<li><b>Đề hỏi gì?</b> Khoanh đúng phạm vi. Nếu đề hỏi hai dòng thơ, dùng cả bài để kiểm tra cách hiểu hai dòng đó.</li>' +
       '<li><b>Chữ nào làm căn cứ?</b> Gạch chân phần khó chứng minh nhất ở mỗi đáp án. Một phương án chỉ đúng một nửa vẫn có thể là bẫy.</li>' +
@@ -269,6 +272,7 @@
 
   const match = hash => /^#(chua-de|lam-lai|luyen-them)-(\d+)$/.exec(hash || '');
   function openLink() {
+    if (window.HSCA_SCOPE.openLink()) { current = null; return true; }
     const params = match(window.location?.hash);
     if (!params) return false;
     const question = modes[params[1]].list.find(item => String(item.id) === params[2]);
@@ -353,5 +357,5 @@
     }
   });
 
-  window.HSCA_LOGIC = { entry, validate, openLink, changeSummary, addScores, isLink: hash => !!match(hash) };
+  window.HSCA_LOGIC = { entry, validate, openLink, changeSummary, addScores, isLink: hash => !!match(hash) || window.HSCA_SCOPE.isLink(hash) };
 })();

@@ -338,6 +338,7 @@
     });
 
     window.HSCA_LOGIC?.addScores(addPick);
+    window.HSCA_SCOPE?.addScores(addPick);
     if (totalExamAttempts === 0 && totalPracticeAnswered === 0 && !guidedCount) {
       return {
         isBaseline: true,
@@ -440,6 +441,7 @@
     });
     if (!validObject(value)) return false;
     if (key === 'hsca_reading_logic_v1') return Boolean(window.HSCA_LOGIC?.validate(value));
+    if (key === 'hsca_scope_v1') return Boolean(window.HSCA_SCOPE?.validate(value));
     if (key.indexOf('hsca_draft_v1_') === 0 && value.firstAnswers !== undefined && !validAnswers(value.firstAnswers)) return false;
     if (key === 'hsca_essay_drafts_v1') return Object.values(value).every(function (v) { return typeof v === 'string'; });
     if (key === 'hsca_essay_rubric_v1') return Object.values(value).every(function (v) { return validObject(v) && Object.values(v).every(function (b) { return typeof b === 'boolean'; }); });

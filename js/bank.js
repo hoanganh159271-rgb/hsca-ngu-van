@@ -123,7 +123,7 @@
     $('bank-search').hidden = $('test-list').hidden = schools;
     $('official-papers').hidden = !schools;
     const matchesLesson = query.split(/\s+/).every(word =>
-      'chua de doc hieu logic doi dap an nghi luan xa hoi nlxh than tuong lech lac tho chieu song thuong huu thinh cau 12 13 14 18'.includes(word));
+      'chua de doc hieu logic doi dap an nghi luan xa hoi nlxh than tuong lech lac tho chieu song thuong huu thinh cau 12 13 14 18 pham vi doc suy luan can cu bang chung dan chung doc den dau la du trang non mui buoi 44 dang luyen 56'.includes(word));
     const showLesson = !schools && matchesLesson && ['Tất cả', 'Thơ', 'Mới'].includes(filter);
     const requested = query.match(/\b(12|13|14|18)\b/);
     const poetry = filter === 'Thơ' || /\b(tho|chieu|song|thuong|huu|thinh)\b/.test(query);
