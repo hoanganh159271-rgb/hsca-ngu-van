@@ -233,6 +233,9 @@
     if (state.currentView === 'logic' && viewName !== 'logic' && window.HSCA_LOGIC.isLink(window.location?.hash)) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
+    if (state.currentView === 'plan' && viewName !== 'plan' && window.HSCA_CLASSROOM?.isLink(window.location?.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     state.currentView = viewName;
     var isExam = viewName === 'exam';
     $('main-header').hidden = isExam;
@@ -2653,7 +2656,8 @@
       }
     }
     window.addEventListener('hashchange', function () {
-      if (state.currentView === 'exam' || window.HSCA_LOGIC.openLink()) return;
+      if (state.currentView === 'exam' || window.HSCA_CLASSROOM?.openLink() || window.HSCA_LOGIC.openLink()) return;
+      if (state.currentView === 'plan' && !window.location.hash) { renderHome(); switchView('home'); return; }
       if (state.currentView === 'logic') {
         if (window.location.hash === '#phong-viet') return window.HSCA_APP.openEssaySubtab('studio');
         renderHome();

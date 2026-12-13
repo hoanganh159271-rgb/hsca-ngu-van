@@ -659,4 +659,44 @@ check('Scope, evidence and answer are independent. Resume, retry, first choice, 
   assert.equal(read().done[1].proof,0);
   assert.equal(f.storage.getItem('hsca_reading_logic_v1'),null);
 });
+
+check('Class plan covers 32 sessions, 114 distinct lessons, the split session and all 30 exam practices', () => {
+  const f=environment(), w=f.window, {groups,lessons,plan}=w.HSCA_CLASSES;
+  const c=w.HSCA_CLASSROOM;
+  assert.equal(Object.keys(groups).length,5);
+  assert.equal(Object.keys(lessons).length,114);
+  assert.deepEqual(Object.keys(plan),Array.from(w.HSCA_STUDY_PLAN,s=>s.id));
+  const seen=new Set();
+  for(const [id,value] of Object.entries(plan)) {
+    assert.ok(value.core.length+value.refs.length>0);
+    assert.ok(c.forSession(id).includes('cl-session'));
+    assert.ok(!c.forSession(id).includes('undefined'));
+    assert.ok(c.searchText(id).includes(id));
+    for(const k of [...value.core,...value.extra]) {
+      assert.ok(lessons[k],k);
+      seen.add(k);
+    }
+  }
+  assert.equal(seen.size,114);
+  assert.equal(lessons.p31.num,'25a');
+  assert.equal(lessons.p32.num,'25b');
+  assert.match(lessons.r33.note,/viết tay/);
+  assert.equal(Object.values(lessons).filter(a=>a.source==='t').length,30);
+  assert.ok(!c.isLink('#lo-trinh-B32')&&!c.isLink('#khoa-van-11'));
+  w.location={hash:'#khoa-van'};
+  assert.ok(c.openLink());
+  const view=f.elements.get('study-plan-root');
+  assert.match(view.innerHTML,/114 \/ 114 bài/);
+  assert.doesNotMatch(view.innerHTML,/cl-watch|youtube\.com|https:\/\/drive.google.com/);
+  w.location.hash='#khoa-van-1';c.openLink();
+  assert.match(view.innerHTML,/Đọc hiểu thơ/);
+  assert.doesNotMatch(view.innerHTML,/Chuyên đề Truyện/);
+  w.location.hash='#lo-trinh-B03';c.openLink();
+  assert.match(view.innerHTML,/plan-B03/);
+  assert.doesNotMatch(view.innerHTML,/plan-B07/);
+  w.location.hash='#lo-trinh';c.openLink();
+  assert.equal((view.innerHTML.match(/<article class="plan-card/g)||[]).length,32);
+  assert.doesNotMatch(view.innerHTML,/cl-watch|<script/);
+  assert.ok(!JSON.stringify(w.HSCA_ANALYTICS.buildBackup()).includes('van-course-index'));
+});
 console.log('\n' + checks + ' regression checks passed.');

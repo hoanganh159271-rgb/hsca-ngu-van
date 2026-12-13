@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   var KEY = 'hsca_study_plan_v1';
+  var classes = window.HSCA_CLASSROOM;
   var sessions = window.HSCA_STUDY_PLAN || [];
   var ui = { week: 'all', filter: 'all', search: '' };
   var $ = function (id) { return document.getElementById(id); };
@@ -49,7 +50,7 @@
       var st = status(s, state);
       return (ui.week === 'all' || String(s.week) === ui.week) &&
         (ui.filter === 'all' || ui.filter === st || (ui.filter === 'pending' && st !== 'done')) &&
-        (!query || fold([s.code, s.title, s.target, s.materials, (state[s.id] || {}).note].join(' ')).includes(query));
+        (!query || fold([s.code, s.title, s.target, s.materials, classes.searchText(s.id), (state[s.id] || {}).note].join(' ')).includes(query));
     });
     if (!shown.length) return '<p class="empty-state">Không có buổi học phù hợp với bộ lọc.</p>';
     var html = '';
@@ -65,7 +66,8 @@
         html += '<article class="plan-card is-' + st + '" id="plan-' + s.id + '"><div class="plan-card-meta"><strong>' + esc(s.code) + '</strong><span class="plan-status">' + names[st] + '</span></div>';
         html += '<h3>' + esc(s.title) + '</h3><p class="plan-date"><time datetime="' + s.date + '">' + dateLabel(s.date) + '</time> · ' + esc(s.time) + '</p>';
         html += '<div class="plan-tags"><span class="meta-chip">' + esc(s.type) + '</span><span class="meta-chip">' + esc(s.priority) + '</span></div>';
-        html += '<p><strong>Mục tiêu:</strong> ' + esc(s.target) + '</p><p class="module-source-line"><strong>Tài liệu trong lịch gốc:</strong> ' + esc(s.materials) + '</p>';
+        html += '<p><strong>Mục tiêu</strong> · ' + esc(s.target) + '</p>';
+        html += classes.forSession(s.id);
         html += '<button class="btn btn-outline btn-sm" type="button" data-plan-action="open" data-session="' + s.id + '">' + (s.actionTab === 'exam' ? 'Mở đề thi · Full 90 phút' : s.actionTab === 'modules' ? 'Học chuyên đề tương ứng' : s.actionTab === 'writing' ? 'Mở phòng viết' : 'Mở bản đồ & sổ lỗi sai') + '</button>';
         html += '<label class="plan-complete"><input type="checkbox" data-plan-complete="' + s.id + '"' + (saved.completed ? ' checked' : '') + '> Đã hoàn thành buổi học</label>';
         html += '<label class="plan-note-label" for="note-' + s.id + '">Ghi chú buổi học</label><textarea id="note-' + s.id + '" class="plan-note" rows="2" maxlength="6000" data-plan-note="' + s.id + '" placeholder="Điểm đạt được, lỗi cần sửa, việc cần ôn lại…">' + esc(saved.note || '') + '</textarea></article>';
@@ -74,27 +76,41 @@
     });
     return html;
   }
+  function show(id) {
+    var target = sessions.find(function (s) { return s.id === id; });
+    ui.week = target ? String(target.week) : 'all';
+    ui.search = ''; ui.filter = 'all';
+    render();
+    window.HSCA_APP.switchView('plan');
+    if (target) $('plan-' + target.id)?.scrollIntoView({ block:'start' });
+  }
   function render() {
     var root = $('study-plan-root');
     if (!root) return;
+    if (classes.isDirectory()) { root.innerHTML = classes.directory(); return; }
     var state = load(), done = sessions.filter(function (s) { return status(s, state) === 'done'; }).length;
     var next = sessions.find(function (s) { return status(s, state) !== 'done'; });
     var pct = Math.round(done / sessions.length * 100);
-    var html = '<section class="study-hero"><h1 class="home-title">Lộ trình 10 tuần cá nhân hóa</h1><p class="home-lead">Khởi động, vá lỗ hổng, phủ rộng thể loại, luyện viết và thực chiến 90 phút. Lịch từ 04/12/2026 đến 21/02/2027 được giữ nguyên theo kế hoạch của bạn.</p></section>';
-    html += '<section class="plan-overview"><div><strong>' + done + '/' + sessions.length + ' buổi hoàn thành · ' + pct + '%</strong><p>32 mục gồm B00 khởi động và B01–B31. Các buổi tuần 10 trải đến 21/02 theo lịch gốc. Giờ Việt Nam (UTC+7).</p><div class="progress-track" role="progressbar" aria-label="Tiến độ lộ trình" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-fill is-ok" style="width:' + pct + '%"></div></div></div>';
-    if (next) html += '<div><span class="questions-hint">Buổi tiếp theo chưa hoàn thành</span><h2>' + esc(next.code + ' · ' + next.title) + '</h2><button type="button" class="btn btn-primary btn-sm" data-plan-action="open" data-session="' + next.id + '">Tiếp tục học</button></div>';
+    var html = '<section class="study-hero"><h1 class="home-title">Lộ trình Văn H-SCA</h1><p class="home-lead">Từ 04/12/2026 đến 21/02/2027 · Học theo buổi hoặc chọn bài riêng của PEDA và EMPIRE.</p></section>';
+    html += classes.controls();
+    html += '<section class="plan-overview"><div><strong>' + done + '/' + sessions.length + ' buổi hoàn thành · ' + pct + '%</strong><p>B00 khởi động và B01–B31 · Giờ Việt Nam (UTC+7). Số buổi của trung tâm có thể khác lịch cá nhân.</p><div class="progress-track" role="progressbar" aria-label="Tiến độ lộ trình" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-fill is-ok" style="width:' + pct + '%"></div></div></div>';
+    if (next) html += '<div><span class="questions-hint">Buổi tiếp theo chưa hoàn thành</span><h2>' + esc(next.code + ' · ' + next.title) + '</h2><a class="btn btn-primary btn-sm" href="#lo-trinh-' + next.id + '">Đến buổi học</a></div>';
     else html += '<p class="plan-all-done">Bạn đã hoàn thành toàn bộ lộ trình. Tiếp tục luyện sổ lỗi sai để giữ phong độ.</p>';
-    html += '</section><p class="module-source-line">Nội dung học và bài tập có sẵn trong web. Tên handout/PDF trong lịch là nhãn tài liệu gốc; nút học mở nội dung tích hợp tương ứng, không yêu cầu mở Drive.</p>';
+    html += '</section>';
     html += '<div class="study-toolbar"><label>Tuần học <select id="plan-week" class="plan-select"><option value="all">Tất cả các tuần</option>';
     for (var week = 0; week <= 10; week++) html += '<option value="' + week + '"' + (ui.week === String(week) ? ' selected' : '') + '>' + (week === 0 ? 'Khởi động' : 'Tuần ' + week) + '</option>';
-    html += '</select></label><input type="search" class="study-search-input" id="plan-search" value="' + esc(ui.search) + '" placeholder="Tìm bài học, mục tiêu hoặc ghi chú…" aria-label="Tìm buổi học"></div><div class="study-filter-pills">';
+    html += '</select></label><input type="search" class="study-search-input" id="plan-search" value="' + esc(ui.search) + '" placeholder="Tìm buổi, bài giảng hoặc ghi chú…" aria-label="Tìm buổi học"></div><div class="study-filter-pills">';
     [['all', 'Tất cả'], ['pending', 'Chưa xong'], ['today', 'Hôm nay'], ['overdue', 'Cần học bù'], ['done', 'Đã xong']].forEach(function (f) {
       html += '<button type="button" class="filter-pill' + (ui.filter === f[0] ? ' is-active' : '') + '" data-plan-filter="' + f[0] + '">' + f[1] + '</button>';
     });
     html += '</div><p id="plan-save-status" class="module-source-line" role="status">Tiến độ và ghi chú tự động lưu trên trình duyệt này. Có thể sao lưu ở Bản đồ năng lực.</p><div id="plan-sessions">' + cardsHtml() + '</div>';
     root.innerHTML = html;
   }
-  $('nav-tab-plan').addEventListener('click', function () { render(); window.HSCA_APP.switchView('plan'); });
+  $('nav-tab-plan').addEventListener('click', function () {
+    classes.setPlan();
+    if (window.location && window.history) window.history.replaceState(null, '', window.location.pathname + window.location.search + '#lo-trinh');
+    show();
+  });
   $('study-plan-root').addEventListener('click', function (e) {
     var open = e.target.closest('[data-plan-action="open"]');
     if (open) openSession(open.getAttribute('data-session'));
@@ -117,5 +133,6 @@
     state[id] = { completed: Boolean((state[id] || {}).completed), note: e.target.value };
     if (save(state)) $('plan-save-status').textContent = 'Đã lưu ghi chú ' + id + '.';
   });
-  window.HSCA_PLAN = { render: render, load: load, openSession: openSession };
+  window.HSCA_PLAN = { render: render, load: load, openSession: openSession, show: show };
+  classes.init();
 })();

@@ -541,6 +541,7 @@
     if (mod.id === 'cd1-tho' || mod.id === 'cd2-nghi-luan') html += window.HSCA_LOGIC.entry(mod.id === 'cd1-tho' ? 13 : 12, MODULES.indexOf(mod));
     else html += window.HSCA_SCOPE.entry(MODULES.indexOf(mod));
 
+    if (window.HSCA_CLASSROOM) html += window.HSCA_CLASSROOM.moduleLink(MODULES.indexOf(mod));
     // 4 Sub-tabs
     html += '<nav class="study-subtabs" aria-label="Phần học trong chuyên đề">';
     var subTabs = [
