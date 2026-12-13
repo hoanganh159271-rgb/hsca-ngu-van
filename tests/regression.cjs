@@ -699,4 +699,35 @@ check('Class plan covers 32 sessions, 114 distinct lessons, the split session an
   assert.doesNotMatch(view.innerHTML,/cl-watch|<script/);
   assert.ok(!JSON.stringify(w.HSCA_ANALYTICS.buildBackup()).includes('van-course-index'));
 });
+check('Display controls persist independently of the exam font and stay within bounds', () => {
+  const f=environment({hsca_font_size:'20'}), field=id=>f.elements.get('display-'+id);
+  const press=id=>field(id).listeners.click[0]();
+  assert.equal(field('reset').textContent,'18');
+  for(let i=0;i<5;i++) press('larger');
+  assert.equal(field('reset').textContent,'22');
+  assert.equal(field('larger').disabled,true);
+  assert.equal(environment(Object.fromEntries(f.storage.values)).elements.get('display-reset').textContent,'22');
+  for(let i=0;i<7;i++) press('smaller');
+  assert.equal(field('reset').textContent,'16');
+  assert.equal(field('smaller').disabled,true);
+  press('reset');
+  assert.equal(f.storage.getItem('van-display-size-v1'),'18');
+  assert.equal(f.storage.getItem('hsca_font_size'),'20');
+});
+check('Only one lesson is visible and its selected row and saved notes agree', () => {
+  const f=environment({hsca_study_plan_v1:JSON.stringify({B03:{completed:true,note:'Thơ <3'}})});
+  const w=f.window, html=()=>f.elements.get('study-plan-root').innerHTML;
+  const visible=()=>html().match(/<article class="plan-card[^>]+>/g).filter(tag=>!tag.includes('hidden'));
+  w.location={hash:'#lo-trinh-B03'};
+  w.HSCA_CLASSROOM.openLink();
+  assert.equal(visible().length,1);
+  assert.match(visible()[0],/is-done" id="plan-B03"/);
+  assert.match(html(),/data-pick-day="B03" aria-controls="plan-B03" aria-current="true"/);
+  assert.equal((html().match(/<article class="plan-card/g)||[]).length,3);
+  assert.match(html(),/Thơ &lt;3/);
+  w.location.hash='#lo-trinh';
+  w.HSCA_CLASSROOM.openLink();
+  assert.equal(visible().length,1);
+  assert.equal((html().match(/<article class="plan-card/g)||[]).length,32);
+});
 console.log('\n' + checks + ' regression checks passed.');

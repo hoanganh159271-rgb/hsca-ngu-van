@@ -180,8 +180,8 @@
 
     var html = '';
     html += '<section class="study-hero">';
-    html += '  <h1 class="home-title">Chuyên đề Đọc hiểu chuẩn H-SCA &amp; SPT</h1>';
-    html += '  <p class="home-lead">Hệ thống 8 chuyên đề với nội dung học và bài tập tích hợp: bảng 20 dạng thơ, mô hình lập luận, bẫy kinh điển, luyện nhanh có tô sáng văn bản và checklist bài học tự lưu; tài liệu nguồn là tham khảo tùy chọn.</p>';
+    html += '  <h1 class="home-title">Chuyên đề Đọc hiểu</h1>';
+    html += '  <p class="home-lead">Chọn một trong 8 chuyên đề để học lý thuyết, nhận diện bẫy và luyện câu hỏi H-SCA, SPT.</p>';
     html += '</section>';
 
     // Personalized Recommendation Banner
@@ -201,11 +201,11 @@
     html += '</section>';
 
     html += window.HSCA_LOGIC.entry();
-    if (window.HSCA_READING_PACKS) html += window.HSCA_READING_PACKS.render();
+    if (window.HSCA_READING_PACKS) html += '<details class="study-mini"><summary>Luyện đọc hiểu ngắn <span>6 bộ · 5 câu mỗi bộ</span></summary>' + window.HSCA_READING_PACKS.render() + '</details>';
 
     // Search & Filter Toolbar
     html += '<div class="study-toolbar">';
-    html += '  <input type="search" class="study-search-input" id="study-search-input" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Tìm chuyên đề, từ khóa (vd: cấu tứ, nói mỉa, tùy bút, 20 dạng)..." aria-label="Tìm kiếm chuyên đề">';
+    html += '  <input type="search" class="study-search-input" id="study-search-input" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Tìm chuyên đề, từ khóa…" aria-label="Tìm kiếm chuyên đề">';
     html += '  <div class="study-filter-pills" role="group" aria-label="Lọc chuyên đề">';
     var filters = [
       { id: 'all', label: 'Tất cả (' + MODULES.length + ')' },

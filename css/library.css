@@ -1,8 +1,11 @@
 /* Kho đề, phiếu học từng ngữ liệu và hướng dẫn. Dùng cùng bảng màu với phòng thi. */
 [hidden] { display:none !important }
 :where(button, summary, input, a):focus-visible { outline:3px solid var(--accent); outline-offset:3px }
-#test-list-heading, .bank-detail, .guide-panel, .guide-answer, .guide-focus { scroll-margin-top:150px }
-.home-container { padding-top:24px }
+#test-list-heading, .bank-detail, .guide-panel, .guide-answer, .guide-focus { scroll-margin-top:92px }
+.home-container { padding-top:var(--gap) }
+.home-pair { display:grid; gap:var(--gap); margin-bottom:var(--gap); align-items:stretch }
+.home-pair .study-cover { margin:0 }
+#logic-entry-home:empty { display:none }
 .study-cover {
   position:relative; isolation:isolate; overflow:hidden;
   display:flex; align-items:center; justify-content:space-between;
@@ -30,12 +33,12 @@
 .bank-switch button { border:0; background:transparent; color:var(--ink-secondary); font-size:.9rem; font-weight:600; padding:9px 14px; border-radius:7px }
 .bank-switch button[aria-pressed="true"] { color:var(--accent); background:var(--surface); box-shadow:var(--shadow-sm) }
 .bank-search { margin:16px 0; justify-content:flex-start; gap:18px }
-#exam-query { background:var(--surface); color:var(--ink); padding:11px 14px; border-radius:9px; border:1px solid var(--border-strong); font:inherit; font-size:.94rem; flex:1 1 220px; min-width:0 }
+#exam-query { background:var(--surface); color:var(--ink); padding:11px 14px; border-radius:9px; border:1px solid var(--border-strong); font:inherit; font-size:.94rem; flex:1 1 240px; min-width:0 }
 #exam-query::placeholder { color:var(--ink-muted) }
 #exam-chips { margin:0; flex-wrap:wrap; gap:7px; display:flex }
 #exam-chips .filter-pill { margin:0; white-space:nowrap; padding:8px 13px }
-.bank-body { display:grid; grid-template-columns:minmax(260px, 31%) minmax(0,1fr); align-items:start; gap:20px }
-.bank-menu { display:grid; gap:7px; min-width:0 }
+.bank-body { display:grid; grid-template-columns:minmax(260px, 31%) minmax(0,1fr); align-items:start; gap:var(--gap) }
+.bank-menu { display:grid; gap:10px; min-width:0 }
 .bank-item { background:var(--surface); border:1px solid var(--border); padding:12px 16px; text-align:left }
 .bank-item span,.bank-type { display:flex; justify-content:space-between; align-items:center; color:var(--ink-secondary); font-size:.83rem }
 .bank-item strong { display:block; font-weight:600; margin-top:3px }
@@ -50,12 +53,12 @@
 .bank-help { font-size:.95rem; margin:0; color:var(--ink-secondary) }
 .bank-modes { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)) }
 .bank-mode { display:flex; flex-direction:column; align-items:start; text-align:left; gap:2px; padding:12px 16px }
-.bank-mode small,.study-passage-link small,.passage-name { font-size:.86rem; color:var(--ink-secondary) }
-.bank-setup { display:grid; gap:14px }
+.bank-mode small,.study-passage-link small,.passage-name { font-size:.9rem; color:var(--ink-secondary) }
+.bank-setup { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
 .bank-setup .test-actions { justify-content:flex-start }
 .bank-setup .btn-primary { min-height:46px; flex:1 }
 .bank-pacing { display:flex; gap:6px 20px; flex-wrap:wrap; color:var(--ink-secondary); font-size:.87rem }
-.bank-pacing span { white-space:nowrap }
+.bank-pacing span { overflow-wrap:anywhere }
 .bank-setup .time-selector { flex-wrap:wrap }
 .guided-list { margin-top:6px }
 .guided-list h4 { margin:0 }
@@ -81,10 +84,10 @@
 .tutor-bar { margin-bottom:16px }
 .tutor-bar h1 { font-size:1.22rem; margin:0 }
 .tutor-bar span { color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; font-size:.94rem }
-.guide-grid { display:grid; align-items:start; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:12px }
-.guide-passage { position:sticky; top:146px; max-height:calc(100dvh - 165px); overflow:auto; scrollbar-gutter:stable }
+.guide-grid { display:grid; align-items:start; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); margin-top:18px }
+.guide-passage { position:sticky; top:94px; max-height:calc(100dvh - 116px); overflow:auto; scrollbar-gutter:stable }
 .guide-passage .passage-body,.guide-passage .passage-paragraph,#view-exam .passage-paragraph,.passage-modal .passage-paragraph { white-space:pre-line }
-.guide-passage .passage-body { padding:0; margin:14px 0; font-size:var(--passage-size); line-height:1.8; font-family:var(--font-serif); overflow-wrap:anywhere }
+.guide-passage .passage-body { padding:0; margin:14px 0; font-size:max(1.0556rem,var(--passage-size)); line-height:1.8; font-family:var(--font-serif); overflow-wrap:anywhere }
 .guide-passage h2,.guide-focus h2 { margin:0; font-size:1.1rem; line-height:1.55 }
 .guide-passage h2 { font-family:var(--font-serif); font-size:1.22rem }
 .guide-passage .bank-links { margin-top:12px }
@@ -108,6 +111,36 @@
 .guide-answer li { margin-bottom:8px }
 .guide-answer :is(ul,ol) { padding-left:22px }
 .guide-answer .evidence { background:var(--surface); border-radius:8px; padding:10px 14px; white-space:pre-line }
+@media(min-width:1001px) {
+  .home-pair:has(#logic-entry-home:not(:empty)) { grid-template-columns:minmax(0,1.24fr) minmax(0,1fr) }
+  .home-pair:has(#logic-entry-home:not(:empty)) .study-cover { padding:24px clamp(24px,2.3vw,40px) }
+  .home-pair:has(#logic-entry-home:not(:empty)) .study-cover>div { width:100% }
+  .home-pair:has(#logic-entry-home:not(:empty)) .cover-art {
+    position:absolute; top:8%; width:29%; right:1.5%; z-index:-1
+  }
+  .home-pair:has(#logic-entry-home:not(:empty)) :is(.home-title,.home-lead) { max-width:69% }
+  .home-pair .cover-kicker { font-size:.74rem }
+  .home-pair .home-quick-actions { gap:10px }
+  #logic-entry-home .sc-launch { grid-template-columns:1fr; grid-template-rows:1fr 1fr; height:100%; margin:0 }
+  .bank-body { grid-template-columns:minmax(260px,29%) minmax(0,1fr) }
+  .bank-detail { padding:clamp(20px,1.9vw,32px); gap:14px }
+  .bank-detail .bank-setup { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between }
+  .bank-setup .bank-pacing { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; font-size:.86rem }
+  .bank-setup .test-actions { margin:0; flex:1 1 210px }
+  .bank-setup .test-actions:has(.btn-outline) { flex-basis:100% }
+}
+@media (min-width:1001px) and (max-height:800px) {
+  .home-container { padding-top:18px }
+  .home-pair { margin-bottom:18px }
+  .home-pair:has(#logic-entry-home:not(:empty)) .study-cover { padding-block:18px }
+  #logic-entry-home .sc-launch { gap:10px }
+  #logic-entry-home :is(.sc-entry,.logic-entry) { padding-block:10px }
+  .bank-search { margin-block:12px }
+}
+@media (max-width:1000px) {
+  #logic-entry-home .sc-launch { margin-bottom:0 }
+  .home-pair .home-quick-actions { gap:8px }
+}
 @media(max-width:900px) {
   .cover-art { width:25% }
   .bank-body,.guide-grid { grid-template-columns:minmax(0,1fr); gap:12px }
@@ -116,21 +149,20 @@
   .bank-item strong { font-size:.92rem }
   .guide-passage { position:relative; top:auto; max-height:45dvh }
   .study-cover { padding:24px }
-  .site-header { position:relative }
   #test-list-heading,.bank-detail,.guide-panel,.guide-answer,.guide-focus { scroll-margin-top:12px }
   .paper-list { grid-template-columns:1fr }
 }
 @media(max-width:640px) {
   .home-container { padding-top:14px }
   .study-cover { padding:20px 17px; margin-bottom:20px; border-radius:13px }
-  .study-cover .home-lead { font-size:.93rem; max-width:33ch }
-  .cover-art { position:absolute; top:7px; right:-4px; width:25%; z-index:-1 }
+  .study-cover .home-lead { font-size:.95rem; max-width:32ch }
+  .cover-art { position:absolute; top:7px; right:0; width:21%; z-index:-1 }
   .study-cover .home-title { font-size:1.5rem; max-width:80% }
   .study-cover .home-quick-actions { gap:7px; margin-top:12px }
   .study-cover .home-quick-actions .btn { width:auto; min-height:36px; flex:0 1 auto; font-size:.82rem; padding:7px 10px }
-  .bank-detail,.guide-panel,.guide-passage,.walkthrough,.paper { padding:15px; gap:12px }
+  .bank-detail,.guide-panel,.guide-passage,.walkthrough,.paper { padding:clamp(14px,4vw,18px); gap:12px }
   .bank-head,.bank-search { gap:9px }
-  .bank-switch { display:grid; grid-template-columns:1fr 1.4fr; width:100% }
+  .bank-switch { display:grid; grid-template-columns:1fr 1fr; width:100% }
   .bank-switch button { padding:8px 6px; font-size:.82rem }
   .bank-search { margin:12px 0 6px }
   #exam-chips { max-width:100%; flex-wrap:nowrap; overflow-x:auto; padding:4px 0 8px }
@@ -149,31 +181,33 @@
   .tutor-bar h1 { font-size:1rem }
   .guide-passage { max-height:40dvh }
   .guide-option { padding:10px 12px }
-  .main-nav { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:4px }
-  .main-nav .nav-tab { white-space:nowrap; flex:0 0 auto; padding:9px 12px; min-height:42px }
-  .header-inner { gap:8px }
-  .header-inner .brand { font-size:.98rem }
 }
 @media (prefers-reduced-motion:reduce) { .view:not([hidden]) { animation:none } }
 
-.short-label { display:none }
 @media(max-width:900px) {
-  .header-inner .main-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible; gap:2px }
-  .header-inner .main-nav .nav-tab { grid-column:auto; min-width:0; min-height:40px; white-space:normal; padding:7px 2px; font-size:.88rem }
-  .short-label { display:inline }
-  .nav-label { display:none }
   .study-cover .home-quick-actions .btn { flex:0 1 auto; width:auto }
   .bank-menu { scroll-padding-left:4px }
 }
 @media(max-width:480px) {
-  .header-inner .main-nav .nav-tab { font-size:.8rem; padding:4px 0 }
-  .header-inner .main-nav { grid-template-columns:1fr 1.15fr .72fr .82fr 1.1fr }
   .study-cover .home-quick-actions .btn { min-height:34px; font-size:.82rem }
   .study-cover { padding:17px }
   .bank-setup .test-actions .btn { font-size:.9rem; padding:10px 12px }
 }
 @media(max-width:355px) {
   .cover-art { display:none }
+  .study-cover .home-title { max-width:100% }
   .bank-pacing { grid-template-columns:1fr }
-  .bank-switch { display:flex; flex-direction:column; align-items:stretch }
+  .bank-switch button { padding-inline:3px }
+}
+
+@media (max-width:640px) {
+  .home-pair .study-cover { padding:19px; gap:0 }
+  .home-pair .home-quick-actions .btn { min-height:40px }
+  .home-pair .home-lead { max-width:90% }
+  .bank-menu { padding-inline:0 }
+  .bank-head .section-title { font-size:1.24rem }
+  .home-pair .home-quick-actions .btn:first-child { flex:auto }
+  .home-pair .home-quick-actions .btn:nth-child(2) { flex:auto }
+  .home-pair .home-quick-actions .btn:last-child { flex:auto }
+  .bank-setup .test-actions { margin-top:0 }
 }

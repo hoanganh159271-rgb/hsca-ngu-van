@@ -16,9 +16,8 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch (e) { $('plan-save-status').textContent = 'Chưa lưu được. Hãy xuất sao lưu và kiểm tra dung lượng trình duyệt.'; return false; }
   }
-  function today() {
-    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  }
+  const vnDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
+  function today() { return vnDate.format(new Date()); }
   function status(item, state) {
     if (state[item.id] && state[item.id].completed) return 'done';
     return item.date < today() ? 'overdue' : item.date === today() ? 'today' : 'upcoming';
@@ -42,97 +41,240 @@
       window.HSCA_APP.prepareTest(tests[idx].id, 'full90');
     }
   }
-  function cardsHtml() {
-    var state = load();
-    var fold = window.HSCA_STUDY.foldVietnamese;
-    var query = fold(ui.search);
-    var shown = sessions.filter(function (s) {
-      var st = status(s, state);
-      return (ui.week === 'all' || String(s.week) === ui.week) &&
-        (ui.filter === 'all' || ui.filter === st || (ui.filter === 'pending' && st !== 'done')) &&
-        (!query || fold([s.code, s.title, s.target, s.materials, classes.searchText(s.id), (state[s.id] || {}).note].join(' ')).includes(query));
+  const root = $('study-plan-root');
+  const icon = classes.icon;
+  const names = { done:'Đã xong', today:'Hôm nay', overdue:'Cần học bù', upcoming:'Sắp tới' };
+  const filterLabels = { all:'Trạng thái', today:'Hôm nay', pending:'Chưa xong', overdue:'Cần học bù', done:'Đã xong' };
+  const query = s => root.querySelector(s);
+  const narrow = () => window.innerWidth <= 960;
+  ui.active = '';
+  ui.wide = false;
+  ui.showList = false;
+
+  function matching(state) {
+    const fold = window.HSCA_STUDY.foldVietnamese;
+    const words = fold(ui.search).trim().split(/\s+/);
+    return sessions.filter(s => {
+      if (ui.week !== 'all' && String(s.week) !== ui.week) return false;
+      const st = status(s,state);
+      if (ui.filter !== 'all' && ui.filter !== st && !(ui.filter === 'pending' && st !== 'done')) return false;
+      if (!words[0]) return true;
+      const text = fold([s.code, 'Buổi '+Number(s.id.slice(1)), s.title, s.target, s.materials,
+        s.type, s.stageTitle, classes.searchText(s.id), state[s.id]?.note || ''].join(' '));
+      return words.every(w => text.includes(w));
     });
-    if (!shown.length) return '<p class="empty-state">Không có buổi học phù hợp với bộ lọc.</p>';
-    var html = '';
-    [0, 1, 2, 3, 4].forEach(function (stage) {
-      var rows = shown.filter(function (s) { return s.stage === stage; });
-      if (!rows.length) return;
-      var allStage = sessions.filter(function (s) { return s.stage === stage; });
-      var complete = allStage.filter(function (s) { return status(s, state) === 'done'; }).length;
-      html += '<section class="plan-stage"><div class="section-head"><h2 class="section-title">' + esc(rows[0].stageTitle) + '</h2><span>' + complete + '/' + allStage.length + ' đã xong</span></div><div class="plan-grid">';
-      rows.forEach(function (s) {
-        var st = status(s, state), saved = state[s.id] || {};
-        var names = { done: 'Đã xong', today: 'Hôm nay', overdue: 'Cần học bù', upcoming: 'Sắp tới' };
-        html += '<article class="plan-card is-' + st + '" id="plan-' + s.id + '"><div class="plan-card-meta"><strong>' + esc(s.code) + '</strong><span class="plan-status">' + names[st] + '</span></div>';
-        html += '<h3>' + esc(s.title) + '</h3><p class="plan-date"><time datetime="' + s.date + '">' + dateLabel(s.date) + '</time> · ' + esc(s.time) + '</p>';
-        html += '<div class="plan-tags"><span class="meta-chip">' + esc(s.type) + '</span><span class="meta-chip">' + esc(s.priority) + '</span></div>';
-        html += '<p><strong>Mục tiêu</strong> · ' + esc(s.target) + '</p>';
-        html += classes.forSession(s.id);
-        html += '<button class="btn btn-outline btn-sm" type="button" data-plan-action="open" data-session="' + s.id + '">' + (s.actionTab === 'exam' ? 'Mở đề thi · Full 90 phút' : s.actionTab === 'modules' ? 'Học chuyên đề tương ứng' : s.actionTab === 'writing' ? 'Mở phòng viết' : 'Mở bản đồ & sổ lỗi sai') + '</button>';
-        html += '<label class="plan-complete"><input type="checkbox" data-plan-complete="' + s.id + '"' + (saved.completed ? ' checked' : '') + '> Đã hoàn thành buổi học</label>';
-        html += '<label class="plan-note-label" for="note-' + s.id + '">Ghi chú buổi học</label><textarea id="note-' + s.id + '" class="plan-note" rows="2" maxlength="6000" data-plan-note="' + s.id + '" placeholder="Điểm đạt được, lỗi cần sửa, việc cần ôn lại…">' + esc(saved.note || '') + '</textarea></article>';
-      });
-      html += '</div></section>';
-    });
-    return html;
   }
+  function preferred(shown, state) {
+    return shown.find(s => s.id === ui.active) || shown.find(s => status(s,state)==='today') ||
+      shown.find(s => !state[s.id]?.completed) || shown[0];
+  }
+  function indexHtml(shown,state) {
+    let week = -1, html = '';
+    for (const s of shown) {
+      if (s.week !== week) {
+        week = s.week;
+        const same = sessions.filter(x=>x.week===week);
+        const count = same.filter(x=>state[x.id]?.completed).length;
+        html += `<div class="plan-week-title" title="${esc(s.stageTitle)}"><b>${week?'Tuần '+week:'Khởi động'}</b><span>${count}/${same.length} buổi</span></div>`;
+      }
+      const st=status(s,state);
+      html += `<button type="button" class="plan-item is-${st}" data-pick-day="${s.id}" aria-controls="plan-${s.id}"${s.id===ui.active?' aria-current="true"':''}>
+        <span class="plan-day">${dateLabel(s.date).slice(0,5)}<small>${s.id}</small></span>
+        <span class="plan-item-title">${esc(s.title)}</span>
+        <span class="plan-dot" title="${names[st]}" aria-label="${names[st]}">${st==='done'?icon('check'):''}</span>
+        </button>`;
+    }
+    return html || '<p class="plan-empty">Không tìm thấy buổi học phù hợp.</p>';
+  }
+  function note(s, saved) {
+    return `<details class="plan-journal"${saved.note?' open':''}><summary>${icon('pen')}Ghi chú buổi học ${icon('down')}</summary>
+      <textarea aria-label="Ghi chú ${s.id}" class="plan-note" rows="3" maxlength="6000" data-plan-note="${s.id}" placeholder="Điểm đạt được, lỗi cần sửa, việc cần ôn lại…">${esc(saved.note||'')}</textarea>
+      <small>Ghi chú và tiến độ tự lưu trên máy này. Bạn có thể sao lưu trong Sổ lỗi sai.</small></details>`;
+  }
+  function card(s,state) {
+    const st=status(s,state), saved=state[s.id] || {};
+    const actions = {exam:'Mở đề thi 90 phút', modules:'Học chuyên đề', writing:'Mở phòng viết', analytics:'Mở sổ lỗi sai'};
+    return `<article class="plan-card is-${st}" id="plan-${s.id}" aria-labelledby="title-${s.id}" ${ui.active===s.id?'':'hidden'}>
+      <div class="plan-banner">
+        <div class="plan-card-meta"><strong>${s.week?'Tuần '+s.week:'Khởi động'} · Buổi ${s.id.slice(1)}</strong><span class="plan-status">${names[st]}</span></div>
+        <h2 tabindex="-1" id="title-${s.id}">${esc(s.title)}</h2>
+        <div class="plan-date"><span>${icon('calendar')}<time datetime="${s.date}">${dateLabel(s.date)}</time></span>
+          <span>${icon('clock')}${esc(s.time.replace(' - ',' – '))}</span><span>${esc(s.type)}</span><span>${esc(s.priority)}</span></div>
+        <p class="plan-target"><b>Mục tiêu</b> ${esc(s.target)}</p>
+      </div>
+      ${classes.forSession(s.id)}
+      <div class="plan-actions">
+        <button class="btn btn-outline" type="button" data-plan-action="open" data-session="${s.id}">${actions[s.actionTab]} ${icon('next')}</button>
+        <label class="plan-complete"><input type="checkbox" data-plan-complete="${s.id}"${saved.completed?' checked':''}>Đã hoàn thành buổi học</label>
+      </div>
+      ${note(s,saved)}
+    </article>`;
+  }
+  function toolbar(shown) {
+    const n=shown.findIndex(s=>s.id===ui.active);
+    const prev=shown[n-1], next=shown[n+1];
+    const jump=(item,dir,name)=>`<button type="button" class="day-arrow" aria-label="${name}" title="${item?esc(item.title):name}" ${item?'data-pick-day="'+item.id+'"':'disabled'}>${icon(dir)}</button>`;
+    return `<button type="button" data-plan-toggle aria-controls="plan-picker" aria-expanded="${narrow()?ui.showList:!ui.wide}">
+      <span class="plan-regular">${icon('expand')}Mở rộng</span>
+      <span class="plan-wide">${icon('list')}Hiện lịch</span>
+      <span class="plan-phone">${icon('list')}${ui.showList?'Đóng lịch':'Chọn buổi'}</span>
+      </button>
+      ${jump(prev,'left','Buổi trước')}${jump(next,'right','Buổi sau')}`;
+  }
+  function resetFilters() { ui.week='all'; ui.filter='all'; ui.search=''; }
   function show(id) {
-    var target = sessions.find(function (s) { return s.id === id; });
-    ui.week = target ? String(target.week) : 'all';
-    ui.search = ''; ui.filter = 'all';
+    resetFilters();
+    const target=sessions.find(s=>s.id===id);
+    if(target) { ui.active=target.id; ui.week=String(target.week); }
+    ui.showList=false;
     render();
     window.HSCA_APP.switchView('plan');
-    if (target) $('plan-' + target.id)?.scrollIntoView({ block:'start' });
+    alignList();
   }
+  function alignList() {
+    const box=query('.plan-scroll'), current=query('.plan-item[aria-current]');
+    if (!box || !current || !box.clientHeight) return;
+    const top=current.offsetTop, end=top+current.offsetHeight;
+    if (top<box.scrollTop || end>box.scrollTop+box.clientHeight-12) {
+      let anchor=current;
+      while (anchor.previousElementSibling && top-anchor.previousElementSibling.offsetTop<box.clientHeight*.5)
+        anchor=anchor.previousElementSibling;
+      box.scrollTop=Math.max(0,Math.min(top,Math.max(anchor.offsetTop-8,end-box.clientHeight+8)));
+    }
+  }
+  const empty = '<div class="plan-empty"><p>Không có buổi học phù hợp với bộ lọc.</p><button class="btn btn-outline" type="button" data-plan-clear>Bỏ bộ lọc</button></div>';
   function render() {
-    var root = $('study-plan-root');
-    if (!root) return;
-    if (classes.isDirectory()) { root.innerHTML = classes.directory(); return; }
-    var state = load(), done = sessions.filter(function (s) { return status(s, state) === 'done'; }).length;
-    var next = sessions.find(function (s) { return status(s, state) !== 'done'; });
-    var pct = Math.round(done / sessions.length * 100);
-    var html = '<section class="study-hero"><h1 class="home-title">Lộ trình Văn H-SCA</h1><p class="home-lead">Từ 04/12/2026 đến 21/02/2027 · Học theo buổi hoặc chọn bài riêng của PEDA và EMPIRE.</p></section>';
-    html += classes.controls();
-    html += '<section class="plan-overview"><div><strong>' + done + '/' + sessions.length + ' buổi hoàn thành · ' + pct + '%</strong><p>B00 khởi động và B01–B31 · Giờ Việt Nam (UTC+7). Số buổi của trung tâm có thể khác lịch cá nhân.</p><div class="progress-track" role="progressbar" aria-label="Tiến độ lộ trình" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-fill is-ok" style="width:' + pct + '%"></div></div></div>';
-    if (next) html += '<div><span class="questions-hint">Buổi tiếp theo chưa hoàn thành</span><h2>' + esc(next.code + ' · ' + next.title) + '</h2><a class="btn btn-primary btn-sm" href="#lo-trinh-' + next.id + '">Đến buổi học</a></div>';
-    else html += '<p class="plan-all-done">Bạn đã hoàn thành toàn bộ lộ trình. Tiếp tục luyện sổ lỗi sai để giữ phong độ.</p>';
-    html += '</section>';
-    html += '<div class="study-toolbar"><label>Tuần học <select id="plan-week" class="plan-select"><option value="all">Tất cả các tuần</option>';
-    for (var week = 0; week <= 10; week++) html += '<option value="' + week + '"' + (ui.week === String(week) ? ' selected' : '') + '>' + (week === 0 ? 'Khởi động' : 'Tuần ' + week) + '</option>';
-    html += '</select></label><input type="search" class="study-search-input" id="plan-search" value="' + esc(ui.search) + '" placeholder="Tìm buổi, bài giảng hoặc ghi chú…" aria-label="Tìm buổi học"></div><div class="study-filter-pills">';
-    [['all', 'Tất cả'], ['pending', 'Chưa xong'], ['today', 'Hôm nay'], ['overdue', 'Cần học bù'], ['done', 'Đã xong']].forEach(function (f) {
-      html += '<button type="button" class="filter-pill' + (ui.filter === f[0] ? ' is-active' : '') + '" data-plan-filter="' + f[0] + '">' + f[1] + '</button>';
+    if (classes.isDirectory()) { root.innerHTML=classes.directory();return; }
+    const state=load(), shown=matching(state);
+    const picked=preferred(shown,state);
+    if (picked) ui.active=picked.id;
+    const done=sessions.filter(s=>state[s.id]?.completed).length;
+    const pct=Math.round(done/sessions.length*100);
+    const first=sessions.find(s=>!state[s.id]?.completed);
+    const current=sessions.find(s=>s.date===today());
+    const go=(item,label)=>item?`<button type="button" data-plan-goto="${item.id}" title="${esc(item.title)}">${label} ${icon('next')}</button>`:'';
+    const weeks=['Mọi tuần','Khởi động',...Array.from({length:10},(_,i)=>'Tuần '+(i+1))];
+    const option=(key,label,saved)=>`<option value="${key}"${String(key)===saved?' selected':''}>${label}</option>`;
+    const last=query('.plan-card:not([hidden])');
+    const oldScroll=query('.plan-scroll')?.scrollTop || 0;
+    const openNotes=query('.plan-card:not([hidden]) .plan-journal')?.open;
+    const extras=query('.plan-card:not([hidden]) .cl-session details')?.open;
+    root.innerHTML=classes.controls()+`
+      <div id="plan-sessions" class="plan-layout${ui.wide?' is-wide':''}${ui.showList?' has-list':''}">
+        <aside class="plan-picker" id="plan-picker" aria-label="Danh sách buổi học">
+          <div class="plan-tools">
+            <div class="plan-stats"><strong>Tiến độ</strong><span><b>${done}/${sessions.length}</b> buổi · ${pct}%</span>
+              <button class="plan-close" type="button" data-close-picker aria-label="Đóng danh sách buổi học"><svg aria-hidden="true" fill="none" viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </div>
+            <progress value="${done}" max="${sessions.length}" aria-label="Tiến độ lộ trình"></progress>
+            <label class="plan-query">${icon('search')}<input type="search" id="plan-search" value="${esc(ui.search)}" aria-label="Tìm buổi học" placeholder="Tìm buổi học, bài giảng…"></label>
+            <div class="plan-filters">
+              <select id="plan-week" aria-label="Tuần học">${weeks.map((w,i)=>option(i?i-1:'all',w,ui.week)).join('')}</select>
+              <select id="plan-status" aria-label="Lọc theo trạng thái">${Object.entries(filterLabels).map(([k,label])=>option(k,label,ui.filter)).join('')}</select>
+            </div>
+            <div class="plan-jumps">${go(current,'Hôm nay')}${go(first,'Buổi chưa xong')}</div>
+          </div>
+          <div class="plan-scroll">${indexHtml(shown,state)}</div>
+        </aside>
+        <section class="plan-focus" aria-label="Buổi học đã chọn">
+          <div class="plan-switch">${toolbar(shown)}</div>
+          <div class="plan-content">${shown.length?shown.map(s=>card(s,state)).join(''):empty}</div>
+          <div id="plan-save-status" role="status"></div>
+        </section>
+      </div>`;
+    const box=query('.plan-scroll');
+    if (box) box.scrollTop=oldScroll;
+    if (last?.id==='plan-'+ui.active && openNotes!=null && query('#plan-'+ui.active+' .plan-journal')) query('#plan-'+ui.active+' .plan-journal').open=openNotes;
+    if (last?.id==='plan-'+ui.active && extras && query('#plan-'+ui.active+' .cl-session details')) query('#plan-'+ui.active+' .cl-session details').open=true;
+    alignList();
+  }
+  function toggleList() {
+    if (narrow()) ui.showList=!ui.showList;
+    else ui.wide=!ui.wide;
+    const main=query('.plan-layout');
+    main.classList.toggle('is-wide',ui.wide);
+    main.classList.toggle('has-list',ui.showList);
+    query('.plan-switch').innerHTML=toolbar(matching(load()));
+    alignList();
+    if (ui.showList && narrow()) {
+      query('.plan-close').focus({preventScroll:true});
+      query('.plan-picker').scrollIntoView({block:'nearest'});
+    } else query('[data-plan-toggle]').focus({preventScroll:true});
+  }
+  function select(id) {
+    const chosen=query('#plan-'+id);
+    if (!chosen) return;
+    const shown=matching(load());
+    ui.active=id;
+    if (window.location?.hash?.startsWith('#lo-trinh-B') && window.history)
+      window.history.replaceState(null,'',window.location.pathname + window.location.search + '#lo-trinh-' + id);
+    ui.showList=false;
+    query('.plan-layout').classList.remove('has-list');
+    root.querySelectorAll('.plan-item').forEach(el=>{
+      if (el.dataset.pickDay===id) el.setAttribute('aria-current','true');
+      else el.removeAttribute('aria-current');
     });
-    html += '</div><p id="plan-save-status" class="module-source-line" role="status">Tiến độ và ghi chú tự động lưu trên trình duyệt này. Có thể sao lưu ở Bản đồ năng lực.</p><div id="plan-sessions">' + cardsHtml() + '</div>';
-    root.innerHTML = html;
+    root.querySelectorAll('.plan-card').forEach(el=>{el.hidden=el!==chosen;});
+    query('.plan-switch').innerHTML=toolbar(shown);
+    alignList();
+    const panel=query('.plan-focus');
+    if (panel.getBoundingClientRect().top<(narrow()?0:76))panel.scrollIntoView({block:'start'});
+    chosen.querySelector('h2').focus({preventScroll:true});
   }
   $('nav-tab-plan').addEventListener('click', function () {
     classes.setPlan();
     if (window.location && window.history) window.history.replaceState(null, '', window.location.pathname + window.location.search + '#lo-trinh');
     show();
   });
-  $('study-plan-root').addEventListener('click', function (e) {
-    var open = e.target.closest('[data-plan-action="open"]');
-    if (open) openSession(open.getAttribute('data-session'));
-    var filter = e.target.closest('[data-plan-filter]');
-    if (filter) { ui.filter = filter.getAttribute('data-plan-filter'); render(); }
+  root.addEventListener('click',function(e) {
+    const btn=e.target.closest('button');
+    if(!btn)return;
+    if (btn.dataset.planAction==='open') openSession(btn.dataset.session);
+    if (btn.hasAttribute('data-plan-toggle') || btn.hasAttribute('data-close-picker')) toggleList();
+    if (btn.hasAttribute('data-plan-clear')) { resetFilters(); render(); }
+    if (btn.dataset.planGoto) { resetFilters(); render(); select(btn.dataset.planGoto); }
+    if (btn.dataset.pickDay) select(btn.dataset.pickDay);
   });
-  $('study-plan-root').addEventListener('change', function (e) {
-    if (e.target.id === 'plan-week') { ui.week = e.target.value; render(); }
-    var id = e.target.getAttribute('data-plan-complete');
-    if (!id) return;
-    var state = load();
-    state[id] = { completed: e.target.checked, note: (state[id] || {}).note || '' };
-    if (save(state)) render();
+  root.addEventListener('change',function(e) {
+    const el=e.target;
+    if(el.id==='plan-week' || el.id==='plan-status') {
+      ui[el.id==='plan-week'?'week':'filter']=el.value;
+      render();
+      query('#'+el.id).focus({preventScroll:true});
+      return;
+    }
+    const id=el.getAttribute('data-plan-complete');
+    if (!id)return;
+    const state=load();
+    state[id]={completed:el.checked,note:state[id]?.note||''};
+    if (save(state)) {
+      render();
+      query('.plan-card:not([hidden]) .plan-complete input')?.focus({preventScroll:true});
+    }
   });
-  $('study-plan-root').addEventListener('input', function (e) {
-    if (e.target.id === 'plan-search') { ui.search = e.target.value; $('plan-sessions').innerHTML = cardsHtml(); return; }
-    var id = e.target.getAttribute('data-plan-note');
-    if (!id) return;
-    var state = load();
-    state[id] = { completed: Boolean((state[id] || {}).completed), note: e.target.value };
-    if (save(state)) $('plan-save-status').textContent = 'Đã lưu ghi chú ' + id + '.';
+  root.addEventListener('input',function(e) {
+    const el=e.target;
+    if(el.id==='plan-search') {
+      ui.search=el.value;
+      const state=load(), shown=matching(state), picked=preferred(shown,state);
+      if (picked) ui.active=picked.id;
+      query('.plan-scroll').innerHTML=indexHtml(shown,state);
+      query('.plan-content').innerHTML=shown.length?shown.map(s=>card(s,state)).join(''):empty;
+      query('.plan-switch').innerHTML=toolbar(shown);
+      alignList();
+      return;
+    }
+    const id=el.getAttribute('data-plan-note');
+    if (!id)return;
+    const state=load();
+    state[id]={completed:Boolean(state[id]?.completed),note:el.value};
+    if (save(state)) $('plan-save-status').textContent='Đã lưu ghi chú '+id+'.';
   });
-  window.HSCA_PLAN = { render: render, load: load, openSession: openSession, show: show };
+  window.matchMedia?.('(max-width:960px)').addEventListener?.('change',function() {
+    const trigger=query('[data-plan-toggle]');
+    if(trigger)trigger.setAttribute('aria-expanded',String(narrow()?ui.showList:!ui.wide));
+    alignList();
+  });
+  window.HSCA_PLAN={render,load,openSession,show};
   classes.init();
 })();

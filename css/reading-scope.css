@@ -77,7 +77,7 @@
 [data-sc-warning] { color:var(--warn); background:var(--warn-bg); border-radius:11px; padding:10px 14px }
 .sc-pager { margin:19px 0 }
 .sc-pager select { font-weight:550; padding:9px 12px }
-.sc-numbers { display:grid; grid-template-columns:repeat(8, minmax(34px,1fr)); gap:6px; font-variant-numeric:tabular-nums }
+.sc-numbers { display:grid; min-width:0; grid-template-columns:repeat(8, minmax(34px,1fr)); gap:6px; font-variant-numeric:tabular-nums }
 .sc-numbers a { display:grid; place-items:center; min-height:36px; min-width:36px; background:var(--surface); font-size:.9rem;
   font-weight:600; border:1px solid var(--border); border-radius:9px; text-decoration:none; color:var(--ink-secondary) }
 .sc-numbers a:hover { border-color:var(--accent) }
@@ -164,7 +164,7 @@
   .sc-pager { margin:12px 0 }
   .sc-pager select { width:100%; padding:9px 6px; font-size:.92rem }
   .sc-pager>a { display:none }
-  .sc-numbers { grid-template-columns:repeat(8,minmax(0,1fr)) }
+  .sc-numbers { grid-template-columns:repeat(8,minmax(0,1fr)); gap:clamp(3px,1.1vw,5px) }
   .sc-numbers a { min-width:0; font-size:.84rem }
   .sc-status { gap:5px }
   .sc-status b { font-size:.79rem }

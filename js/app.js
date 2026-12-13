@@ -205,15 +205,40 @@
     try {
       localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch (e) {}
-    var label = document.querySelector('#btn-theme-main .theme-label');
-    if (label) {
-      label.textContent = theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối';
-    }
+    var nextTheme = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    ['btn-theme-main', 'btn-theme-exam'].forEach(function (id) {
+      $(id).setAttribute('title', nextTheme);
+      $(id).setAttribute('aria-label', nextTheme);
+    });
   }
 
   function toggleTheme() {
     var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     applyTheme(isDark ? 'light' : 'dark');
+  }
+
+  // Scale the interface without overwriting the exam passage preference.
+  function setupDisplaySize() {
+    var key = 'van-display-size-v1';
+    var base = 18, size = base;
+    var smaller = $('display-smaller'), larger = $('display-larger'), reset = $('display-reset');
+    function apply(value, persist) {
+      size = Math.max(16, Math.min(22, value));
+      document.documentElement.style.setProperty('--ui-size', (size / 16 * 100) + '%');
+      reset.textContent = String(size);
+      reset.setAttribute('aria-label', 'Cỡ chữ ' + size + '. Đặt lại về ' + base);
+      smaller.disabled = size <= 16;
+      larger.disabled = size >= 22;
+      if (persist) try { localStorage.setItem(key, String(size)); } catch (_) {}
+    }
+    try {
+      var stored = Number(localStorage.getItem(key));
+      if (Number.isInteger(stored) && stored >= 16 && stored <= 22) size = stored;
+    } catch (_) {}
+    apply(size, false);
+    smaller.addEventListener('click', function () { apply(size - 1, true); });
+    larger.addEventListener('click', function () { apply(size + 1, true); });
+    reset.addEventListener('click', function () { apply(base, true); });
   }
 
   // Font size management
@@ -535,7 +560,7 @@
       var p = test.passages[i];
       var activeCls = p.id === state.activePassageId ? ' is-active' : '';
       html += '<button type="button" class="passage-tab' + activeCls + '" data-passage-id="' + escapeHtml(p.id) + '" role="tab" aria-selected="' + (p.id === state.activePassageId ? 'true' : 'false') + '">';
-      html += escapeHtml(p.shortLabel);
+      html += '<span class="passage-long">' + escapeHtml(p.shortLabel) + '</span><span class="passage-mini">Câu ' + p.questionRange.join('–') + '</span>';
       html += '</button>';
     }
     container.innerHTML = html;
@@ -1684,8 +1709,8 @@
     var html = '<section class="drive-groups-wrap" aria-labelledby="drive-directory-heading">';
     html += '  <div class="section-head" style="margin-bottom: 14px;">';
     html += '    <div>';
-    html += '      <h2 id="drive-directory-heading" class="widget-heading" style="margin:0 0 4px;">Kho Link Google Drive gốc (Bài điểm cao 8,0–9,25đ &amp; Tài liệu Trung tâm)</h2>';
-    html += '      <p class="module-source-line">Truy cập trực tiếp bằng tài khoản Google Drive đã liên kết (<code>baoanhhocly@gmail.com</code>).</p>';
+    html += '      <h2 id="drive-directory-heading" class="widget-heading" style="margin:0 0 4px;">Google Drive · Bài viết 8–9,25 điểm và tài liệu trung tâm</h2>';
+    html += '      <p class="module-source-line">Mở tài liệu bằng tài khoản Google đã đăng ký lớp.</p>';
     html += '    </div>';
     html += '  </div>';
 
@@ -1775,10 +1800,10 @@
     var samplesCount = Array.isArray(window.HSCA_SAMPLE_ESSAYS) ? window.HSCA_SAMPLE_ESSAYS.length : 0;
 
     var html = '<div class="study-subtabs" role="tablist" aria-label="Phân khu Phòng viết Tự luận">';
-    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'studio' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="studio" role="tab" aria-selected="' + (state.essaySubtab === 'studio') + '">Luyện viết &amp; Tự chấm</button>';
-    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'outlines' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="outlines" role="tab" aria-selected="' + (state.essaySubtab === 'outlines') + '">Dàn ý 200 &amp; 600 chữ (' + outlinesCount + ')</button>';
-    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'samples' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="samples" role="tab" aria-selected="' + (state.essaySubtab === 'samples') + '">Kho Bài mẫu (' + samplesCount + ') &amp; Link Drive</button>';
-    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'revisions' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="revisions" role="tab" aria-selected="' + (state.essaySubtab === 'revisions') + '">Bài mẫu trước và sau khi sửa</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'studio' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="studio" role="tab" aria-selected="' + (state.essaySubtab === 'studio') + '">Luyện viết</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'outlines' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="outlines" role="tab" aria-selected="' + (state.essaySubtab === 'outlines') + '">Dàn ý (' + outlinesCount + ')</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'samples' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="samples" role="tab" aria-selected="' + (state.essaySubtab === 'samples') + '">Bài mẫu (' + samplesCount + ')</button>';
+    html += '  <button type="button" class="study-subtab' + (state.essaySubtab === 'revisions' ? ' is-active' : '') + '" data-action="pick-essay-subtab" data-subtab="revisions" role="tab" aria-selected="' + (state.essaySubtab === 'revisions') + '">So sánh bản sửa</button>';
     html += '</div>';
 
     if (state.essaySubtab === 'outlines') {
@@ -1798,7 +1823,7 @@
       return;
     }
 
-    if (window.HSCA_ESSAY_COACH) html += window.HSCA_ESSAY_COACH.entry();
+    if (window.HSCA_ESSAY_COACH) html += '<details class="essay-assistant"><summary>Hỗ trợ chữa bài với Gemini</summary>' + window.HSCA_ESSAY_COACH.entry() + '</details>';
     if (state.writingAttempt) {
       html += '<section class="rubric-checklist"><h2 class="rubric-title">Sửa bài đã nộp · ' + escapeHtml(state.writingAttempt.test.code) + '</h2>' +
         '<p class="questions-hint">Bạn đang sửa một bản làm việc của bài đã nộp lúc ' + escapeHtml(formatDateTime(state.writingAttempt.attempt.submittedAt)) + '.</p>' +
@@ -2635,6 +2660,7 @@
   function init() {
     var savedTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(savedTheme);
+    setupDisplaySize();
 
     try {
       var savedFont = parseInt(localStorage.getItem(STORAGE_KEYS.fontSize), 10);

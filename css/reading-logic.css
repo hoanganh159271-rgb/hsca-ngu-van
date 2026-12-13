@@ -40,7 +40,7 @@
 .logic-cases b { white-space:nowrap; color:var(--accent) }
 .logic-cases [aria-current] b { color:inherit }
 .logic-cases span { font-weight:500; font-size:.86rem }
-.logic-layout { display:grid; align-items:start; grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr); gap:20px }
+.logic-layout { display:grid; align-items:start; grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr); gap:var(--gap) }
 .logic-card,.logic-reader,.logic-changes {
   border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow-sm); border-radius:var(--radius-lg)
 }
@@ -50,7 +50,7 @@
 .logic-reader small { color:var(--ink-secondary); font-size:.85rem }
 .logic-text {
   max-height:calc(100dvh - 214px); min-height:180px; padding:20px 22px 18px; line-height:1.85;
-  overflow:auto; scrollbar-gutter:stable; font-family:var(--font-serif); font-size:var(--passage-size)
+  overflow:auto; scrollbar-gutter:stable; font-family:var(--font-serif); font-size:max(var(--passage-size),1.0556rem)
 }
 .logic-text:focus-visible { outline-offset:-4px }
 .logic-text p { margin:0 0 1.3em; padding-left:30px; position:relative; white-space:pre-line }
@@ -102,8 +102,6 @@
 .logic-trace { font-size:.92rem; color:var(--accent) }
 @media(max-width:1100px) {
   .logic-cases a { flex-direction:column; gap:2px; padding:8px 4px }
-  .logic-reader { top:140px }
-  .logic-text { max-height:calc(100dvh - 252px) }
 }
 @media(max-width:900px) {
   #reading-logic-root { padding-top:18px }
@@ -140,9 +138,4 @@
   .logic-card .guide-controls { font-size:.83rem; gap:8px }
   .logic-card .guide-controls .btn { padding:6px 9px; font-size:.8rem }
   .logic-changes summary span { margin:4px 0 0; font-size:.84rem }
-}
-@media(min-width:981px) and (max-width:1270px) {
-  .header-inner .main-nav { padding:3px; gap:2px }
-  .header-inner .nav-tab { padding:8px 7px; font-size:.81rem }
-  .header-actions .theme-label { display:none }
 }

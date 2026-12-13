@@ -15,34 +15,58 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=5">
-  <link rel="stylesheet" href="./css/library.css?v=1">
-  <link rel="stylesheet" href="./css/reading-logic.css?v=1">
-  <link rel="stylesheet" href="./css/reading-scope.css?v=1">
-  <link rel="stylesheet" href="./css/classroom.css?v=1">
+  <link rel="stylesheet" href="./css/style.css?v=ui01">
+  <link rel="stylesheet" href="./css/library.css?v=ui01">
+  <link rel="stylesheet" href="./css/reading-logic.css?v=ui01">
+  <link rel="stylesheet" href="./css/reading-scope.css?v=ui01">
+  <link rel="stylesheet" href="./css/classroom.css?v=ui01">
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- HEADER CHÍNH (ẩn khi vào phòng thi split-screen) -->
+    <svg class="ui-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+      <symbol id="ui-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
+      <symbol id="ui-exam" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 11h8M8 15h6"/></symbol>
+      <symbol id="ui-pen" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5ZM13 21h8"/></symbol>
+      <symbol id="ui-chart" viewBox="0 0 24 24"><path d="M4 20V9m6 11V4m6 16v-7m5 7H2"/></symbol>
+      <symbol id="ui-calendar" viewBox="0 0 24 24"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM8 3v4m8-4v4M3 10h18M8 14h1m3 0h1m3 0h.5M8 17h1m3 0h1"/></symbol>
+      <symbol id="ui-moon" viewBox="0 0 24 24"><path d="M20.5 14a8.9 8.9 0 0 1-10.6-11 9.1 9.1 0 1 0 10.6 11Z"/></symbol>
+      <symbol id="ui-sun" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="ui-search" viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15.5 15.5 21 21"/></symbol>
+      <symbol id="ui-left" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+      <symbol id="ui-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="ui-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="ui-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+      <symbol id="ui-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
+      <symbol id="ui-play" viewBox="0 0 24 24"><path d="M6.5 4 20 12 6.5 20Z"/></symbol>
+      <symbol id="ui-folder" viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/></symbol>
+      <symbol id="ui-external" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></symbol>
+      <symbol id="ui-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2"/></symbol>
+      <symbol id="ui-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+      <symbol id="ui-unlock" viewBox="0 0 24 24"><path d="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm2 0V7a4 4 0 0 1 8 0m-4 7v3"/></symbol>
+      <symbol id="ui-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 4a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+      <symbol id="ui-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    </svg>
     <header id="main-header" class="site-header">
       <div class="wrap header-inner">
-        <a href="#home" class="brand" id="brand-home-link">
+        <a href="#home" class="brand" id="brand-home-link" aria-label="H-SCA Ngữ văn · HCMUE">
           <span class="brand-mark" aria-hidden="true">V</span>
-          <span class="brand-name">HSCA Ngữ văn · HCMUE</span>
+          <span class="brand-name">Văn H-SCA</span>
         </a>
-
         <nav class="main-nav" aria-label="Điều hướng chính">
-          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home" aria-label="Phòng thi thử H-SCA"><span class="nav-label">Phòng thi thử H-SCA</span><span class="short-label" aria-hidden="true">Thi thử</span></button>
-          <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study" aria-label="Chuyên đề Đọc hiểu"><span class="nav-label">Chuyên đề Đọc hiểu</span><span class="short-label" aria-hidden="true">Đọc hiểu</span></button>
-          <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay" aria-label="Phòng viết Tự luận"><span class="nav-label">Phòng viết Tự luận</span><span class="short-label" aria-hidden="true">Viết</span></button>
-          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar" aria-label="Bản đồ năng lực &amp; Sổ lỗi sai"><span class="nav-label">Bản đồ năng lực &amp; Sổ lỗi sai</span><span class="short-label" aria-hidden="true">Sổ lỗi</span></button>
-          <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan" aria-label="Lộ trình 10 tuần"><span class="nav-label">Lộ trình 10 tuần</span><span class="short-label" aria-hidden="true">Lộ trình</span></button>
+          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-tab-home" aria-label="Phòng thi thử H-SCA" title="Phòng thi thử H-SCA"><svg class="ui-icon" aria-hidden="true"><use href="#ui-exam"></use></svg><span class="nav-label">Thi thử</span><span class="short-label" aria-hidden="true">Thi thử</span></button>
+          <button type="button" class="nav-tab" data-nav="study" id="nav-tab-study" aria-label="Chuyên đề Đọc hiểu" title="Chuyên đề Đọc hiểu"><svg class="ui-icon" aria-hidden="true"><use href="#ui-book"></use></svg><span class="nav-label">Đọc hiểu</span><span class="short-label" aria-hidden="true">Đọc hiểu</span></button>
+          <button type="button" class="nav-tab" data-nav="essay" id="nav-tab-essay" aria-label="Phòng viết Tự luận" title="Phòng viết Tự luận"><svg class="ui-icon" aria-hidden="true"><use href="#ui-pen"></use></svg><span class="nav-label">Phòng viết</span><span class="short-label" aria-hidden="true">Viết</span></button>
+          <button type="button" class="nav-tab" data-nav="radar" id="nav-tab-radar" aria-label="Bản đồ năng lực &amp; Sổ lỗi sai" title="Bản đồ năng lực &amp; Sổ lỗi sai"><svg class="ui-icon" aria-hidden="true"><use href="#ui-chart"></use></svg><span class="nav-label">Sổ lỗi sai</span><span class="short-label" aria-hidden="true">Sổ lỗi</span></button>
+          <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan" aria-label="Lộ trình 10 tuần" title="Lộ trình 10 tuần"><svg class="ui-icon" aria-hidden="true"><use href="#ui-calendar"></use></svg><span class="nav-label">Lộ trình</span><span class="short-label" aria-hidden="true">Lộ trình</span></button>
         </nav>
-
         <div class="header-actions">
+          <div class="ui-scale" role="group" aria-label="Cỡ chữ giao diện">
+            <button type="button" id="display-smaller" aria-label="Giảm cỡ chữ giao diện" title="Giảm cỡ chữ giao diện">A−</button>
+            <button type="button" id="display-reset" aria-live="polite" title="Khôi phục cỡ chữ mặc định">18</button>
+            <button type="button" id="display-larger" aria-label="Tăng cỡ chữ giao diện" title="Tăng cỡ chữ giao diện">A+</button>
+          </div>
           <button type="button" class="btn-icon theme-toggle" id="btn-theme-main" aria-label="Chuyển chế độ Sáng hoặc Tối" title="Chuyển chế độ Sáng / Tối">
-            <span class="theme-icon" aria-hidden="true"></span>
-            <span class="theme-label">Giao diện tối</span>
+            <svg class="ui-icon ui-moon" aria-hidden="true"><use href="#ui-moon"></use></svg><svg class="ui-icon ui-sun" aria-hidden="true"><use href="#ui-sun"></use></svg>
           </button>
         </div>
       </div>
@@ -51,11 +75,12 @@
     <!-- VIEW 1: TRANG CHỦ -->
     <main id="view-home" class="view view-home">
       <div class="wrap home-container">
+        <div class="home-pair">
         <section class="home-intro study-cover" aria-labelledby="home-title">
           <div>
             <p class="cover-kicker">NGỮ VĂN &nbsp; / &nbsp; H-SCA</p>
             <h1 id="home-title" class="home-title">Phòng thi thử</h1>
-            <p class="home-lead">Chọn một ngữ liệu để học từng câu, hoặc bấm giờ làm trọn đề.</p>
+            <p class="home-lead">Luyện từng câu hoặc bấm giờ làm trọn đề.</p>
             <div class="home-quick-actions">
               <button type="button" class="btn btn-sm" id="btn-home-today-review">Ôn hôm nay</button>
               <button type="button" class="btn btn-sm" id="btn-home-baseline-errors">5 lỗi thường gặp</button>
@@ -78,6 +103,9 @@
           </svg>
         </section>
 
+        <div id="logic-entry-home"></div>
+        </div>
+
         <section class="section-block" aria-labelledby="test-list-heading">
           <div class="bank-head">
             <h2 id="test-list-heading" class="section-title">Kho đề Ngữ văn</h2>
@@ -91,7 +119,6 @@
             <input type="search" id="exam-query" placeholder="Tìm đề, thể loại, chủ đề…" aria-label="Tìm kiếm đề thi">
             <div id="exam-chips" class="filter-pills" role="group" aria-label="Lọc đề"></div>
           </div>
-          <div id="logic-entry-home"></div>
           <div id="test-list" class="test-grid"></div>
         </section>
 
@@ -118,7 +145,7 @@
       <header class="exam-topbar">
         <div class="exam-topbar-left">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-exam-exit" title="Lưu tiến độ và quay về trang chủ">
-            Lưu &amp; Thoát
+            Lưu &amp; thoát
           </button>
           <div class="exam-title-wrap">
             <h1 id="exam-title-text" class="exam-title-text">Đề 01</h1>
@@ -143,14 +170,14 @@
       <!-- Thanh tiến trình & chuyển phần cho chế độ Thi thử Full 90 phút -->
       <div class="exam-full90-bar" id="exam-full90-bar" hidden>
         <div class="exam-pacing-bar" id="exam-pacing-bar" aria-label="Tiến độ thời gian khuyến nghị">
-          <div class="pacing-stage is-active" data-stage="0">0–25' Đọc hiểu</div>
-          <div class="pacing-stage" data-stage="1">25–45' Đoạn 200 chữ</div>
-          <div class="pacing-stage" data-stage="2">45–85' Bài 600 chữ</div>
-          <div class="pacing-stage" data-stage="3">85–90' Soát bài</div>
+          <div class="pacing-stage is-active" data-stage="0"><span>0–25'</span> Đọc hiểu</div>
+          <div class="pacing-stage" data-stage="1"><span>25–45'</span> Đoạn 200 chữ</div>
+          <div class="pacing-stage" data-stage="2"><span>45–85'</span> Bài 600 chữ</div>
+          <div class="pacing-stage" data-stage="3"><span>85–90'</span> Soát bài</div>
         </div>
         <div class="exam-part-switcher" id="exam-part-switcher" role="group" aria-label="Chuyển phần thi 90 phút">
-          <button type="button" class="btn btn-sm btn-primary" id="btn-part-reading" data-exam-part="reading">Phần I: Đọc hiểu</button>
-          <button type="button" class="btn btn-sm btn-outline" id="btn-part-essay" data-exam-part="essay">Phần II: Tự luận (2 câu)</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-part-reading" data-exam-part="reading"><span class="exam-long">Phần I · </span>Đọc hiểu</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-part-essay" data-exam-part="essay"><span class="exam-long">Phần II · </span>Tự luận (2 câu)</button>
         </div>
       </div>
 
@@ -160,7 +187,7 @@
           Ngữ liệu đọc
         </button>
         <button type="button" class="mobile-pane-tab" data-pane="questions" id="mobile-tab-questions" role="tab" aria-selected="false">
-          Câu hỏi &amp; Bảng câu (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">20</span>)
+          Câu hỏi (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">20</span>)
         </button>
       </div>
 
@@ -177,7 +204,7 @@
                 <button type="button" class="btn btn-ghost btn-xs" id="btn-font-inc" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ">A+</button>
               </div>
               <button type="button" class="btn btn-outline btn-xs" id="btn-highlight-selection" title="Bôi đen đoạn văn rồi bấm để tô sáng">
-                Tô sáng vùng chọn
+                Tô sáng<span class="exam-long">vùng chọn</span>
               </button>
               <button type="button" class="btn btn-ghost btn-xs" id="btn-clear-highlights" title="Xóa toàn bộ tô sáng ở ngữ liệu hiện tại" hidden>
                 Xóa tô sáng (<span id="highlight-count">0</span>)
@@ -313,9 +340,9 @@
     <main id="view-essay" class="view view-essay" hidden>
       <div class="wrap essay-container">
         <section class="essay-intro">
-          <h1 class="home-title">Phòng viết Tự luận H-SCA</h1>
+          <h1 class="home-title">Phòng viết tự luận</h1>
           <p class="home-lead">
-            Không gian luyện viết thực chiến đoạn 200 chữ và bài 600 chữ theo 2 kịch bản đề (Truyền thống &amp; Đảo dạng GDPT 2018), đồng hồ bấm giờ độc lập, bảng kiểm tự chấm điểm theo thang 2,0 và 4,0, kèm kho dàn ý trung tâm, bài mẫu toàn văn và thư viện link Google Drive gốc.
+            Luyện đoạn 200 chữ và bài 600 chữ. Bấm giờ, tự chấm theo bảng kiểm hoặc xem dàn ý và bài mẫu.
           </p>
         </section>
 
@@ -407,11 +434,11 @@
   <script src="./js/tutor.js"></script>
   <script src="./js/reading-logic.js?v=2"></script>
   <script src="./js/reading-scope.js?v=1"></script>
-  <script src="./js/bank.js?v=3"></script>
-  <script src="./js/app.js?v=7"></script>
-  <script src="./js/study.js?v=6"></script>
+  <script src="./js/bank.js?v=ui01"></script>
+  <script src="./js/app.js?v=ui01"></script>
+  <script src="./js/study.js?v=ui01"></script>
   <script src="./js/analytics.js?v=5"></script>
-  <script src="./js/classroom.js?v=1"></script>
-  <script src="./js/study-plan.js?v=2"></script>
+  <script src="./js/classroom.js?v=ui01"></script>
+  <script src="./js/study-plan.js?v=ui01"></script>
 </body>
 </html>

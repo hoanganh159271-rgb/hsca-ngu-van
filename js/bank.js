@@ -117,7 +117,7 @@
       return filter === 'Tất cả' || test.passages.some(p => tutor.category(p) === filter);
     });
     $('local-exams').textContent = 'Làm trên web · ' + tests.length;
-    $('school-exams').textContent = 'Đề do trường công bố · ' + papers.length;
+    $('school-exams').textContent = 'Đề từ trường · ' + papers.length;
     $('local-exams').setAttribute('aria-pressed', String(!schools));
     $('school-exams').setAttribute('aria-pressed', String(schools));
     $('bank-search').hidden = $('test-list').hidden = schools;
