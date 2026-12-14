@@ -440,6 +440,7 @@
         Array.isArray(a.breakdown) && a.breakdown.every(function (b) { return validObject(b) && typeof b.category === 'string' && Number.isFinite(b.correct) && Number.isFinite(b.total); });
     });
     if (!validObject(value)) return false;
+    if (key === 'hsca_lesson_hub_v1') return Boolean(window.HSCA_LEARN?.validate(value));
     if (key === 'hsca_reading_logic_v1') return Boolean(window.HSCA_LOGIC?.validate(value));
     if (key.startsWith('hsca_class_work_v1_')) return Boolean(window.HSCA_CLASS_WORK?.validate(key,value));
     if (key === 'hsca_scope_v1') return Boolean(window.HSCA_SCOPE?.validate(value));
@@ -1092,6 +1093,7 @@
     html += '</section>';
 
     html += renderTodayReview();
+    if(window.HSCA_LEARN)html+='<div data-lv-report>'+window.HSCA_LEARN.report()+'</div>';
     if (window.HSCA_LOGIC) html += window.HSCA_LOGIC.entry();
 
     // Backup Bar

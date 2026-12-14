@@ -874,4 +874,109 @@ check('Worksheet answers, notes and archived attempts survive backup. Bad answer
     assert.equal(fresh.storage.getItem(key),JSON.stringify(payload));
   }
 });
+
+check('All 32 sessions have a real video, matching practice, four timed steps and two four-way exit questions',()=>{
+  const a=w.HSCA_LEARN,c=w.HSCA_CLASSROOM,db=w.HSCA_WORKSHEETS;
+  const all=new Set();
+  for(const s of w.HSCA_STUDY_PLAN){
+    const g=w.HSCA_LESSON_GUIDES[s.id],p=w.HSCA_CLASSES.plan[s.id];
+    assert.ok([...p.core,...p.extra].includes(g.watch));
+    assert.notEqual(c.lecture(g.watch).kind,'solution');
+    assert.ok(['exam','radar'].includes(g.work)||db.bySession[g.work]||[...p.core,...p.extra].includes(g.work));
+    assert.equal(g.steps.length,4);
+    const [start,end]=s.time.split(' - ').map(x=>x.split(':').reduce((v,i)=>v*60+Number(i),0));
+    assert.equal(g.steps.reduce((sum,[m])=>sum+m,0),end-start,s.id);
+    assert.equal(g.questions.length,2);
+    assert.ok(a.hub(s.id).includes(c.lecture(g.watch).url.replaceAll('&','&amp;')));
+    assert.ok(a.hub(s.id).includes('data-lv="quiz"'));
+    for(const [i,q] of g.questions.entries()){
+      all.add(q.ask);
+      assert.equal(new Set(q.choices).size,4);
+      assert.ok(q.choices.every(s=>s&&s.trim()));
+      assert.ok(q.why.length>45);
+      const positions=new Set();
+      for(let round=0;round<4;round++){
+        const order=a.order(s.id,i,{round});
+        assert.equal([...order].sort().join(''),'0123');
+        positions.add(order.indexOf(0));
+      }
+      assert.equal(positions.size,4);
+    }
+  }
+  assert.equal(all.size,64);
+  assert.equal(c.lecture('r33').kind,'solution');
+  assert.ok(a.workLink('r33').includes('khác'));
+  for(const owner of [...Object.keys(w.HSCA_CLASSES.lessons),...Object.keys(db.bySession)]){
+    const s=a.workLink(owner);
+    assert.match(s,/data-resource="(cell|video)"/);
+    assert.doesNotMatch(s,/undefined|youtube\.com|youtu\.be/);
+  }
+});
+check('Every reading card and checklist has a class link. A personal link never replaces the matching PDF',()=>{
+  const a=w.HSCA_LEARN;
+  let total=0;
+  for(const [i,m] of w.HSCA_READING_MODULES.entries()){
+    assert.match(a.moduleBar(i),/Xem bài giảng/);
+    for(const [j] of m.theoryCards.entries())assert.match(a.theoryLink(i,j),/data-resource="(video|cell)"/);
+    for(const l of m.localLessons)assert.match(a.checkLink(i,l.subTab),/Bài giảng/);
+    for(const doc of m.checklist){
+      total++;
+      const src=a.references[doc.id],html=a.material(doc,false,'https://example.org/my-notes');
+      assert.ok(html.includes(w.HSCA_WORKSHEETS.books[src]));
+      assert.ok(html.includes('https://example.org/my-notes'));
+      assert.match(html,/data-lv="resource"/);
+      assert.match(html,/data-resource="(video|cell)"/);
+      assert.doesNotMatch(html,/undefined/);
+      assert.doesNotMatch(a.material(doc,false,'javascript:void(0)'),/href="javascript/);
+    }
+  }
+  assert.equal(total,28);
+});
+check('Spaced review uses 1, 3, 7 days. Early practice cannot advance the due date and mistakes restart it',()=>{
+  const a=w.HSCA_LEARN,q=a.freshQuiz();
+  assert.ok(!a.grade(q,100));
+  const pass=(day,good=true)=>{q.submitted=0;q.answers=[0,good?0:1];q.first=[0,1];assert.ok(a.grade(q,day));assert.ok(!a.grade(q,day));};
+  pass(100);assert.equal(q.next,101);
+  pass(100);assert.equal(q.next,101);
+  pass(101);assert.equal(q.next,104);
+  pass(104);assert.equal(q.next,111);
+  pass(111);assert.equal(q.next,0);assert.equal(q.level,4);
+  pass(112,false);assert.equal(q.next,113);assert.equal(q.level,0);
+  pass(113);assert.equal(q.next,114);
+});
+check('A manual video mark, notes and switched choices survive backup, with no Google account information',()=>{
+  const f=environment(),a=f.window.HSCA_LEARN,api=f.window.HSCA_ANALYTICS;
+  const quiz=a.freshQuiz();quiz.first=[0,1];quiz.answers=[1,0];a.grade(quiz,100);
+  const record={lessons:{p24:{done:false,time:'12:45',touched:1234,note:'Căn cứ'}},sessions:{B04:{steps:[true,false,false,true],quiz}}};
+  const k='hsca_lesson_hub_v1';
+  assert.ok(a.validate(record));
+  f.storage.setItem(k,JSON.stringify(record));
+  const backup=api.buildBackup();f.storage.removeItem(k);api.restoreBackup(backup);
+  assert.equal(f.storage.getItem(k),JSON.stringify(record));
+  assert.match(a.queue(),/12:45/);assert.match(a.queue(),/Ôn buổi 04/);
+  assert.match(a.report(),/Đúng → sai/);assert.match(a.report(),/Sai → đúng/);
+  assert.doesNotMatch(backup.data[k],/authuser|drive.google|docs.google/);
+  for(const bad of ['5:88','1:01:90','time']){
+    record.lessons.p24.time=bad;
+    backup.data[k]=JSON.stringify(record);
+    assert.throws(()=>api.restoreBackup(backup));
+  }
+  assert.equal(JSON.parse(f.storage.getItem(k)).lessons.p24.time,'12:45');
+});
+check('One shared classroom paper counts once and prioritises right-to-wrong decisions',()=>{
+  const f=environment(),api=f.window.HSCA_CLASS_WORK;
+  const paper=f.window.HSCA_WORKSHEETS.activities.rhetoric,r=api.initial(),fields=api.getFields(paper,r);
+  for(const [i,field] of fields.slice(0,2).entries()){
+    const wrong=field.key==='A'?'C':'A';
+    api.choose(r,field,i===0?wrong:field.key);
+    api.choose(r,field,i===0?field.key:wrong);
+  }
+  r.done=12345;
+  f.storage.setItem('hsca_class_work_v1_rhetoric',JSON.stringify({current:r,past:[]}));
+  assert.equal(api.changes().length,2);
+  assert.equal(api.revisit(['p37','p38']).i,1);
+  assert.equal(api.revisit(['p38','p37']).owner,'p38');
+  assert.match(f.window.HSCA_LEARN.report(),/Đúng → sai · 1 câu/);
+});
+
 console.log('\n' + checks + ' regression checks passed.');

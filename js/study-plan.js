@@ -31,6 +31,7 @@
       if (mod) window.HSCA_STUDY.openModule(mod.id, null, item.id);
     } else if (item.actionTab === 'writing') {
       var scenario = item.id === 'B20' || item.id === 'B25' || item.id === 'B26' ? 'scenarioB' : 'scenarioA';
+      window.HSCA_LEARN.writing(id);
       window.HSCA_APP.openWriting(scenario);
     } else if (item.actionTab === 'analytics') {
       window.HSCA_ANALYTICS.renderAnalyticsView();
@@ -102,6 +103,7 @@
           <span>${icon('clock')}${esc(s.time.replace(' - ',' – '))}</span><span>${esc(s.type)}</span><span>${esc(s.priority)}</span></div>
         <p class="plan-target"><b>Mục tiêu</b> ${esc(s.target)}</p>
       </div>
+      ${window.HSCA_LEARN.hub(s.id)}
       ${classes.forSession(s.id)}
       <div class="plan-actions">
         <button class="btn btn-outline" type="button" data-plan-action="open" data-session="${s.id}">${actions[s.actionTab]} ${icon('next')}</button>
@@ -157,9 +159,10 @@
     const option=(key,label,saved)=>`<option value="${key}"${String(key)===saved?' selected':''}>${label}</option>`;
     const last=query('.plan-card:not([hidden])');
     const oldScroll=query('.plan-scroll')?.scrollTop || 0;
+    const openSteps=last?.querySelector('.lv-steps')?.open;
     const openNotes=query('.plan-card:not([hidden]) .plan-journal')?.open;
     const extras=query('.plan-card:not([hidden]) .cl-session details')?.open;
-    root.innerHTML=classes.controls()+`
+    root.innerHTML=classes.controls()+window.HSCA_LEARN.queue()+`
       <div id="plan-sessions" class="plan-layout${ui.wide?' is-wide':''}${ui.showList?' has-list':''}">
         <aside class="plan-picker" id="plan-picker" aria-label="Danh sách buổi học">
           <div class="plan-tools">
@@ -184,6 +187,8 @@
       </div>`;
     const box=query('.plan-scroll');
     if (box) box.scrollTop=oldScroll;
+    const steps=query('.plan-card:not([hidden]) .lv-steps');
+    if (last?.id==='plan-'+ui.active && openSteps && steps) steps.open=true;
     if (last?.id==='plan-'+ui.active && openNotes!=null && query('#plan-'+ui.active+' .plan-journal')) query('#plan-'+ui.active+' .plan-journal').open=openNotes;
     if (last?.id==='plan-'+ui.active && extras && query('#plan-'+ui.active+' .cl-session details')) query('#plan-'+ui.active+' .cl-session details').open=true;
     alignList();
@@ -206,7 +211,7 @@
     if (!chosen) return;
     const shown=matching(load());
     ui.active=id;
-    if (window.location?.hash?.startsWith('#lo-trinh-B') && window.history)
+    if (window.location && window.history)
       window.history.replaceState(null,'',window.location.pathname + window.location.search + '#lo-trinh-' + id);
     ui.showList=false;
     query('.plan-layout').classList.remove('has-list');
@@ -277,4 +282,5 @@
   });
   window.HSCA_PLAN={render,load,openSession,show};
   classes.init();
+  window.HSCA_LEARN.writing();
 })();

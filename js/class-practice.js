@@ -195,18 +195,60 @@
   }
   function close(){
     cleanup();dialog.innerHTML='';document.body.classList.remove('cw-lock');refreshButtons();
+    window.HSCA_LEARN?.refresh();
   }
-  function start(owner,id,historyIndex=-1){
+  // Look only at work that belongs to this session. A change from right to
+  // wrong is the first item to revisit, ahead of other mistakes or flags.
+  function revisit(owners){
+    const tried=new Set();
+    let best;
+    for(const owner of owners)for(const id of entryKeys(owner)){
+      if(tried.has(id))continue;
+      tried.add(id);
+      const r=load(id).current;
+      if(!r.done)continue;
+      const a=activities[id];
+      getFields(a,r).forEach((f,i)=>{
+        const q=read(r,f),key=solution(f,r);
+        const rank=grade(f,r)==='again'?(key&&q.first===key?3:2):q.flag?1:0;
+        if(rank>(best?.rank||0))best={owner,id,i,rank,no:f.no,title:a.title};
+      });
+      if(best?.rank===3)return best;
+    }
+    return best;
+  }
+  function changes(){
+    const items=[];
+    const visited=new Set();
+    for(const [owner,ids] of Object.entries(byLesson))for(const id of ids){
+      if(visited.has(id))continue;
+      visited.add(id);
+      const r=load(id).current;
+      if(!r.done)continue;
+      const a=activities[id];
+      getFields(a,r).forEach((f,i)=>{
+        const q=read(r,f),key=solution(f,r);
+        if(!key||!changed(q)||!complete(f,q))return;
+        items.push({owner,id,title:a.title,i,no:f.no,first:q.first,final:q.answer,
+          state:q.first===key?'lost':q.answer===key?'gained':'both'});
+      });
+    }
+    return items;
+  }
+  function start(owner,id,historyIndex=-1,focus){
     cleanup();
     const ids=entryKeys(owner);
+    if(!ids.length)return;
     const key=id&&ids.includes(id)?id:currentId(owner);
     const a=forLesson(owner,key),store=load(key);
     const r=historyIndex>=0?store.past[historyIndex]:store.current;
     ctx={owner,ids,key,a,r,store,old:historyIndex>=0,historyIndex,fields:getFields(a,r),since:0,source:'',filter:'all',objectURL:'',size:'normal'};
+    if(r.done&&Number.isInteger(focus)&&ctx.fields[focus])r.pos=focus;
     shell();
     if(!dialog.open){dialog.showModal();document.body.classList.add('cw-lock');}
     tick=setInterval(timer,1000);
     $('#cw-close').focus({preventScroll:true});
+    if(Number.isInteger(focus)&&r.done)renderQuestion(true);
   }
 
   const btn=(action,label,style='',attr='')=>`<button type="button" class="cw-btn ${style}" data-wa="${action}" ${attr}>${label}</button>`;
@@ -233,7 +275,9 @@
         </section>
         <section class="cw-work" aria-label="Phiếu trả lời">
           <div class="cw-scroll">
-            <div class="cw-work-head"><div class="cw-heading"><b>${r.done?'Đối chiếu bài làm':'Phiếu trả lời'}</b><span data-w-save role="status"></span></div>
+            <div class="cw-work-head">
+              ${window.HSCA_LEARN?.workLink(owner)||''}
+              <div class="cw-heading"><b>${r.done?'Đối chiếu bài làm':'Phiếu trả lời'}</b><span data-w-save role="status"></span></div>
               <div class="cw-note">${esc(a.note||'Làm theo đề trong tài liệu. Ghi số trang hoặc chi tiết khiến bạn chọn đáp án.')}</div>
               ${a.combined?'<div class="cw-caution">Tệp có sẵn phần chữa. Dừng ở câu hỏi trước khi cuộn tiếp.</div>':''}
               ${a.adjust&&!r.done?resizeBox():''}
@@ -611,5 +655,5 @@
   });
   window.addEventListener('pagehide',pause);
   window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});
-  window.HSCA_CLASS_WORK={button,session,validate,initial,getFields,count,choose,keyInput,grade,search:owner=>entryKeys(owner).map(k=>activities[k].title).join(' ')};
+  window.HSCA_CLASS_WORK={button,session,start,revisit,changes,validate,initial,getFields,count,choose,keyInput,grade,search:owner=>entryKeys(owner).map(k=>activities[k].title).join(' ')};
 })();

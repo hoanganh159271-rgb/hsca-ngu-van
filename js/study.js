@@ -579,6 +579,7 @@
         html += '      </button>';
         html += '    </div>';
         html += '  </div>';
+        html += window.HSCA_LEARN.theoryLink(MODULES.indexOf(mod),t);
         html += '</details>';
       }
       html += '</section>';
@@ -594,25 +595,16 @@
     } else if (ui.activeSubTab === 'checklist') {
       html += '<section class="checklist-list"><h2 class="widget-heading">Checklist bài học tích hợp</h2><p>Nội dung dưới đây có sẵn trong web. Hoàn thành từng mục và đánh dấu để lưu tiến độ.</p>';
       (mod.localLessons || []).forEach(function (lesson) {
-        html += '<div class="local-lesson-row"><label><input type="checkbox" data-action="toggle-checklist" data-chk-id="' + escapeHtml(lesson.id) + '"' + (studyState.checklists[lesson.id] ? ' checked' : '') + '> ' + escapeHtml(lesson.label) + '</label><button type="button" class="btn btn-outline btn-xs" data-action="switch-subtab" data-subtab="' + lesson.subTab + '">Mở bài học</button></div>';
+        html += '<div class="local-lesson-row"><label><input type="checkbox" data-action="toggle-checklist" data-chk-id="' + escapeHtml(lesson.id) + '"' + (studyState.checklists[lesson.id] ? ' checked' : '') + '> ' + escapeHtml(lesson.label) + '</label><div class="lv-inline">' + window.HSCA_LEARN.checkLink(MODULES.indexOf(mod),lesson.subTab) + '<button type="button" class="btn btn-outline btn-xs" data-action="switch-subtab" data-subtab="' + lesson.subTab + '">Mở bài học</button></div></div>';
       });
-      html += '<details class="optional-materials"><summary>Học liệu nguồn tham khảo (tùy chọn)</summary>';
+      html += '<div class="lv-resources"><h3>Bài giảng và tài liệu của lớp</h3><p>Bấm vào ô đã chọn trong Google Sheets để mở video. Các tệp Drive dùng tài khoản Google đã chọn trong Lộ trình.</p>';
       for (var c = 0; c < mod.checklist.length; c++) {
         var chk = mod.checklist[c];
         var isChecked = Boolean(studyState.checklists[chk.id]);
         var savedUrl = typeof studyState.urls[chk.id] === 'string' ? studyState.urls[chk.id] : (chk.defaultUrl || '');
-        html += '<div class="checklist-row">';
-        html += '  <input type="checkbox" class="checklist-check" data-action="toggle-checklist" data-chk-id="' + escapeHtml(chk.id) + '"' + (isChecked ? ' checked' : '') + ' aria-label="' + escapeHtml(chk.label) + '">';
-        html += '  <div><strong>' + escapeHtml(chk.label) + '</strong><div class="module-source-line">' + escapeHtml(chk.source) + '</div></div>';
-        html += '  <input type="url" class="checklist-url-input" data-action="edit-chk-url" data-chk-id="' + escapeHtml(chk.id) + '" value="' + escapeHtml(savedUrl) + '" placeholder="Dán link Google Drive PDF của bạn...">';
-        if (savedUrl && /^https?:\/\//i.test(savedUrl)) {
-          html += '  <a class="btn btn-outline btn-xs" href="' + escapeHtml(savedUrl) + '" target="_blank" rel="noopener noreferrer">Mở Drive</a>';
-        } else {
-          html += '  <span class="questions-hint">Chưa có link</span>';
-        }
-        html += '</div>';
+        html += window.HSCA_LEARN.material(chk,isChecked,savedUrl);
       }
-      html += '</details></section>';
+      html += '</div></section>';
     }
 
     root.innerHTML = html;

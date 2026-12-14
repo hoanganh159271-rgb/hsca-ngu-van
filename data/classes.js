@@ -98,7 +98,7 @@
   set(27,'e43','r30',['s0','s2','w0']);
   for (let i=0;i<3;i++) {
     const tests = Array.from({length:10},(_,k)=>'t'+(3+i*10+k));
-    set(28+i,i===0?'e43 r32':i===1?'r33':'r34',tests.join(' '),[], 'Thi thử trên web trước. Bộ bổ sung gồm đề phục dựng và 10 buổi luyện riêng của PEDA, không dùng làm đáp án cho đề thi trên web.');
+    set(28+i,i===0?'e43 r32':i===1?'r33 e43':'r34',tests.join(' '),[], (i===1?'Đề phục dựng 02 chỉ có bản chữa viết tay. Video đề minh họa dùng để ôn kĩ năng. ':'')+'Thi thử trên web trước. Bộ bổ sung gồm đề phục dựng và 10 buổi luyện riêng của PEDA, không dùng làm đáp án cho đề thi trên web.');
   }
   set(31,'e43','r36 r37 r38',['s2'],'Chỉ xem lại dạng còn sai và đối chiếu bảng kiểm trước khi thi.');
   window.HSCA_CLASSES={groups,topics,lessons,plan};
