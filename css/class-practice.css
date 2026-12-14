@@ -63,6 +63,12 @@
 .cw-text figcaption {color:var(--ink-secondary);font-size:.9rem}
 .cw-fallback {border-top:var(--line);font-size:max(14px,.8rem);color:var(--ink-secondary)}
 .cw-fallback label {display:flex;align-items:center;gap:6px; flex:none; font-weight:600; color:var(--accent); position:relative;overflow:hidden; min-height:36px;cursor:pointer}
+#cw .cw-pop {display:inline-flex;min-height:36px;padding:4px 6px;color:var(--accent);background:transparent;border:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.cw-fallback .cw-phone-tip {display:none}
+@media(max-width:850px){
+  #cw .cw-pop {display:none}
+  .cw-fallback .cw-phone-tip {display:inline}
+}
 .cw-fallback input {position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer}
 .cw-fallback label:focus-within {outline:2px solid currentColor}
 .cw-scroll {min-height:0; flex:1; padding:var(--pad); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere}

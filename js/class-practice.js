@@ -1,7 +1,7 @@
 // Phiếu làm bài cạnh tài liệu Drive. Chỉ lưu câu trả lời và tiến độ trên thiết bị.
 (function(){
   'use strict';
-  const {byLesson,bySession,books,activities}=window.HSCA_WORKSHEETS;
+  const {byLesson,bySession,books,activities,forLesson}=window.HSCA_WORKSHEETS;
   const {escape:escapeHTML}=window.HSCA_TUTOR;
   const esc=x=>escapeHTML(String(x??''));
   const tag=n=>'<svg class="ui-icon" aria-hidden="true"><use href="#ui-'+n+'"></use></svg>';
@@ -200,7 +200,7 @@
     cleanup();
     const ids=entryKeys(owner);
     const key=id&&ids.includes(id)?id:currentId(owner);
-    const a=activities[key],store=load(key);
+    const a=forLesson(owner,key),store=load(key);
     const r=historyIndex>=0?store.past[historyIndex]:store.current;
     ctx={owner,ids,key,a,r,store,old:historyIndex>=0,historyIndex,fields:getFields(a,r),since:0,source:'',filter:'all',objectURL:'',size:'normal'};
     shell();
@@ -228,7 +228,7 @@
         <section class="cw-source" aria-label="Ngữ liệu và đề gốc">
           <div class="cw-source-top"></div>
           <div class="cw-view"></div>
-          <div class="cw-fallback"><span>Nếu khung trống, mở Drive bằng tài khoản lớp hoặc chọn PDF có sẵn.</span>
+          <div class="cw-fallback"><span></span>
            <label>${tag('pdf')} PDF trên máy<input type="file" accept="application/pdf,.pdf" data-w-local aria-label="Mở PDF trên máy, chỉ dùng trong trang này"></label></div>
         </section>
         <section class="cw-work" aria-label="Phiếu trả lời">
@@ -304,6 +304,10 @@
     const url=isBook?links.drive('file/'+books[target.src]):'';
     const open=url?`<a class="cw-btn" href="${esc(url)}" rel="noopener noreferrer" target="_blank">Mở Drive ${tag('external')}</a>`:'';
     $('.cw-source-top').innerHTML=`<select aria-label="Tài liệu đang xem" data-w-file>${list.map(v=>option(v.src,v.title,v.src===ctx.source)).join('')}</select>${open}`;
+    const tip=$('.cw-fallback span');
+    if(isBook)tip.innerHTML='Drive yêu cầu cookie? <span class="cw-phone-tip">Chọn “Mở Drive”.</span>'+
+      btn('window','Mở cửa sổ riêng '+tag('external'),'cw-pop','title="Mở tệp Google Drive trong cửa sổ riêng cạnh phiếu trả lời"');
+    else tip.textContent=isLocal?'Tệp chỉ mở trên máy của bạn.':a.bank?'Chọn Đề trong Drive ở trên để xem bản PDF của lớp.':'Chọn PDF có sẵn để đọc ngay tại đây.';
     const left=$('.cw-view');
     if(target.src==='native')left.innerHTML=`<div class="cw-text">${nativeText(a)}</div>`;
     else if(target.src==='folder'){
@@ -315,6 +319,16 @@
     }
     left.scrollTop=0;
     if(ctx.source==='native'){ctx.passage=null;syncPassage();}
+  }
+  function openSeparate(){
+    const file=books[ctx.source];
+    if(!file)return;
+    const url=window.HSCA_CLASSROOM.drive('file/'+file);
+    const box=$('.cw-source').getBoundingClientRect();
+    const width=Math.max(360,Math.floor(box.width-16)),height=Math.max(320,Math.floor(box.height-84));
+    const left=Math.round(window.screenX+box.left),top=Math.round(window.screenY+Math.max(0,window.outerHeight-window.innerHeight)+box.top);
+    window.open(url,'_blank',['popup=yes','noopener','noreferrer','width='+width,'height='+height,'left='+left,'top='+top].join(','));
+    $('.cw-fallback span').innerHTML='Nếu cửa sổ không mở, chọn “Mở Drive”. '+btn('window','Mở lại','cw-pop');
   }
   function syncPassage(){
     if(ctx.source!=='native')return;
@@ -437,6 +451,18 @@
     const {r}=ctx;
     return r.rows[field().id]||={answer:''};
   }
+  function reflect(f,q,r){
+    if(!changed(q))return '';
+    const key=r.done&&solution(f,r);
+    let prompt='Trước khi đổi ý, tìm một chi tiết khiến đáp án cũ không còn phù hợp.';
+    if(r.done){
+      prompt=!key||!complete(f,q)?'Đối chiếu hai lựa chọn. Căn cứ nào ủng hộ từng cách hiểu?':
+        q.first===key?'Lần đầu bạn đã chọn đúng. Khi đổi, bạn đã thêm giả định nào hoặc bỏ sót từ nào trong đề?':
+        q.answer===key?'Bạn đã sửa đúng. Ghi lại chi tiết giúp bạn loại đáp án đầu để lần sau nhận ra sớm hơn.':
+        'Cả hai lựa chọn đều chưa đúng. Đọc lại yêu cầu và kiểm tra xem cần xét một câu, cả đoạn hay toàn bài.';
+    }
+    return `<p class="cw-change">Lần đầu <b>${esc(q.first)}</b> → ${r.done?'khi nộp':'hiện tại'} <b>${esc(q.answer)}</b>. ${prompt}</p>`;
+  }
   function renderQuestion(scroll=false){
     const {r,old}=ctx;
     const f=field(),q=read(r,f);
@@ -446,7 +472,7 @@
       </div>
       ${f.ask?`<p class="cw-prompt">${esc(f.ask)}</p>`:''}
       ${optionButtons(f,q)}
-      ${changed(q)?`<p class="cw-change">Lần đầu <b>${esc(q.first)}</b> → ${r.done?'khi nộp':'hiện tại'} <b>${esc(q.answer)}</b>. ${r.done?'Chi tiết nào đã làm bạn đổi ý?':'Kiểm tra xem có căn cứ mới trong bài không.'}</p>`:''}
+      ${reflect(f,q,r)}
       ${review(f,q)}
       <details class="cw-reason" ${q.note||changed(q)?'open':''}><summary>${r.done?'Ghi lại lỗi và cách sửa':'Ghi căn cứ hoặc lí do đổi ý'}</summary>
         <textarea data-w-note maxlength="2000" rows="3" aria-label="Ghi căn cứ" placeholder="Từ ngữ nào trong bài dẫn đến cách hiểu này? Vì sao mình loại phương án kia?" ${old?'readonly':''}>${esc(q.note)}</textarea></details>`;
@@ -508,7 +534,7 @@
     }
     if(ctx.objectURL)URL.revokeObjectURL(ctx.objectURL);
     ctx.objectURL=URL.createObjectURL(file);input.value='';selectSource('local');
-    $('.cw-fallback span').textContent='PDF chỉ mở trên thiết bị, không được tải lên web.';
+
   }
 
   document.addEventListener('click',e=>{
@@ -525,6 +551,7 @@
     if(wa==='close')dialog.close();
     else if(wa==='clock'){ctx.paused=!!ctx.since;if(ctx.since)pause();else run();}
     else if(wa==='view'||wa==='work')showSource(wa==='view');
+    else if(wa==='window')openSeparate();
     else if(wa==='resize')resize();
     else if(wa==='select'&&!r.done){
       choose(r,field(),pick,Number(part));

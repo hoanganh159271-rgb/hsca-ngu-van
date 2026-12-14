@@ -82,7 +82,7 @@
   objective('p13 p14 p15 p16 p17','story','Truyện · 40 câu','p13-0',40,baseNote);
   objective('p18 p19 p20','memoir','Kí · 30 câu','p18-0',30,baseNote);
   objective('p21 p22 p23','drama','Kịch và sân khấu dân gian · 25 câu','p21-0',25,baseNote);
-  objective('p24 p25','argument','Nghị luận · 25 câu','p24-0',25,baseNote);
+  objective('p23 p24 p25','argument','Nghị luận · 25 câu','p24-0',25,baseNote);
   objective('p25 p26','information','Văn bản thông tin · 25 câu','p26-0',25,baseNote);
   for(const [id,title,num] of [['nguyenTrai','Nguyễn Trãi','6–11'],['nguyenDu','Nguyễn Du','18–23'],['hoChiMinh','Nguyễn Ái Quốc – Hồ Chí Minh','28–33']]){
     objective('p27 p28 p29',id,title+' · 10 câu','p27-0',10,'Phần luyện ở trang '+num+'. Mỗi tác gia có 10 câu, đánh số lại từ 1.');
@@ -247,12 +247,13 @@
       (id==='t21'?' Tệp chữa nằm ở buổi 21, chỉ có phần tự luận.':id==='t23'?' Dùng đáp án Đề 03 ở buổi 23, kiểm tra thứ tự câu trước khi đối chiếu.':id==='t19'?' Thư mục chỉ có thêm bản VT.':'')});
     link(id,id);
   }
+  for(const id of ['t11','t29'])activities[id].note+=' Chưa kiểm tra được nội dung tệp đáp án. Hãy đối chiếu mã đề khi mở bản chữa.';
   // Chỉ có khóa chấm tự động khi đủ 20 câu và đúng mã đề.
   for(const [id,answers] of [['t22','ACDCDDCBCBDBBBBDDBDB'],['t27','BBCDBCACBCBBCCBBBCDD']]){
     const a=activities[id];
     a.adjust=false;
     a.fields.slice(0,20).forEach((f,i)=>{f.key=answers[i];});
-    a.note=id==='t22'?'Đề 3A có 20 câu đọc hiểu. Có thể mở thêm bản VT.':'Tệp Đề 20 nằm ở Buổi 25. Tệp ghi chú tách riêng với đáp án.';
+    a.note=id==='t22'?'Đề 3A gồm 20 câu đọc hiểu và 2 câu viết. Phiếu dùng bản VT để khớp với phần chữa.':'Tệp Đề 20 nằm ở Buổi 25. Tệp ghi chú tách riêng với đáp án.';
     if(id==='t22'){a.src='t22-2';a.refs=[ref('t22-1','Bản đề gốc')];}
   }
   for(const id of ['t26','t28','t30']){
@@ -311,5 +312,23 @@
     const sections=ranges.split(' ').map(pair=>pair.split(':').map(Number));
     activities[id].fields.forEach((q,i)=>{q.page=sections.find(([,last])=>i<last)[0];});
   }
-  window.HSCA_WORKSHEETS={books,activities,byLesson,bySession};
+  // Bài tập có thể trùng nhau giữa các buổi. Ưu tiên đúng tệp được cấp
+  // cho buổi đang học, vẫn dùng một mã bài làm để tiếp tục ở buổi sau.
+  function forLesson(owner,id){
+    const base=activities[id];
+    if(owner==='p32')owner='p31'; // Phần tiếp theo dùng tài liệu buổi 25a.
+    const names=Object.keys(source.files[owner]||{});
+    if(!names.length||!owner.startsWith('p'))return base;
+    const match=src=>{
+      if(!src)return src;
+      const [lesson,index]=src.split('-');
+      const name=Object.keys(source.files[lesson]||{})[index];
+      const i=names.indexOf(name);
+      return i<0?src:owner+'-'+i;
+    };
+    const a={...base,src:match(base.src),answer:match(base.answer)};
+    if(owner==='p21'&&id==='drama')a.refs=[ref('p21-1','Lý thuyết · Bản thứ hai')];
+    return a;
+  }
+  window.HSCA_WORKSHEETS={books,activities,byLesson,bySession,forLesson};
 })();
