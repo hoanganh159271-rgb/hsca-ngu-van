@@ -541,7 +541,7 @@
     if (mod.id === 'cd1-tho' || mod.id === 'cd2-nghi-luan') html += window.HSCA_LOGIC.entry(mod.id === 'cd1-tho' ? 13 : 12, MODULES.indexOf(mod));
     else html += window.HSCA_SCOPE.entry(MODULES.indexOf(mod));
 
-    if (window.HSCA_CLASSROOM) html += window.HSCA_CLASSROOM.moduleLink(MODULES.indexOf(mod));
+    if (window.HSCA_CLASSROOM) html += window.HSCA_CLASSROOM.moduleLink(MODULES.indexOf(mod), ui.fromSession);
     // 4 Sub-tabs
     html += '<nav class="study-subtabs" aria-label="Phần học trong chuyên đề">';
     var subTabs = [
@@ -771,11 +771,12 @@
     ui.pendingSelection = null;
   }
 
-  function openModule(modId, subTab) {
+  function openModule(modId, subTab, fromSession) {
     var mod = getModuleById(modId);
     if (!mod) return;
     stopPracticeTimer();
     ui.activeModuleId = mod.id;
+    ui.fromSession = fromSession || '';
     ui.activeSubTab = subTab || 'theory';
     ui.activePassageId = mod.practice && mod.practice.passages && mod.practice.passages[0] ? mod.practice.passages[0].id : null;
     ui.timerSecondsLeft = (mod.practice ? mod.practice.targetMinutes : mod.targetMinutes || 10) * 60;

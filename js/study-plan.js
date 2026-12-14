@@ -28,7 +28,7 @@
     if (!item) return;
     if (item.actionTab === 'modules') {
       var mod = window.HSCA_STUDY.getModules()[item.actionModuleId - 1];
-      if (mod) window.HSCA_STUDY.openModule(mod.id);
+      if (mod) window.HSCA_STUDY.openModule(mod.id, null, item.id);
     } else if (item.actionTab === 'writing') {
       var scenario = item.id === 'B20' || item.id === 'B25' || item.id === 'B26' ? 'scenarioB' : 'scenarioA';
       window.HSCA_APP.openWriting(scenario);

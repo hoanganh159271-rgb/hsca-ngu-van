@@ -687,7 +687,8 @@ check('Class plan covers 32 sessions, 114 distinct lessons, the split session an
   assert.ok(c.openLink());
   const view=f.elements.get('study-plan-root');
   assert.match(view.innerHTML,/114 \/ 114 bài/);
-  assert.doesNotMatch(view.innerHTML,/cl-watch|youtube\.com|https:\/\/drive.google.com/);
+  assert.equal((view.innerHTML.match(/class="cl-watch"|class="cl-out cl-watch"/g)||[]).length,114);
+  assert.doesNotMatch(view.innerHTML,/youtube\.com|youtu\.be|cl-unlock|data-cl-form|Mở link lớp/);
   w.location.hash='#khoa-van-1';c.openLink();
   assert.match(view.innerHTML,/Đọc hiểu thơ/);
   assert.doesNotMatch(view.innerHTML,/Chuyên đề Truyện/);
@@ -696,8 +697,68 @@ check('Class plan covers 32 sessions, 114 distinct lessons, the split session an
   assert.doesNotMatch(view.innerHTML,/plan-B07/);
   w.location.hash='#lo-trinh';c.openLink();
   assert.equal((view.innerHTML.match(/<article class="plan-card/g)||[]).length,32);
-  assert.doesNotMatch(view.innerHTML,/cl-watch|<script/);
+  assert.doesNotMatch(view.innerHTML,/youtube\.com|youtu\.be|cl-unlock|<script/);
+  assert.match(view.innerHTML,/cl-watch/);
   assert.ok(!JSON.stringify(w.HSCA_ANALYTICS.buildBackup()).includes('van-course-index'));
+});
+check('Course rows open restricted Drive files or the exact lecture cell without a key', () => {
+  const {HSCA_CLASSROOM:c,HSCA_CLASSES:classes,HSCA_CLASS_LINKS:data}=environment().window;
+  const html=c.directory();
+  const parse=s=>[...s.matchAll(/<a [^>]*?href="([^"]+)"[^>]*?data-resource="([^"]+)"[^>]*>/g)]
+    .map(([,href,kind])=>[kind,new URL(href.replaceAll('&amp;','&'))]);
+  const rows=[...html.matchAll(/<li class="cl-row" data-lesson="([a-z]\d+)">([\s\S]*?)<\/li>/g)];
+  assert.equal(rows.length,114);
+  assert.equal(new Set(rows.map(r=>r[1])).size,114);
+  const stats={};
+  for(const [,id,row] of rows) {
+    const {source,row:n}=classes.lessons[id], [sheet,gid]=data.sources[source];
+    assert.equal(id,source+n);
+    const links=parse(row);
+    for(const [kind,url] of links) {
+      stats[kind]=(stats[kind]||0)+1;
+      assert.equal(url.protocol,'https:');
+      assert.equal(url.search,'');
+      if (kind==='cell'||kind==='source') {
+        assert.equal(url.hostname,'docs.google.com');
+        assert.equal(url.pathname,'/spreadsheets/d/'+sheet+'/edit');
+        assert.equal(url.hash,'#gid='+gid+'&range='+(kind==='cell'?'D'+n:'B'+n+':D'+n));
+      } else {
+        assert.equal(url.hostname,'drive.google.com');
+        assert.match(url.pathname,kind==='folder'?/^\/drive\/folders\/[\w-]{20,}$/:/^\/file\/d\/[\w-]{20,}\/view$/);
+      }
+    }
+    assert.equal(links.filter(([k])=>['video','solution','cell'].includes(k)).length,1);
+    assert.equal(links.filter(([k])=>['folder','document'].includes(k)).length,1);
+    assert.equal(links.filter(([k])=>k==='source').length,1);
+    assert.equal((row.match(/rel="noopener noreferrer"/g)||[]).length,links.length);
+    if(id==='r33')assert.match(row,/Bản chữa viết tay/);
+    if(id==='p32'||id==='b26'||id==='b27')assert.match(row,/Tài liệu buổi (25a|23)/);
+  }
+  assert.equal(stats.cell,93);
+  assert.equal(stats.video,20);
+  assert.equal(stats.solution,1);
+  assert.equal(new Set(Object.values(data.files).flatMap(Object.values)).size,89);
+  assert.doesNotMatch(JSON.stringify(data),/youtube|youtu\.be|@gmail|\/mo\//i);
+  for (const id of Object.keys(classes.plan)) {
+    const block=c.forSession(id).split('<details>')[0];
+    assert.match(block,/data-resource="(cell|video|solution)"/);
+    assert.match(block,/data-resource="(folder|document)"/);
+  }
+  assert.match(c.forSession('B04'),/range=D37/);
+  assert.match(c.forSession('B05'),/Đáp án TH09/);
+  assert.match(c.forSession('B29'),/Bản chữa viết tay/);
+  assert.match(c.searchText('B04'),/TH09/);
+});
+check('Remembering a Google position does not change the cell or expose the preference in backups', ()=>{
+  const f=environment({'van-google-position-v1':'1','van-course-index-v1':'old'});
+  const c=f.window.HSCA_CLASSROOM;
+  assert.equal(f.storage.getItem('van-course-index-v1'),null);
+  assert.match(c.forSession('B04'),/\/edit\?authuser=1#gid=0&amp;range=D37/);
+  assert.match(c.forSession('B04'),/\/view\?authuser=1/);
+  assert.match(c.moduleLink(1,'B04'),/range=D37/);
+  assert.doesNotMatch(JSON.stringify(f.window.HSCA_ANALYTICS.buildBackup()),/van-google-position|authuser/);
+  const invalid=environment({'van-google-position-v1':'a&x=b'}).window.HSCA_CLASSROOM;
+  assert.doesNotMatch(invalid.directory(),/authuser=/);
 });
 check('Display controls persist independently of the exam font and stay within bounds', () => {
   const f=environment({hsca_font_size:'20'}), field=id=>f.elements.get('display-'+id);
