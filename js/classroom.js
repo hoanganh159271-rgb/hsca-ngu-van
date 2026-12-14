@@ -70,10 +70,11 @@
   }
   function row(a) {
     const {actions,docs}=resourceLinks(a);
+    const exercise=window.HSCA_CLASS_WORK.button(a.id);
     const [brand,course]=groups[a.source].split(' · ');
     return `<li class="cl-row" data-lesson="${a.id}"><div><span class="cl-brand"><b class="cl-school cl-${a.source}">${brand}</b> ${course} · ${esc(a.num)}</span>
       <strong>${esc(a.title)}</strong>${a.note?'<small>'+esc(a.note)+'</small>':''}</div>
-      <div class="cl-actions">${actions}</div>${docs?`<div class="cl-pdfs" role="group" aria-label="PDF · ${esc(lessonTitle(a))}">${docs}</div>`:''}
+      <div class="cl-actions">${actions}</div>${exercise||docs?`<div class="cl-pdfs" role="group" aria-label="Bài tập và PDF · ${esc(lessonTitle(a))}">${exercise}${docs}</div>`:''}
       </li>`;
   }
   function ref(id) {
@@ -87,7 +88,7 @@
     return [item.title,item.driveUrl];
   }
   function lessonText(a) {
-    return [lessonTitle(a),'buổi',a.note,...[].concat(a.topic).map(i=>topics[i]),
+    return [lessonTitle(a),window.HSCA_CLASS_WORK.search(a.id),'buổi',a.note,...[].concat(a.topic).map(i=>topics[i]),
       ...(links[a.id][0]==='sheet'?['D'+a.row,'YouTube']:a.id==='r33'?['bản chữa']:['video Drive']),
       ...Object.keys(pdfFor(a.id))].join(' ');
   }
@@ -109,6 +110,7 @@
       '<button type="button" data-cl="account" aria-label="Tài khoản Google">'+icon('user')+'<span>Tài khoản<span class="cl-service"> Google</span></span></button>';
     return `<section class="cl-session" aria-label="Học liệu ${id}">
       <div class="cl-session-top"><b>${core.length?'Bài giảng và tài liệu':'Học liệu hỗ trợ viết'}</b>${switcher}</div>
+      ${window.HSCA_CLASS_WORK.session(id)}
       ${hasCells?guide:''}
       ${hint?'<p class="cl-tip">'+esc(hint)+'</p>':''}
       ${main.length?list(main):''}${refLinks}
@@ -236,6 +238,6 @@
     return `<details class="cl-from-plan"><summary>${icon('folder')} Buổi ${session.slice(1)} · Bài giảng và tài liệu ${icon('down')}</summary>
       ${forSession(session,true)}${all}</details>`;
   }
-  window.HSCA_CLASSROOM={init,icon,forSession,controls,searchText,directory,openLink,isLink,moduleLink,
+  window.HSCA_CLASSROOM={init,icon,drive,resourceLinks,forSession,controls,searchText,directory,openLink,isLink,moduleLink,
     isDirectory:()=>mode==='all',setPlan:()=>{mode='plan';}};
 })();

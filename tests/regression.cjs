@@ -791,4 +791,87 @@ check('Only one lesson is visible and its selected row and saved notes agree', (
   assert.equal(visible().length,1);
   assert.equal((html().match(/<article class="plan-card/g)||[]).length,32);
 });
+check('Every course entry and every session opens a worksheet with supported source types and no embeds until requested',()=>{
+  const {HSCA_WORKSHEETS:d,HSCA_CLASSROOM:c,HSCA_CLASS_WORK:x,HSCA_CLASSES:catalog}=environment().window;
+  const a=d.activities;
+  assert.equal(Object.keys(d.byLesson).length,114);
+  const html=c.directory();
+  assert.equal((html.match(/data-work="/g)||[]).length,114);
+  assert.doesNotMatch(html,/<iframe|\/preview|youtube\.com|youtu\.be|@gmail\.com/);
+  for(const k of Object.keys(catalog.lessons))assert.match(x.button(k),/class="cw-start"/);
+  for(const k of Object.keys(catalog.plan))assert.match(c.forSession(k).split('<details>')[0],/data-work="/);
+  for(const id of Object.keys(d.bySession))assert.ok(catalog.plan[id]&&c.forSession(id).includes('data-work="'+id+'"'));
+  const all=new Set([...Object.values(d.byLesson),...Object.values(d.bySession)].flat());
+  assert.equal(all.size,Object.keys(a).length);
+  for(const k of all){
+    const activity=a[k];
+    assert.ok(activity&&activity.id===k&&activity.title);
+    assert.ok(activity.src||catalog.lessons[activity.folder]);
+    for(const src of [activity.src,activity.answer,...(activity.refs||[]).map(r=>r.src)].filter(Boolean))
+      assert.match(d.books[src],/^[\w-]{22,85}$/,k+' '+src);
+    const fields=x.getFields(activity,x.initial());
+    assert.ok(fields.length&&new Set(fields.map(f=>f.id)).size===fields.length);
+    for(const q of fields){
+      assert.ok(['mc','tf','short','essay'].includes(q.mode));
+      if(q.key)assert.match(q.key,q.mode==='tf'?/^[ĐS]{4}$/:/^[A-D]$/);
+      if(q.page)assert.ok(Number.isInteger(q.page)&&q.page>0);
+    }
+  }
+});
+check('Practice respects assignment labels, duplicate handouts, cross-session keys and short papers',()=>{
+  const {HSCA_WORKSHEETS:{activities:a,byLesson:b,books}}=environment().window;
+  assert.equal(a.spt.fields.length,12);
+  assert.equal(a.sample.fields.length,22);
+  assert.equal(a.rebuild2.fields.map(q=>q.mode).join(),'essay,essay');
+  assert.equal(a.th08.fields.map(q=>q.no).join(),'1a,1b,1c,2a,2b,3a,3b');
+  assert.equal(a.th10.fields.map(q=>q.no).join(),'1a,1b,1c,1d,2a,2b,2c,3a,3b,3c');
+  assert.equal(a.th09.fields[5].words,200);
+  assert.equal(b.p24[0],'th09');
+  assert.equal(a.th06.answer,'p17-1');assert.equal(a.th07.answer,'p20-1');
+  assert.equal(a.t21.answer,'t23-0');assert.equal(a.t23.answer,'t25-1');
+  assert.equal(a.t30.src,'t30-1');assert.equal(a.t30.answer,'t30-0');
+  assert.equal(b.e28.join(),'poem1A,poem1B,poem2');
+  assert.equal(b.e29.join(),'poem3,poem4,poem5');
+  assert.ok(a.poem1A.src===a.poem1B.src&&a.poem1A.id!==a.poem1B.id);
+  assert.equal(b.p27.length,3);assert.equal(b.p29[0],'hoChiMinh');
+  assert.equal(a.poetry.fields.at(-1).page,39);
+  assert.equal(a.argument.fields.at(-1).page,18);
+  assert.equal(a.rhetoric.fields.length,28);assert.equal(b.p37[0],b.p40[0]);
+  assert.equal(new Set(Object.values(books)).size,169);
+});
+check('Worksheet keys are local, checked in exact order, and changes of mind are scored only at submission',()=>{
+  const {HSCA_WORKSHEETS:{activities:a},HSCA_CLASS_WORK:x}=environment().window;
+  const r=x.initial(),f=x.getFields(a.rhetoric,r);
+  const first=f[0].key;
+  x.choose(r,f[0],first);x.choose(r,f[0],first==='A'?'B':'A');
+  x.choose(r,f[1],'A');x.choose(r,f[1],f[1].key);
+  x.choose(r,f[25],'Đ',0);
+  assert.equal(x.count(f,r).done,2);
+  [...f[25].key].forEach((v,i)=>x.choose(r,f[25],v,i));
+  assert.equal(x.grade(f[0],r),'');assert.equal(x.count(f,r).lost,0);
+  r.done=123;
+  x.choose(r,f[0],first);
+  const counts=x.count(f,r);
+  assert.equal(counts.autoGood,2);assert.equal(counts.tfGood,4);
+  assert.equal(counts.gained,1);assert.equal(counts.lost,1);
+  assert.equal(x.keyInput('1A 2b 3. C 4-D',4),'ABCD');
+  for(const value of ['1A 3B 2C 4D','AB','ABCDE','1A 1B 3C 4D','A B CC x'])assert.equal(x.keyInput(value,4),'');
+});
+check('Worksheet answers, notes and archived attempts survive backup. Bad answer sheets cannot overwrite data',()=>{
+  const f=environment(), x=f.window.HSCA_CLASS_WORK, key='hsca_class_work_v1_th09';
+  const r=x.initial();
+  r.rows.short1={answer:'Kí ức',flag:true,note:'<căn cứ>'};
+  r.rows.essay1={answer:'Lắng nghe',rubric:[true,false,true,false]};
+  const payload={current:r,past:[{...r,done:1}]};
+  f.storage.setItem(key,JSON.stringify(payload));
+  const data=f.window.HSCA_ANALYTICS.buildBackup();
+  const fresh=environment();
+  fresh.window.HSCA_ANALYTICS.restoreBackup(data);
+  assert.equal(fresh.storage.getItem(key),JSON.stringify(payload));
+  for(const bad of [{pos:77},{layout:[120000,0,0,0]},{keys:'ABB'},{rows:{short1:{answer:8}}},{rows:{__bad:{answer:'x'}}}]){
+    data.data[key]=JSON.stringify({...payload,current:{...r,...bad}});
+    assert.throws(()=>fresh.window.HSCA_ANALYTICS.restoreBackup(data));
+    assert.equal(fresh.storage.getItem(key),JSON.stringify(payload));
+  }
+});
 console.log('\n' + checks + ' regression checks passed.');
