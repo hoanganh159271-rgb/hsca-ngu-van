@@ -83,8 +83,8 @@
     'Hai đại lượng tăng với cùng tốc độ qua từng năm.',
     'Hình cung cấp diễn biến ở thời gian đã vẽ. Cần thêm dữ kiện để kết luận về nguyên nhân hoặc dự báo.']);
 
-  add(7,'p37','p37','Luyện 28 câu',[
-    [5,'Nhắc lại sự tương đồng và quan hệ gần gũi bằng hai ví dụ.'],[25,'Xem phần 1 và chọn đoạn còn vướng ở phần 2. Lập bảng ẩn dụ, hoán dụ và chuyển đổi cảm giác.'],[45,'Làm 25 câu chọn đáp án và ba câu đúng sai. Dừng cuộn PDF trước lời giải.'],[15,'Lọc câu đã đổi. Gọi tên biện pháp và nêu tác dụng với chính câu thơ.']
+  add(7,'p39','p37','Luyện 28 câu',[
+    [5,'Nhắc lại sự tương đồng và quan hệ gần gũi bằng hai ví dụ.'],[25,'Xem phần 3 và đối chiếu hai ví dụ ở mục Mốc bài giảng. Lập bảng ẩn dụ, hoán dụ và chuyển đổi cảm giác.'],[45,'Làm 25 câu chọn đáp án và ba câu đúng sai. Dừng cuộn PDF trước lời giải.'],[15,'Lọc câu đã đổi. Gọi tên biện pháp và nêu tác dụng với chính câu thơ.']
   ],['“Cả khán đài đứng dậy vỗ tay.” Quan hệ giữa “khán đài” và đối tượng được nói đến là gì?',
     'Nơi chốn gọi người ở đó, tạo hoán dụ.','Hai vật giống hình dáng, tạo ẩn dụ.','Đồ vật tự có khả năng suy nghĩ, tạo nhân hóa.',
     'Bộ phận được lấy để chỉ toàn bộ công trình kiến trúc.',
@@ -138,7 +138,7 @@
     'Khẳng định ngay rằng chiếc khăn tượng trưng cho sự tha thứ.',
     'Sự thay đổi từ giấu sang trao cho phép đặt câu hỏi về diễn biến quan hệ. Sau đó cần tìm căn cứ giải thích động cơ trong truyện.']);
 
-  add(12,'p21','p23','Làm TH08',[
+  add(12,'p23','p23','Làm TH08',[
     [15,'Đọc lời thoại, tách lời nhân vật và chỉ dẫn sân khấu.'],[30,'Xem phần xung đột kịch. Ghi điều mỗi bên muốn và trở ngại.'],[55,'Làm TH08, gắn từng nhận xét tính cách với một hành động hoặc lượt lời.'],[20,'Chữa hai câu còn thiếu căn cứ và đọc lại cảnh theo vai.']
   ],['Một người muốn công bố sai sót, người kia muốn giấu để giữ uy tín. Xung đột chính ở đây là gì?',
     'Minh bạch sự việc đối đầu với ý muốn che giấu.','Hai người có giọng nói khác nhau.','Hai người đứng ở hai phía sân khấu.',
@@ -171,7 +171,7 @@
     'Xếp từng câu vào hai cột kể và cảm rồi chỉ so số lượng mỗi loại.',
     'Từ “phối hợp” yêu cầu làm rõ quan hệ giữa hai lớp. Chỉ tìm ra mỗi lớp riêng lẻ thì vẫn còn thiếu hiệu quả khi đặt cạnh nhau.']);
 
-  add(15,'p27','p27','Ôn ba tác gia',[
+  add(15,'p28','p27','Ôn ba tác gia',[
     [15,'Tự nhớ một tác phẩm và một nét nổi bật của mỗi tác gia.'],[30,'Xem các đoạn cần ôn ở ba buổi 21–23. Tìm chi tiết chứng minh từng nét.'],[50,'Lần lượt chọn ba phiếu tác gia, làm câu dễ nhầm trước.'],[25,'Chọn 20 câu tổng hợp để tự kiểm tra và so với mục tiêu 17 câu đúng.']
   ],['Khi nhận diện phong cách ở một đoạn thơ lạ, căn cứ nào nên đưa vào câu trả lời trước?',
     'Nét ngôn ngữ, giọng điệu hoặc cách tổ chức hình ảnh có ngay trong đoạn.','Một giai thoại nổi tiếng về tác giả.','Một nhận xét đúng về thời đại nhưng không liên hệ đoạn thơ.',
@@ -336,7 +336,7 @@
     'Chỉ so đáp án của câu đầu và câu cuối để kết luận hai khóa trùng nhau.',
     'Số 02 chỉ có nghĩa trong bộ đề của nó. Khác ngữ liệu hoặc khác thứ tự phương án có thể khiến khóa chấm không còn đúng.']);
 
-  add(30,'r34','exam','Thi thử 90 phút',[
+  add(30,'t24','exam','Thi thử 90 phút',[
     [25,'Thi đọc hiểu liên tục, chỉ ghi căn cứ ngắn cho câu cần quay lại.'],[20,'Viết đoạn và kiểm tra số chữ.'],[40,'Viết bài dài theo dàn ý, dành thời gian cho đoạn kết.'],[5,'Kiểm tra câu chưa làm và lỗi gõ. Chỉ xem bài giảng của lớp sau khi nộp.']
   ],['Đọc một câu quá lâu khi vẫn còn nhiều câu chưa mở. Thao tác nào giữ cơ hội làm phần còn lại?',
     'Ghim câu, ghi hai phương án còn phân vân rồi chuyển tiếp.','Chỉ chuyển câu khi chắc chắn tuyệt đối.','Đổi ngay phương án vì đã đọc quá lâu.',

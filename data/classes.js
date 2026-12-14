@@ -58,7 +58,7 @@
   run('r',26,30,1,'Ôn tập Văn H-SCA',0);
   add('r',32,'Đề 1','Chữa đề phục dựng 01',10);
   add('r',33,'Đề 2','Chữa đề phục dựng 02',10,'Đề 02 có bản chữa viết tay, không có video.');
-  add('r',34,'Đề 3','Chữa đề phục dựng 03',10,'Có bài giảng. Chưa thấy PDF riêng của Đề 03 trong thư mục chung.');
+  add('r',34,'Đề 3','Chữa đề phục dựng 03',10,'Chưa thấy PDF riêng của Đề 03 trong thư mục chung.');
   for(let i=1;i<=3;i++) add('r',35+i,'TN '+i,'Luyện trắc nghiệm · Phần '+i,10);
 
   // Mỗi buổi có một danh sách chính và các bài ôn tùy chọn. Số đề trên web và trên lớp độc lập.
@@ -74,7 +74,7 @@
   set(4,'e37 p24','b18');
   set(5,'e38 p24 p25','b19',[], 'Buổi 19 PEDA nối nghị luận với thông tin. Mở phần nghị luận trước.');
   set(6,'e34 e35 p26','p25 b20 r37');
-  set(7,'p37 p38','p39 p40 p41 b28',[], 'Làm phần 1–2 trước. Phần 3–5 đi sâu hơn vào cùng chuyên đề.');
+  set(7,'p37 p38','p39 p40 p41 b28',[], 'Xem phần 3 về ẩn dụ, hoán dụ rồi làm phiếu 28 câu ở phần 1.');
   set(8,'p30 p31 p32 p33 p34','b23 b24',[], 'Học về từ ở 24–25b, sau đó chuyển sang câu ở 26–27.');
   set(9,'p35 p36','b25 b26 b27');
   set(10,'p13 p14','b9 b10');
@@ -98,7 +98,7 @@
   set(27,'e43','r30',['s0','s2','w0']);
   for (let i=0;i<3;i++) {
     const tests = Array.from({length:10},(_,k)=>'t'+(3+i*10+k));
-    set(28+i,i===0?'e43 r32':i===1?'r33 e43':'r34',tests.join(' '),[], (i===1?'Đề phục dựng 02 chỉ có bản chữa viết tay. Video đề minh họa dùng để ôn kĩ năng. ':'')+'Thi thử trên web trước. Bộ bổ sung gồm đề phục dựng và 10 buổi luyện riêng của PEDA, không dùng làm đáp án cho đề thi trên web.');
+    set(28+i,i===0?'e43 r32':i===1?'r33 e43':'r34',tests.join(' '),[], (i===1?'Đề phục dựng 02 chỉ có bản chữa viết tay. Video đề minh họa dùng để ôn kĩ năng. ':'')+'Thi thử trên web trước. Các bài PEDA dùng để ôn kĩ năng sau thi. Chỉ dùng đáp án đúng với đề gốc.');
   }
   set(31,'e43','r36 r37 r38',['s2'],'Chỉ xem lại dạng còn sai và đối chiếu bảng kiểm trước khi thi.');
   window.HSCA_CLASSES={groups,topics,lessons,plan};

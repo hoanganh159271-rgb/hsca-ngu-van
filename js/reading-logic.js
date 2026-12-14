@@ -171,6 +171,7 @@
         (item && pick === q.answer ? ' · Bạn chọn' : ''), 'logic-key', q.explanation) +
       (q.limit ? '<p class="logic-limit"><strong>' + (q.id === 13 ? 'Điểm còn tranh luận' : 'Đọc kĩ hơn') + '</strong> · ' + esc(q.limit) + '</p>' : '') +
       (q.id === 18 ? '<p class="logic-pivot"><b>Thử đổi câu hỏi</b>Nếu chỉ hỏi trăng giống múi bưởi ở nét nào, hãy dừng ở dáng cong. Đề hỏi cảm nhận nên cần xem vầng trăng ấy hiện ra trong cảnh nào. <a class="logic-link" href="#luyen-pham-vi-5">Khi nào có thể chọn vị ngọt? Thử câu 5 →</a></p>' : '') +
+      ([12,13,14,18].includes(q.id)&&window.HSCA_TIMELINE?window.HSCA_TIMELINE.smallBtn('Q'+q.id,'Xem mốc giảng cùng kĩ năng'):'') +
       '<details class="logic-more"><summary>Đối chiếu các phương án còn lại</summary>' +
       remaining.map(k => '<p><strong>' + k + '. ' + esc(q.options[k]) + '</strong> ' + esc(q.distractors[k]) + '</p>').join('') +
       (item && item.first !== q.answer && item.first !== pick ? '<p>Lựa chọn đầu của bạn là ' + item.first + '.</p>' : '') +

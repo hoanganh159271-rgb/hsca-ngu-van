@@ -171,14 +171,25 @@
   add('rebuild1','Đề phục dựng 01','r32-0',full(),{answer:'r32-1',note:'Tệp đi kèm là bảng tiêu chí chấm phần viết. Không dùng bảng này để chấm phần trắc nghiệm.'});
   add('rebuild2','Đề phục dựng 02','r33-0',[essay('V1','Nhận xét tình huống và nhân vật người anh trong Bộ răng vàng'),essay('V2','Ảnh hưởng của sự so sánh với người khác đến giá trị bản thân',600)],{answer:'r33-1',combined:true,note:'Tài liệu của lớp gồm hai câu viết. Hãy dừng sau phần yêu cầu rồi mở phần dàn ý khi đã viết xong.'});
   link('r32','rebuild1'); link('r33','rebuild2');
-  add('revision','Luyện trắc nghiệm tổng hợp','r36-0',mc(50),{answer:'r36-1',refs:[ref('r37-0','Bản chữa phần 2')],note:'Ba buổi dùng một tập câu hỏi. Làm theo số câu được giao trong video, rồi mở bản chữa tương ứng. Phần cuối PDF có thể kèm lời giải.',adjust:true});
+  add('revision','Luyện trắc nghiệm tổng hợp','r36-0',mc(50),{answer:'r36-1',refs:[ref('r37-0','Bản chữa phần 2')],note:'Ba buổi dùng một tập câu hỏi. Video cũ đã gỡ. Chọn số câu cần luyện rồi mở bản chữa đúng phần. Phần cuối PDF có thể kèm lời giải.',adjust:true});
   link('r36 r37 r38','revision');
   function videoOnly(id,title,fields,folder){
     add(id,title,null,fields,{folder,adjust:true,note:'Bài giảng hoặc thư mục dùng chung chưa có đề riêng đã xác minh. Mở nguồn của lớp rồi chỉnh phiếu theo yêu cầu trên màn hình.'});
     link(id,id);
   }
-  videoOnly('r34','Phiếu theo bài giảng · Đề phục dựng 03',full(),'r34');
-  for(const k of ['r27','r28','r29','r30'])videoOnly(k,'Ghi bài và thực hành theo video',[short(1,'Ghi số câu và yêu cầu được giao trong bài giảng')],k);
+  videoOnly('r34','Phiếu tự luyện · Đề phục dựng 03',full(),'r34');
+  activities.r34.note='Video đã gỡ, chưa xác minh được đề 03 trong thư mục. Chỉ dùng phiếu khi có bản đề của lớp. Bài ôn thay thế dùng ngữ liệu khác.';
+  const tasks={
+    r27:'Chọn một nhân vật. Từ hai chi tiết trong bài, viết một câu khái quát tính cách.',
+    r28:'Tìm chi tiết lặp lại. Diễn giải ý nghĩa của nó lần đầu và khi xuất hiện lại.',
+    r29:'Nêu một luận điểm, chọn dẫn chứng phù hợp và giải thích điều dẫn chứng chứng minh.',
+    r30:'Gạch dưới vấn đề nghị luận. Viết kết bài ngắn khẳng định lại quan điểm của mình.'
+  };
+  for(const [k,ask] of Object.entries(tasks)){
+    videoOnly(k,'Thực hành với tài liệu lớp',[short(1,ask)],k);
+    activities[k].custom=true;
+    activities[k].note='Video cũ đã gỡ. Đây là bài luyện thêm trên web. Chọn ngữ liệu phù hợp trong thư mục hoặc tham khảo bài ôn thay thế.';
+  }
   const figurative=[
     'Tìm thuật ngữ khớp định nghĩa','Quan hệ giữa hai đối tượng','Cách sắp xếp các chi tiết','Quan hệ giữa áo chàm và con người','Vị trí lặp của cụm từ',
     'Hình tượng sóng','Giác quan gắn với động từ','Đối chiếu câu tả thực và câu có phép tu từ','Trang phục và người mặc','Các phép tu từ phối hợp',

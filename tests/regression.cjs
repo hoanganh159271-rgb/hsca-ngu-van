@@ -979,4 +979,73 @@ check('One shared classroom paper counts once and prioritises right-to-wrong dec
   assert.match(f.window.HSCA_LEARN.report(),/Đúng → sai · 1 câu/);
 });
 
+
+check('The public app contains no class notes and accepts only matching local study packs',()=>{
+  const {HSCA_TIMELINE:clock,HSCA_CLIPS:d,HSCA_CLASSES:catalog,HSCA_LESSON_GUIDES:guides}=w;
+  const clipsKey='van-hsca-lecture-index-v1';
+  assert.equal(clock.allClips.length,0);
+  assert.equal(Object.keys(d.removed).length,10);
+  assert.equal(Object.keys(d.pending).length,3);
+  const ids=Object.keys(catalog.lessons).filter(id=>!d.removed[id]&&!d.pending[id]&&id!=='r33');
+  assert.equal(ids.length,100);
+  const selectors=[...Object.keys(catalog.plan),'Q12','Q13','Q14','Q18','logic'];
+  const pack={
+    format:'van-hsca-moc/1',
+    lessons:Object.fromEntries(ids.map(id=>[id,['Example '+id,['k','0:02','Sample text'],['m','0:32','More text']]])),
+    picks:Object.fromEntries(selectors.map(id=>[id,(guides[id]?.watch||ids[0])+'.1'])),
+    checks:Object.fromEntries(ids.concat(Object.keys(d.pending)).filter(id=>w.HSCA_CLASSROOM.lecture(id).kind==='cell').map((id,i)=>[id,i]))
+  };
+  const raw=JSON.stringify(pack);
+  const f=environment({[clipsKey]:raw}), api=f.window.HSCA_TIMELINE, store=f.window.HSCA_CLIP_STORE;
+  assert.equal(api.allClips.length,ids.length*2);
+  assert.equal(store.saved(),true);
+  assert.doesNotMatch(JSON.stringify(f.window.HSCA_ANALYTICS.buildBackup()),/Sample text|van-hsca-lecture/);
+  for(const key of selectors)assert.equal(api.selection(key).length,1);
+  for(const id of Object.keys(catalog.plan)){
+    assert.ok(w.HSCA_LEARN.hub(id).includes('data-clips="'+id+'"'));
+    assert.ok(f.window.HSCA_LEARN.hub(id).includes('data-clips="'+id+'"'));
+    assert.ok(ids.includes(guides[id].watch));
+  }
+  for(const alt of Object.values({...d.pending,...d.removed}))assert.ok(ids.includes(alt));
+  for(const bad of ['{','{}',raw.replace('0:02','0:80'),raw.replace('0:32','0:02'),raw.replace('Sample text','<img>'),
+      raw.replace('moc/1','moc/3'),raw.replace('.1"', '.7"'),raw.replace('"p8":','"__proto__":')]){
+    assert.throws(()=>store.install(bad,true));
+    assert.equal(f.storage.getItem(clipsKey),raw);
+  }
+  store.clear();
+  assert.equal(f.storage.getItem(clipsKey),null);
+  store.install(raw,false);
+  assert.equal(store.saved(),false);
+  assert.equal(f.storage.getItem(clipsKey),null);
+  assert.equal(environment({[clipsKey]:'{'}).window.HSCA_TIMELINE.allClips.length,0);
+  for(const id of ids){
+    const target=api.timeTarget(id,'0:32'),u=new URL(target.url);
+    if(target.ready){
+      assert.equal(u.hostname,'drive.google.com');assert.equal(u.searchParams.get('t'),'32s');
+    }else{
+      assert.equal(u.hostname,'docs.google.com');
+      assert.ok(u.hash.endsWith('&range=D'+catalog.lessons[id].row));
+    }
+  }
+});
+check('Marks survive backup and resume at the original Drive position without saving a pasted link',()=>{
+  const f=environment({'van-google-position-v1':'1'}),{HSCA_LEARN:h,HSCA_TIMELINE:t,HSCA_CLIPS:d,HSCA_ANALYTICS:analytics}=f.window;
+  assert.ok(h.setMarkTime('p8','1:02:03'));
+  assert.equal(h.markTime('p8'),'1:02:03');
+  const url=new URL(h.queue().match(/href="(https[^"]+)"/)[1].replaceAll('&amp;','&'));
+  assert.equal(url.searchParams.get('authuser'),'1');
+  assert.equal(url.searchParams.get('t'),'3723s');
+  assert.equal(h.setMarkTime('p8','1:68:80'),false);
+  const sample='TESTvideo01';
+  let hash=0;
+  for(const c of sample)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+  d.checks.e27=hash%65536;
+  const u='https:'+'//youtu.be/'+sample+'?t=23s&si=temp';
+  assert.ok(t.youtube('e27',u).endsWith('/watch?v='+sample));
+  assert.equal(t.youtube('p8',u),null);
+  for(const bad of [u.replace('youtu.be','youtu.be.example.org'),u.replace('https:','data:'),u.replace('TEST','FAKE')])assert.equal(t.youtube('e27',bad),null);
+  assert.doesNotMatch(JSON.stringify(analytics.buildBackup()),/TESTvideo01|youtu\.be|van-google-position/);
+  assert.equal(environment(Object.fromEntries(f.storage.values)).window.HSCA_LEARN.markTime('p8'),'1:02:03');
+});
+
 console.log('\n' + checks + ' regression checks passed.');

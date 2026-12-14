@@ -79,9 +79,12 @@
     const saved=Object.entries(read().lessons).filter(([,m])=>!m.done&&m.time).sort(([,a],[,b])=>b.touched-a.touched);
     if(!saved.length)return '';
     const [id,m]=saved[0];
+    const a=cls.lecture(id);
+    const jump=a.kind==='video'&&window.HSCA_TIMELINE?window.HSCA_TIMELINE.timeTarget(id,m.time).url:null;
+    const resume=jump?`<a class="lv-link lv-soft" href="${esc(jump)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Xem từ ${esc(m.time)}</a>`:watch(id,'lv-soft','Mở lại bài giảng');
     return `<div class="lv-due lv-resume">${cls.icon('clock')}<b>Tua đến ${esc(m.time)}</b>
       <span>${esc(sourceName(id)+' · '+lessons[id].title)}</span>
-      <div class="lv-inline">${watch(id,'lv-soft','Mở lại bài giảng')}${btn('Ghi chú','bookmark',id,'pen','lv-mark')}</div></div>`;
+      <div class="lv-inline">${resume}${window.HSCA_TIMELINE?.button(id)||''}${btn('Ghi chú','bookmark',id,'pen','lv-mark')}</div></div>`;
   }
   function changedItems(){
     const items=work.changes();
@@ -137,8 +140,8 @@
     const a=cls.lecture(id);
     const link=id==='r33'?watch('e43','lv-soft','Ôn cách làm H-SCA'):watch(id,'lv-soft',a.kind==='cell'?'Bài giảng · D'+lessons[id].row:'Bài giảng · Drive');
     const info=id==='r33'?'Đề này có bản chữa viết tay. Video hướng dẫn dùng đề minh họa khác.':
-      (guides[owner]?sourceName(id)+' · Hướng dẫn liên quan. ':'')+(a.kind==='cell'?'Bấm đường dẫn trong ô đã chọn.':'');
-    return `<div class="lv-work">${link}${bookmark(id==='r33'?'e43':id)}${info?`<small>${esc(info)}</small>`:''}</div>`;
+      window.HSCA_CLIPS?.removed[id]?'Video gốc đã bị xóa. Bài ôn thay thế dùng ngữ liệu khác.':(guides[owner]?sourceName(id)+' · Hướng dẫn liên quan. ':'')+(a.kind==='cell'?'Bấm đường dẫn trong ô đã chọn.':'');
+    return `<div class="lv-work">${link}${window.HSCA_TIMELINE?.button(guides[owner]?owner:id)||''}${bookmark(id==='r33'?'e43':id)}${info?`<small>${esc(info)}</small>`:''}</div>`;
   }
   const quizLabel=q=>!q.submitted?(q.answers.some(n=>n!==-1)?'Tiếp tục kiểm tra':'Tự kiểm tra'):due(q)?'Ôn đến hạn':'Đã làm · '+score(q)+'/2';
   const stepCount=s=>s.steps.filter(Boolean).length;
@@ -154,12 +157,13 @@
     const time=g.steps.reduce((sum,[n])=>sum+n,0);
     const special=['exam','radar'].includes(g.work);
     const other=special||id==='B25'||id==='B26'||id==='B20'||id==='B23';
-    const lecture=watch(g.watch,g.work==='exam'?'lv-soft':'lv-watch',g.work==='exam'?(id==='B29'?'Ôn kĩ năng':'Bài giảng sau thi'):'Xem bài giảng');
+    const lecture=watch(g.watch,g.work==='exam'?'lv-soft':'lv-watch',g.work==='exam'?(id==='B29'||id==='B30'?'Ôn kĩ năng':'Bài giảng sau thi'):'Xem bài giảng');
     const workNow=btn(g.task,'work',id,g.work==='exam'?'exam':'pen',g.work==='exam'?'lv-main':'lv-task');
     const note=(other?'Tham khảo · ':'')+sourceName(g.watch)+' · '+(a.kind==='cell'?'Bấm liên kết trong ô D'+lessons[g.watch].row+' khi Sheet mở.':'Mở video trực tiếp trên Drive.');
     return `<section class="lv-hub" aria-label="Học nhanh buổi ${id.slice(1)}">
       <div class="lv-actions">${g.work==='exam'?workNow+lecture:lecture+workNow}${btn(quizLabel(s.quiz),'quiz',id,'check','lv-quiz-trigger')}</div>
       <p class="lv-note">${esc(note)}</p>
+      ${window.HSCA_TIMELINE?.hero(id)||''}
       <details class="lv-steps"><summary>${cls.icon('clock')}Chia ${time} phút học <span data-lv-progress="${id}">${stepCount(s)}/4</span>${cls.icon('down')}</summary>
        <div><p>Thời lượng gợi ý cho từng việc. Có thể dừng video và chọn đoạn cần ôn.</p>
        ${g.steps.map(([n,label],i)=>`<label><input type="checkbox" data-lv-step="${i}" data-session="${id}" ${s.steps[i]?'checked':''}><b>${n} phút</b><span>${esc(label)}</span></label>`).join('')}</div>
@@ -205,7 +209,7 @@
     const title=id[0]==='e'?lessons[id].title+' · '+fileLabel:fileLabel;
     return `<section class="lv-material"><label><input type="checkbox" class="checklist-check" data-action="toggle-checklist" data-chk-id="${esc(chk.id)}" ${checked?'checked':''}>
         <span><small>${esc(sourceName(id))}</small>${esc(title)}</span></label>
-      <div class="lv-inline">${watch(id,'lv-soft','Bài giảng · '+cls.lecture(id).via)}
+      <div class="lv-inline">${watch(id,'lv-soft','Bài giảng · '+cls.lecture(id).via)}${window.HSCA_TIMELINE?.button(id)||''}
       <a class="cl-out lv-link" data-resource="pdf" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="${esc(doc)}">${cls.icon('pdf')}Mở PDF</a>
       ${btn('Làm bài','resource',chk.id,'pen','lv-task')}</div>
       <details><summary>Liên kết riêng</summary><input type="url" class="checklist-url-input" aria-label="Liên kết riêng của ${esc(chk.label)}" data-action="edit-chk-url" data-chk-id="${esc(chk.id)}" value="${esc(custom)}" placeholder="Thêm liên kết của bạn">${folder}</details></section>`;
@@ -216,12 +220,12 @@
   }
   function theoryLink(i,j){
     const id=theory[i]?.[j];
-    return id?`<div class="lv-theory">${watch(id,'lv-soft','Bài giảng liên quan')}<small>${esc(sourceName(id))} · ${esc(lessons[id].title)} · ${esc(cls.lecture(id).via)}</small></div>`:'';
+    return id?`<div class="lv-theory">${watch(id,'lv-soft','Bài giảng liên quan')}${window.HSCA_TIMELINE?.button(id)||''}<small>${esc(sourceName(id))} · ${esc(lessons[id].title)} · ${esc(cls.lecture(id).via)}</small></div>`:'';
   }
   function moduleBar(i,from){
     const id=guides[from]?.watch||local[i][0];
     const a=cls.lecture(id);
-    return `<div class="lv-module">${watch(id)}<div><b>${esc(sourceName(id))} · ${esc(lessons[id].title)}</b><small>${esc(a.guide)}</small></div>
+    return `<div class="lv-module">${watch(id)}${window.HSCA_TIMELINE?.button(id)||''}<div><b>${esc(sourceName(id))} · ${esc(lessons[id].title)}</b><small>${esc(a.guide)}</small></div>
       <a href="#khoa-van-${i+1}">Tất cả bài giảng ${cls.icon('next')}</a></div>`;
   }
   function writing(id='B16'){
@@ -230,7 +234,7 @@
     box.innerHTML=`<div class="lv-writing">
       <label>Bài giảng và phiếu viết
         <select data-lv-writing>${Object.keys(bySession).map(k=>`<option value="${k}" ${k===id?'selected':''}>${k} · ${esc(window.HSCA_WORKSHEETS.activities[bySession[k][0]].title)}</option>`).join('')}</select>
-      </label><div class="lv-inline">${watch(guides[id].watch,'lv-soft','Xem bài giảng')}${btn('Mở phiếu viết','work',id,'pen','lv-task')}<a href="#lo-trinh-${id}">Về buổi ${id.slice(1)}</a></div>
+      </label><div class="lv-inline">${watch(guides[id].watch,'lv-soft','Xem bài giảng')}${window.HSCA_TIMELINE?.button(id)||''}${btn('Mở phiếu viết','work',id,'pen','lv-task')}<a href="#lo-trinh-${id}">Về buổi ${id.slice(1)}</a></div>
       <small>${esc(sourceName(guides[id].watch))} · ${esc(lessons[guides[id].watch].title)}. ${esc(cls.lecture(guides[id].watch).guide)}</small></div>`;
   }
   // Manual bookmarks only. The site never needs the Google video address or playback history.
@@ -248,7 +252,7 @@
     const a=cls.lecture(id),s=record(id),written=id==='r33';
     frame(lessons[id].title,sourceName(id),`
       ${watch(id,'lv-watch',written?'Bản chữa viết tay':'Xem bài giảng')}
-      <p class="lv-note">${esc(a.guide)}</p>
+      ${window.HSCA_TIMELINE?.button(id)||''}<p class="lv-note">${esc(a.guide)}</p>
       ${written?'':`<label class="lv-field">Mốc dừng video<input data-lv-time type="text" maxlength="8" autocomplete="off" placeholder="12:45 hoặc 1:02:30" value="${esc(s.time)}"></label>
       <small>Mở lại video rồi tua đến mốc này. Web không theo dõi video đang phát.</small>
       <div class="lv-time-error" role="alert"></div>`}
@@ -268,6 +272,15 @@
     if(!validTime(time))pick('[data-lv-save]').textContent='Chỉ lưu phần ghi chú và trạng thái.';
   }
 
+  function setMarkTime(id,time){
+    if(!own(lessons,id)||!time||!validTime(time))return false;
+    const data=read();
+    data.lessons[id]={...record(id),time,touched:Date.now()};
+    save(data);refresh();
+    if(active?.type==='bookmark'&&active.id===id&&pick('[data-lv-time]'))pick('[data-lv-time]').value=time;
+    return !unsaved;
+  }
+  const markTime=id=>record(id).time;
   const letter=i=>'ABCD'[i];
   function order(id,n,q){
     // Rotate positions on a retry, keeping a partial attempt stable on refresh.
@@ -395,5 +408,5 @@
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&today()!==lastDay){lastDay=today();refresh();}
   });
-  window.HSCA_LEARN={hub,report,workLink,material,bookmark,checkLink,moduleBar,theoryLink,writing,queue,validate,refresh,ready,grade,freshQuiz,order,references};
+  window.HSCA_LEARN={markTime,setMarkTime,hub,report,workLink,material,bookmark,checkLink,moduleBar,theoryLink,writing,queue,validate,refresh,ready,grade,freshQuiz,order,references};
 })();

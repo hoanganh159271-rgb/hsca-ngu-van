@@ -48,12 +48,12 @@
     const kind=id==='r33'?'solution':value==='sheet'?'cell':'video';
     const url=kind==='solution'?drive('file/'+pdfFor(id)['Bản chữa viết tay']):kind==='cell'?sheet(a,true):drive(value);
     const via=kind==='solution'?'Bản chữa viết tay':kind==='cell'?'Ô D'+a.row:'Drive';
-    const guide=kind==='cell'?'Mở Google Sheets, bấm đường dẫn trong ô D'+a.row+'.':kind==='video'?'Video mở trực tiếp trong Drive.':'Lớp cung cấp bản chữa viết tay cho đề này.';
+    const guide=window.HSCA_CLIPS?.removed[id]?'Chủ kênh đã xóa video. Ô gốc được giữ để kiểm tra cập nhật.':kind==='cell'?'Mở Google Sheets, bấm đường dẫn trong ô D'+a.row+'.':kind==='video'?'Video mở trực tiếp trong Drive.':'Lớp cung cấp bản chữa viết tay cho đề này.';
     return {id,url,kind,via,guide,title:lessonTitle(a)};
   }
   function watchLink(id,label,style='cl-watch'){
     const {url,kind,via,guide,title}=lecture(id);
-    const name=label || (kind==='solution'?via:'Xem bài giảng · '+via);
+    const name=window.HSCA_CLIPS?.removed[id]?'Video đã gỡ · '+via:label || (kind==='solution'?via:'Xem bài giảng · '+via);
     return external(url,name,style,title+' · '+guide,kind==='solution'?'pdf':'play',kind);
   }
   function resourceLinks(a) {
@@ -81,10 +81,12 @@
     const {actions,docs}=resourceLinks(a);
     const exercise=window.HSCA_CLASS_WORK.button(a.id);
     const mark=window.HSCA_LEARN?.bookmark(a.id)||'';
+    const clips=window.HSCA_TIMELINE?.button(a.id)||'';
+    const status=window.HSCA_CLIPS?.pending[a.id]?'Chưa xác minh mốc. Có bài ôn cùng kĩ năng.':window.HSCA_CLIPS?.removed[a.id]?'Chủ kênh đã xóa video. Giữ ô gốc để kiểm tra cập nhật.':'';
     const [brand,course]=groups[a.source].split(' · ');
     return `<li class="cl-row" data-lesson="${a.id}"><div><span class="cl-brand"><b class="cl-school cl-${a.source}">${brand}</b> ${course} · ${esc(a.num)}</span>
-      <strong>${esc(a.title)}</strong>${a.note?'<small>'+esc(a.note)+'</small>':''}</div>
-      <div class="cl-actions">${actions}</div>${exercise||docs?`<div class="cl-pdfs" role="group" aria-label="Bài tập và PDF · ${esc(lessonTitle(a))}">${exercise}${docs}${mark}</div>`:''}
+      <strong>${esc(a.title)}</strong>${a.note?'<small>'+esc(a.note)+'</small>':''}${status?'<small class="cn-warn">'+status+'</small>':''}</div>
+      <div class="cl-actions">${actions}</div>${exercise||docs||clips?`<div class="cl-pdfs" role="group" aria-label="Bài tập và PDF · ${esc(lessonTitle(a))}">${clips}${exercise}${docs}${mark}</div>`:''}
       </li>`;
   }
   function ref(id) {
@@ -98,7 +100,7 @@
     return [item.title,item.driveUrl];
   }
   function lessonText(a) {
-    return [lessonTitle(a),window.HSCA_CLASS_WORK.search(a.id),'buổi',a.note,...[].concat(a.topic).map(i=>topics[i]),
+    return [lessonTitle(a),window.HSCA_TIMELINE?.search(a.id)||'',window.HSCA_CLASS_WORK.search(a.id),'buổi',a.note,...[].concat(a.topic).map(i=>topics[i]),
       ...(links[a.id][0]==='sheet'?['D'+a.row,'YouTube']:a.id==='r33'?['bản chữa']:['video Drive']),
       ...Object.keys(pdfFor(a.id))].join(' ');
   }
@@ -162,7 +164,7 @@
       }).join(''):'<p>Không có bài phù hợp. Hãy thử một chuyên đề khác hoặc bỏ bộ lọc.</p>');
   }
   function directory() {
-    return `${controls()}${window.HSCA_LEARN.queue()}<div class="cl-filter"><input type="search" aria-label="Tìm bài giảng" placeholder="Tìm tên bài, buổi, mã đề…" value="${esc(filters.term)}" data-cl-filter="term">
+    return `${controls()}${window.HSCA_LEARN.queue()}${window.HSCA_TIMELINE?.hero('all')||''}<div class="cl-filter"><input type="search" aria-label="Tìm bài giảng" placeholder="Tìm từ khóa, tên bài, mã đề…" value="${esc(filters.term)}" data-cl-filter="term">
       <select aria-label="Chọn khóa học" data-cl-filter="source"><option value="">Mọi khóa học</option>${options(groups,filters.source)}</select>
       <select aria-label="Chọn chủ đề" data-cl-filter="topic"><option value="">Mọi chủ đề</option>${options(topics,filters.topic)}</select></div>
       ${guide}<div data-cl-results>${directoryRows()}</div>`;

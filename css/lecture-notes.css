@@ -1,0 +1,118 @@
+/* Time-coded excerpts share the classroom's colors and font controls. */
+.cn-hero,.cn-trigger,#clip-room button,#clip-room select,#clip-room input {
+  font:inherit; color:var(--accent); background:var(--surface); border:1px solid var(--border);
+  min-width:0;max-width:100%;cursor:pointer;border-radius:10px;line-height:1.45
+}
+.cn-index {display:flex;gap:10px;flex-wrap:wrap;margin:0 0 15px}
+.cn-trigger,.cn-hero {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-size:max(.88rem,15px);font-weight:600;min-height:42px;padding:8px 13px;
+  border-color:transparent;background:var(--accent-subtle);text-wrap:pretty
+}
+.cn-trigger .ui-icon,.cn-hero .ui-icon {width:18px;height:18px;flex:none}
+.cn-trigger:hover,.cn-hero:hover {border-color:var(--accent)}
+.cn-hero {display:flex;width:100%;text-align:left;gap:13px;justify-content:flex-start;margin:12px 0 4px;
+  padding:13px 16px;background:var(--surface-subtle);font-size:.96rem;border-radius:13px}
+.cn-hero .ui-icon {width:21px;height:21px}
+.cn-hero span {display:flex;flex-wrap:wrap;column-gap:14px;align-items:baseline;row-gap:2px;flex:1}
+.cn-hero b {font-weight:600}
+.cn-hero small {font-size:max(14px,.83rem);font-weight:400;color:var(--ink-secondary)}
+.cl-row .cn-warn {color:var(--warn)}
+#clip-room {
+  --cp:clamp(16px,3.3vw,35px);
+  box-sizing:border-box;width:min(920px,95vw);max-width:100vw;
+  max-height:94vh;max-height:94dvh;padding:0;margin:auto;color:var(--ink);
+  background:var(--surface);border:1px solid var(--border);border-radius:19px;
+  box-shadow:var(--shadow-md);overflow:hidden;font:400 1rem/1.65 var(--font-sans)
+}
+#clip-room[open] {display:flex;flex-direction:column}
+#clip-room::backdrop {background:rgba(4,16,35,.56)}
+body:has(#clip-room[open]) {overflow:hidden}
+#clip-room :is(header,footer) {display:flex;flex-shrink:0;align-items:center;gap:14px;justify-content:space-between;padding:18px var(--cp) 12px}
+#clip-room h2,#clip-room h3 {font:600 1.32rem/1.35 var(--font-serif);letter-spacing:-.016em;margin:0;color:var(--ink);text-wrap:pretty}
+#clip-room h3 {font-size:1.15rem;line-height:1.45}
+#clip-room button {padding:7px 12px;font-size:max(.85rem,14px);font-weight:600;min-height:39px}
+#clip-room :is(header,footer) button {flex:none}
+#clip-room button:hover:not(:disabled) {background:var(--accent-subtle);border-color:var(--accent)}
+#clip-room button:disabled {color:var(--ok);cursor:default}
+#clip-room :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+#clip-room .cn-controls {display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px;padding:4px var(--cp) 17px;border-bottom:1px solid var(--border)}
+#clip-room select,#clip-room input {color:var(--ink);border-color:var(--border-strong);font-size:max(.88rem,16px);width:100%;text-overflow:ellipsis;padding:9px 11px;min-height:43px}
+#clip-room input {cursor:text}
+#clip-room .cn-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--cp) 10px;background:var(--bg)}
+.cn-results {padding-top:17px}
+.cn-group,.cn-alert {background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:20px clamp(15px,2.3vw,26px) 6px;margin:0 0 15px;overflow-wrap:anywhere}
+#clip-room p {margin:6px 0 0;line-height:1.65}
+#clip-room .cn-caption {font-size:max(.85rem,14px);font-weight:600;color:var(--accent);margin:0 0 3px}
+#clip-room .cn-help,#clip-room .cn-foot,#clip-room .cn-explain {font-size:max(.85rem,14px);color:var(--ink-secondary);margin:5px 0 13px}
+#clip-room ol {margin:0;padding:0;list-style:none}
+.cn-moment {border-top:1px solid var(--border);padding:14px 0 18px}
+.cn-moment>div,.cn-bottom,.cn-connect form {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#clip-room .cn-time {font:600 .97rem/1.3 var(--font-sans);font-variant-numeric:tabular-nums;padding:9px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:var(--accent);color:var(--accent-ink);min-height:42px}
+#clip-room .cn-time:hover {background:var(--accent-hover)}
+.cn-time .ui-icon {width:13px;height:13px;fill:currentColor}
+.cn-type {font-size:max(14px,.85rem);font-weight:600;color:var(--ink-secondary)}
+.cn-type.cn-m {color:var(--ok)}
+.cn-type.cn-b,#clip-room .cn-alert strong {color:var(--warn)}
+#clip-room [data-cn-save] {margin-left:auto;background:transparent;border-color:transparent}
+.cn-bottom:not(:empty) {border-top:1px solid var(--border);padding:8px 0;gap:8px 16px}
+#clip-room .cn-connect {flex:1 1 220px;min-width:0;font-size:max(.88rem,15px)}
+#clip-room summary {font-weight:600;cursor:pointer;color:var(--accent);padding:9px 0}
+#clip-room .cn-connect[open] {flex-basis:100%}
+#clip-room .cn-connect p {margin:0 0 12px;color:var(--ink-secondary)}
+#clip-room .cn-connect .cn-problem {margin:6px 0 0;color:var(--danger)}
+#clip-room form input {flex:1 1 170px}
+#clip-room .cn-connected {font-size:.85rem;color:var(--ok)}
+#clip-room .cn-alert {padding-block:17px}
+#clip-room .cn-more {display:block;margin:5px auto 16px}
+#clip-room footer {padding-block:7px;min-height:51px;border-top:1px solid var(--border);color:var(--ink-secondary);font-size:max(.84rem,14px)}
+@media(max-width:740px){
+ #clip-room {width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ #clip-room h2 {font-size:1.1rem}
+ #clip-room h3 {font-size:1.06rem}
+ #clip-room .cn-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-bottom:12px}
+ #clip-room [data-cn-scope] {grid-column:1/-1}
+ #clip-room header {padding-top:12px}
+ #clip-room footer {padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ .cn-group {padding-top:15px}
+ .cn-hero {padding:12px;gap:9px}
+ .cn-moment>div {gap:5px 10px}
+ #clip-room [data-cn-save] {padding-inline:4px}
+}
+@media(max-width:460px){
+ .cn-type {order:3;flex-basis:100%;margin-top:4px}
+ #clip-room .cn-moment p {margin-top:2px}
+ .cn-hero span {display:block}
+ .cn-hero small {display:block;margin-top:3px}
+}
+@media(max-height:520px){
+ #clip-room {max-height:100dvh;overflow:auto}
+ #clip-room .cn-body {overflow:visible;min-height:auto}
+ #clip-room header {position:sticky;top:0;z-index:1;background:var(--surface);padding-block:7px}
+}
+#clip-room .cn-load {padding-block:20px}
+#clip-room .cn-load .cn-group {padding-bottom:20px}
+#clip-room .cn-load label {display:flex;align-items:center;gap:9px;cursor:pointer;width:fit-content}
+#clip-room .cn-load input[type=checkbox] {width:20px;min-height:20px;flex:none;cursor:pointer;accent-color:var(--accent)}
+#clip-room .cn-load .cn-problem {color:var(--danger)}
+#clip-room [data-cn-browse] {display:flex;align-items:center;justify-content:center;gap:9px;background:var(--accent);color:var(--accent-ink);font-size:.99rem;border:0;min-height:47px;margin:22px 0 14px;padding:10px 19px}
+#clip-room [data-cn-browse]:hover {background:var(--accent-hover)}
+#clip-room [data-cn-browse] svg {width:19px;height:19px}
+#clip-room [data-cn-clear],#clip-room [data-cn-return] {margin:16px 9px 0 0}
+#clip-room [data-cn-clear] {color:var(--danger)}
+#clip-room [data-cn-info]:empty {display:none}
+#clip-room [data-cn-info] {color:var(--ok);font-size:max(14px,.88rem);padding:6px 0 0}
+#clip-room footer>div {display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+#clip-room [data-cn-manage] {border-color:transparent;color:var(--ink-secondary)}
+@media(max-width:460px){
+ #clip-room footer {font-size:14px;gap:5px}
+ #clip-room footer button {padding:6px;font-size:14px}
+ #clip-room footer>div {flex:none}
+ #clip-room footer [role=status] {min-width:0;overflow-wrap:anywhere}
+ #clip-room [data-cn-browse] {width:100%}
+}
+@media(max-width:359px){
+ #clip-room footer {flex-wrap:wrap;padding-top:5px}
+ #clip-room footer>div {width:100%;justify-content:space-between}
+ #clip-room .cn-controls :is(input,select) {font-size:16px;padding:8px}
+}
