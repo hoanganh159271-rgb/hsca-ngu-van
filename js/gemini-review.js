@@ -1,4 +1,4 @@
-// Personal Gemini reviews. Private keys and selected attachments live in this tab only.
+// Personal Gemini reviews. Remember a credential only after an explicit device save.
 (function(){
   'use strict';
   const engine=window.HSCA_GEMINI_ENGINE;
@@ -12,10 +12,139 @@
   const select=(value,text)=>`<option value="${esc(value)}">${esc(text)}</option>`;
   const kind={mc:'Trắc nghiệm',tf:'Đúng / sai',short:'Trả lời ngắn',essay:'Tự luận'};
   const q=s=>room.querySelector(s),pref=s=>settings.querySelector(s);
-  const ready=()=>!!secret||local;
-  const modelName=()=>names[secret?engine.models.indexOf(model):0];
-  let secret='',model=engine.models[0],active=null,job=null,serial=0,scheduled=false;
+  // The API key is never part of localStorage, a progress backup, a URL or a tab message.
+  // A non-extractable CryptoKey avoids a plaintext copy on disk. Same-origin scripts and
+  // anyone using this browser profile can still use the credential.
+  const dbName='hsca-ngu-van-gemini-v1';
+  const defaultModel=engine.models[0];
+  let secret='',savedId='',model=defaultModel,storageError='',broken=false;
+  let syncing=Promise.resolve(),writingKey=false,channel=null,epoch=0;
+  const personal=()=>!!(secret||savedId);
+  const ready=()=>personal()||local;
+  const modelName=()=>names[personal()?engine.models.indexOf(model):0];
+  let active=null,job=null,serial=0,scheduled=false;
   const actions=new Map(),cache=new Map();
+
+  function stored(action='read',record,expectedId){
+    return new Promise((resolve,reject)=>{
+      let ended=false,tx;
+      const timer=setTimeout(()=>{try{tx?.abort()}catch{}fail()},6000);
+      function fail(){
+        ended=true;clearTimeout(timer);reject(new Error('device-storage'));
+      }
+      let request;
+      try{request=window.indexedDB.open(dbName,1)}catch{return fail()}
+      request.onblocked=request.onerror=fail;
+      request.onupgradeneeded=()=>{
+        if(ended){request.transaction.abort();return;}
+        request.result.createObjectStore('credential');
+      };
+      request.onsuccess=()=>{
+        const db=request.result;
+        if(ended){db.close();return;}
+        try{
+          tx=db.transaction('credential',action==='read'?'readonly':'readwrite');
+          const store=tx.objectStore('credential');
+          const op=store.get('personal');
+          // Check the previous record in the same transaction as the write.
+          // Changing a model must never restore a key another tab has just removed.
+          if(action!=='read')op.onsuccess=()=>{
+            if(expectedId!==undefined&&recordId(op.result)!==expectedId){tx.abort();return;}
+            try{
+              if(action==='save')store.put(record,'personal');
+              else store.delete('personal');
+            }catch{tx.abort()}
+          };
+          tx.onabort=fail;
+          tx.oncomplete=()=>{clearTimeout(timer);ended=true;resolve(action==='read'?op.result:undefined)};
+        }catch{fail()}
+        finally{db.close()}
+      };
+    });
+  }
+  const recordId=record=>record?.iv instanceof Uint8Array&&record.iv.length===12?record.iv.join('-'):'';
+  const algorithm=({iv,model})=>({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(dbName+'/'+model)});
+  async function seal(value,model){
+    const key=await window.crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const iv=window.crypto.getRandomValues(new Uint8Array(12));
+    const bytes=new TextEncoder().encode(value);
+    try{
+      const encrypted=await window.crypto.subtle.encrypt(algorithm({iv,model}),key,bytes);
+      return {key,iv,model,encrypted};
+    }finally{bytes.fill(0)}
+  }
+  async function unseal(record){
+    if(!recordId(record)||record.key?.extractable!==false||record.key.algorithm?.name!=='AES-GCM'||
+      typeof record.model!=='string'||!(record.encrypted instanceof ArrayBuffer))throw new Error('device-key');
+    const bytes=new Uint8Array(await window.crypto.subtle.decrypt(algorithm(record),record.key,record.encrypted));
+    try{
+      const value=new TextDecoder().decode(bytes);
+      if(!engine.validKey(value))throw new Error('device-key');
+      return value;
+    }finally{bytes.fill(0)}
+  }
+  async function readKey(id){
+    if(!id)return secret;
+    const record=await stored();
+    if(id!==recordId(record))throw new Error('changed');
+    return unseal(record);
+  }
+  function setCredential(value,id,nextModel){
+    const changed=secret!==value||savedId!==id||model!==nextModel;
+    if(changed){
+      cancel();cache.clear();
+      if(room.open&&q('[data-ga-out]'))clearResult();
+    }
+    secret=value;savedId=id;model=nextModel;
+    refresh();
+    return changed;
+  }
+  function syncSaved(){
+    if(writingKey||secret)return syncing;
+    const version=++epoch;
+    syncing=(async()=>{
+      let record,id='',error='',damaged=false;
+      try{
+        record=await stored();
+        if(record){
+          await unseal(record);
+          id=recordId(record);
+        }
+      }catch{
+        damaged=!!record;
+        error=damaged?'Không đọc được khóa đã lưu. Dán khóa mới để thay thế hoặc chọn Quên khóa.':
+          'Trình duyệt đang chặn lưu trữ. Bạn vẫn có thể dùng khóa trong tab này.';
+      }
+      if(version!==epoch||writingKey||secret)return;
+      storageError=error;broken=damaged;
+      const changed=setCredential('',id,id&&engine.models.includes(record.model)?record.model:defaultModel);
+      if(changed&&room.open)status('Khóa trên máy đã thay đổi. Kiểm tra lại trước khi gửi.');
+      if(settings.open&&changed){
+        // Never apply an old form over a newer choice made in another tab.
+        settings.close();
+        notice('Khóa đã thay đổi ở tab khác. Mở lại Gemini để xem cài đặt mới.');
+      }
+    })();
+    return syncing;
+  }
+  function announceChange(){
+    try{channel?.postMessage('changed')}catch{}
+  }
+  function listenForChanges(){
+    if(channel||!window.BroadcastChannel)return;
+    try{
+      channel=new window.BroadcastChannel(dbName);
+      channel.onmessage=event=>{if(event.data==='changed')syncSaved()};
+    }catch{}
+  }
+  async function protectStorage(){
+    // Persistent storage is a best effort. A declined request must not disable IndexedDB.
+    try{
+      if(navigator.storage?.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();
+    }catch{}
+  }
+
+
   const top=(title,caption)=>`<header><div><span class="ga-kicker">${icon} ${esc(caption)}</span><h2>${esc(title)}</h2></div>
     <button type="button" class="ga-close" data-ga-close>Đóng</button></header>`;
   const opener=(label='Cài đặt Gemini')=>`<button type="button" class="ga-launch" data-ga-config>${icon}${esc(label)}</button>`;
@@ -84,29 +213,39 @@
   function refresh(){
     document.querySelectorAll('[data-ga-config]').forEach(b=>{
       b.classList.toggle('ga-ready',ready());
-      if(b.id==='ga-top')b.title=ready()?modelName()+' · Cài đặt':'Cài đặt Gemini';
+      if(b.id==='ga-top')b.title=ready()?modelName()+(savedId?' · Đã lưu trên máy này':' · Cài đặt'):'Cài đặt Gemini';
     });
     if(room.open&&q('[data-ga-connect]')){
-      q('[data-ga-connect]').textContent=ready()?modelName()+(secret?' · Đổi khóa':' · Máy chủ riêng'):'Nhập API key';
+      q('[data-ga-connect]').textContent=ready()?modelName()+(personal()?' · Đổi khóa':' · Máy chủ riêng'):'Nhập API key';
       q('[data-ga-send]').textContent=ready()?active.mode==='hint'?'Gửi để gợi ý':'Gửi Gemini chấm':'Thiết lập Gemini';
-      q('[data-ga-disclosure]').textContent=(secret||!local?'Gửi trực tiếp đến Google':'Gửi qua máy chủ riêng đến Google')+
+      q('[data-ga-disclosure]').textContent=(personal()||!local?'Gửi trực tiếp đến Google':'Gửi qua máy chủ riêng đến Google')+
         ' khi bạn bấm gửi. Có thể phát sinh phí API. Phản hồi để tham khảo.';
     }
   }
-  function configure(){
+  async function configure(){
+    const at=room.open;
+    await syncing;
+    if(writingKey||at!==room.open)return;
     document.getElementById('ga-notice').textContent='';
-    const existing=!!secret;
+    const existing=personal();
+    const intro=savedId?'Đã lưu khóa trên máy này. Bạn có thể đổi mô hình mà không cần dán lại khóa.':
+      secret?'Khóa đang dùng tạm trong tab này. Bấm lưu để dùng lại ở lần sau.':
+      local?'Máy chủ riêng đã bật Gemini. Bạn có thể dùng khóa cá nhân trên máy này.':
+      'Dán khóa một lần để dùng Gemini mỗi khi mở lại web.';
     settings.innerHTML=top('Cài đặt Gemini','Văn H-SCA')+`<div class="ga-scroll">
-      <p class="ga-intro">${existing?'Đã nhập khóa cho tab này. Bạn có thể đổi mô hình mà không cần nhập lại.':local?'Máy chủ riêng đã bật Gemini. Bạn cũng có thể dùng khóa cá nhân cho tab này.':'Nhập khóa cá nhân để chữa phiếu, câu đọc hiểu và bài viết bằng Gemini.'}</p>
+      <p class="ga-intro" data-ga-state>${intro}</p>
       <label class="ga-label" for="ga-token">Gemini API key</label>
-      <input id="ga-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="${existing?'Để trống nếu giữ khóa hiện tại':'Dán API key của bạn'}">
+      <input id="ga-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" aria-describedby="ga-privacy" placeholder="${existing?'Để trống nếu giữ khóa hiện tại':'Dán API key của bạn'}">
       <div class="ga-row ga-help"><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Lấy khóa ở Google AI Studio ↗</a></div>
       <label class="ga-label" for="ga-model">Mô hình</label>
       <select id="ga-model">${engine.models.map((m,i)=>select(m,names[i])).join('')}</select>
-      <p class="ga-muted">Khóa chỉ nằm trong bộ nhớ của tab. Tải lại hoặc đóng trang sẽ xóa khóa. Hãy dùng trên máy riêng. Khi dùng chung, nên cấu hình khóa trên máy chủ riêng.</p>
-      <p class="ga-error" role="alert"></p>
-      <div class="ga-row"><button type="button" class="ga-primary" data-ga-save>${existing?'Áp dụng':'Dùng khóa trong tab này'}</button>
-      ${existing?'<button type="button" data-ga-forget>Quên khóa</button>':''}</div>
+      <p class="ga-muted" id="ga-privacy">Khóa được mã hóa khi lưu. Ai dùng chung hồ sơ trình duyệt cũng có thể dùng khóa.${savedId?' Chọn Quên khóa để xóa khỏi máy.':' Trên máy chung, chọn “Chỉ dùng trong tab”.'}</p>
+      <p class="ga-error" role="alert">${esc(storageError)}</p>
+      <div class="ga-row ga-choice">
+        <button type="button" class="ga-primary" data-ga-save>${savedId?'Lưu thay đổi':'Lưu trên máy này'}</button>
+        ${!savedId?'<button type="button" data-ga-tab>Chỉ dùng trong tab</button>':''}
+        ${existing||broken?'<button type="button" data-ga-forget>Quên khóa</button>':''}
+      </div>
       ${room.open?'':`<div class="ga-tip"><strong>Chữa bài ngoài lộ trình</strong><p>Dán đề, thêm ảnh hoặc PDF và nhập bài bạn đã làm.</p>
         <button type="button" data-ga-free>Chấm bài khác</button></div>`}
     </div>`;
@@ -121,45 +260,96 @@
     el.textContent=text;
     noticeTimer=setTimeout(()=>{el.textContent=''},4000);
   }
-  function apply(silent=false){
-    const token=pref('#ga-token'),val=token.value.trim()||secret;
-    if(!engine.validKey(val)){
+  function lockForm(busy){
+    writingKey=busy;
+    settings.querySelectorAll('button,select,input').forEach(el=>{el.disabled=busy});
+    settings.setAttribute('aria-busy',String(busy));
+  }
+  function finishSettings(message){
+    if(settings.open){
+      pref('#ga-token').value='';
+      settings.close();
+    }
+    if(room.open)status(message);
+    else notice(message);
+  }
+  async function apply(remember){
+    if(writingKey)return;
+    const token=pref('#ga-token'),input=token.value.trim(),choice=pref('#ga-model').value;
+    if((input||!personal())&&!engine.validKey(input)){
       pref('[role=alert]').textContent='Hãy nhập đầy đủ API key từ Google AI Studio. Không dùng mật khẩu hoặc mã truy cập lớp.';
       token.focus();return;
     }
-    const changed=secret!==val||model!==pref('#ga-model').value;
-    if(secret!==val)cache.clear();
-    secret=val;token.value='';model=pref('#ga-model').value;
-    settings.close();refresh();
-    if(room.open){
-      if(changed)clearResult();
-      status('Đã nhập khóa. Kiểm tra bài rồi bấm gửi khi sẵn sàng.');
-    }else if(!silent)notice('Đã nhận khóa trong tab này. Chọn “Gemini chữa bài” sau khi làm bài.');
+    const version=++epoch;
+    lockForm(true);
+    try{
+      if(!remember){
+        setCredential(input||secret,'',choice);
+        finishSettings('Đang dùng khóa trong tab này. Tải lại hoặc đóng tab sẽ xóa khóa tạm.');
+        return;
+      }
+      if(input||!savedId||model!==choice){
+        const value=input||await readKey(savedId);
+        const record=await seal(value,choice);
+        if(version!==epoch)return;
+        await stored('save',record,broken?undefined:savedId);
+        const check=await stored();
+        if(recordId(record)!==recordId(check)||await unseal(check)!==value)throw new Error('verify');
+        if(version!==epoch)return;
+        storageError='';broken=false;
+        setCredential('',recordId(record),choice);
+        announceChange();
+        protectStorage();
+      }
+      finishSettings('Đã lưu khóa và mô hình. Lần sau mở web trên trình duyệt này, bạn có thể dùng ngay.');
+    }catch{
+      if(settings.open&&version===epoch){
+        pref('[role=alert]').textContent=savedId?'Chưa cập nhật được khóa. Kiểm tra quyền lưu dữ liệu của trang rồi thử lại.':
+          'Chưa xác nhận được việc lưu khóa. Kiểm tra quyền lưu dữ liệu hoặc chọn Chỉ dùng trong tab.';
+      }
+    }finally{lockForm(false)}
   }
-  function forget(){
-    secret='';cache.clear();model=engine.models[0];
-    if(settings.open){pref('#ga-token').value='';settings.close()}
-    refresh();
+  async function forget(){
+    if(writingKey)return;
+    const removeSaved=!!savedId||broken;
+    const version=++epoch;
+    lockForm(true);
+    try{
+      if(removeSaved)await stored('delete',null,broken?undefined:savedId);
+      if(version!==epoch)return;
+      if(removeSaved){storageError='';broken=false;announceChange()}
+      setCredential('','',defaultModel);
+      finishSettings(removeSaved?'Đã xóa khóa Gemini khỏi trình duyệt này.':'Đã xóa khóa tạm khỏi tab này.');
+    }catch{
+      if(settings.open)pref('[role=alert]').textContent='Chưa xóa được khóa đã lưu. Kiểm tra quyền lưu dữ liệu trang rồi thử lại.';
+    }finally{lockForm(false)}
   }
   settings.addEventListener('click',e=>{
     const b=e.target.closest('button');
-    if(!b)return;
+    if(!b||writingKey)return;
     const d=b.dataset;
     if('gaClose' in d)settings.close();
-    if('gaSave' in d)apply();
-    if('gaForget' in d){
-      forget();
-      if(room.open){clearResult();status('Đã xóa khóa cá nhân khỏi tab này.');}
-      else notice('Đã xóa khóa cá nhân khỏi tab này.');
-    }
+    if('gaSave' in d)apply(true);
+    if('gaTab' in d)apply(false);
+    if('gaForget' in d)forget();
     if('gaFree' in d){
-      if(pref('#ga-token').value.trim()||secret){apply(true);if(settings.open)return;}
-      else settings.close();
+      if(pref('#ga-token').value.trim()||pref('#ga-model').value!==model){
+        pref('[role=alert]').textContent='Hãy áp dụng cài đặt khóa và mô hình trước khi mở bài khác.';
+        pref('[data-ga-save]').focus();return;
+      }
+      settings.close();
       open({free:true,title:'Chấm bài khác'});
     }
   });
-  settings.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ga-token'){e.preventDefault();apply()}});
+  settings.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target.id==='ga-token'){
+      e.preventDefault();
+      pref('[data-ga-save]').focus();
+    }
+  });
+  settings.addEventListener('cancel',e=>{if(writingKey)e.preventDefault()});
   settings.addEventListener('close',()=>{if(!settings.open)settings.innerHTML=''});
+
   function list(rows){
     return rows.filter(r=>r&&r.answer?.trim()&&r.answer!=='____');
   }
@@ -356,7 +546,7 @@
       out.focus({preventScroll:true});out.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
-  const cacheKey=req=>JSON.stringify([secret?model:'local',req]);
+  const cacheKey=req=>JSON.stringify([personal()?model:'local',req]);
   function recall(){
     if(active.files.length||!ready())return;
     const request=payload(),last=cache.get(cacheKey(request));
@@ -374,6 +564,9 @@
   }
   async function run(){
     if(job||!active)return;
+    const current=active;
+    await syncing;
+    if(job||!room.open||current!==active)return;
     if(!ready()){configure();return;}
     if(q('[data-ga-file-error]').textContent){q('[data-ga-more]').open=true;status('Chọn lại tệp hoặc xóa cảnh báo trước khi gửi.',true);return;}
     const request=payload();
@@ -382,8 +575,8 @@
       q('[data-ga-more]').open=true;
       q('[data-ga-extra]').focus();status('Hãy dán đề hoặc chọn ảnh / PDF có câu hỏi và ngữ liệu.',true);return;
     }
-    if(!secret&&active.files.length){status('Tệp đính kèm cần khóa cá nhân. Bấm cài đặt để nhập khóa.',true);return;}
-    if(!secret&&new Blob([JSON.stringify(request)]).size>128*1024){status('Bài vượt giới hạn máy chủ riêng. Chọn ít câu hơn.',true);return;}
+    if(!personal()&&active.files.length){status('Tệp đính kèm cần khóa cá nhân. Bấm cài đặt để nhập khóa.',true);return;}
+    if(!personal()&&new Blob([JSON.stringify(request)]).size>128*1024){status('Bài vượt giới hạn máy chủ riêng. Chọn ít câu hơn.',true);return;}
     const state=active,hash=cacheKey(request),controller=new AbortController();
     const task={controller,timer:setTimeout(()=>controller.abort(),90000)};
     job=task;busy(true);status('Đang đối chiếu bài với đề…');
@@ -392,8 +585,17 @@
       if(task!==job)return;
       if(controller.signal.aborted){status('Hết thời gian đọc tệp. Thử gửi ít trang hơn.',true);return;}
       let response;
-      if(secret){
-        response=await engine.requestCoach(request,{apiKey:secret,model,files,signal:controller.signal});
+      if(personal()){
+        let apiKey;
+        try{apiKey=await readKey(savedId)}catch{
+          if(job===task){
+            await syncSaved();
+            if(room.open)status('Khóa đã thay đổi hoặc không còn trên máy. Hãy kiểm tra cài đặt Gemini trước khi gửi lại.',true);
+          }
+          return;
+        }
+        if(task!==job||controller.signal.aborted)return;
+        response=await engine.requestCoach(request,{apiKey,model,files,signal:controller.signal});
       }else{
         const res=await fetch('./api/essay-coach',{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',
           headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:controller.signal});
@@ -466,9 +668,21 @@
     if(room.open){cancel();room.close();}
   });
   window.addEventListener('pagehide',()=>{
-    forget();
+    ++epoch;
+    channel?.close();channel=null;
+    if(settings.open){pref('#ga-token').value='';settings.close()}
     if(room.open)room.close();
     dispose();
+    secret='';savedId='';model=defaultModel;cache.clear();
+  });
+  function restoreKey(){
+    listenForChanges();
+    syncSaved();
+  }
+  if(window.isSecureContext)restoreKey();
+  window.addEventListener('pageshow',e=>{if(e.persisted)restoreKey()});
+  window.addEventListener('focus',()=>{
+    if(!channel&&!settings.open&&!secret&&window.isSecureContext)syncSaved();
   });
   window.addEventListener('load',()=>{
     const url=new URL(window.location.href);

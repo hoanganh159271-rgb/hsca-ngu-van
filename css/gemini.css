@@ -26,6 +26,16 @@
 }
 .ga-room[open]{display:flex;flex-flow:column}
 #gemini-settings{width:min(565px,95vw)}
+#gemini-settings .ga-choice{gap:9px}
+#gemini-settings .ga-choice button{min-height:45px;flex:1 0 auto;white-space:normal}
+#gemini-settings [data-ga-forget]{color:var(--danger);flex-grow:0}
+#gemini-settings [data-ga-state]{font-size:max(.95rem,16px)}
+#gemini-settings #ga-privacy{margin-top:12px}
+#gemini-settings[aria-busy=true]{cursor:progress}
+@media(max-width:450px){
+  #gemini-settings .ga-choice button{width:100%}
+  #gemini-settings .ga-choice{gap:7px}
+}
 .ga-room::backdrop{background:rgba(9,22,42,.53)}
 body:has(.ga-room[open]){overflow:hidden}
 .ga-room :is(header,footer),.ga-room .ga-bar,.ga-room .ga-attachment {

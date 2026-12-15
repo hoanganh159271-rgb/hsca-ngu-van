@@ -58,7 +58,7 @@ Bản GitHub Pages lưu tiến độ theo trình duyệt và địa chỉ web. K
 
 ## Chữa bài bằng Gemini
 
-1. Mở [Cài đặt Gemini](https://hoanganh159271-rgb.github.io/hsca-ngu-van/?gemini=1#lo-trinh-B04) hoặc bấm biểu tượng ngôi sao cạnh nút chỉnh cỡ chữ. Dán khóa cá nhân từ [Google AI Studio](https://aistudio.google.com/api-keys), chọn mô hình và bấm **Dùng khóa trong tab này**. Khóa được kiểm tra với Google khi bạn gửi bài đầu tiên.
+1. Mở [Cài đặt Gemini](https://hoanganh159271-rgb.github.io/hsca-ngu-van/?gemini=1#lo-trinh-B04) hoặc bấm biểu tượng ngôi sao cạnh nút chỉnh cỡ chữ. Dán khóa cá nhân từ [Google AI Studio](https://aistudio.google.com/api-keys), chọn mô hình và bấm **Lưu trên máy này**. Lần sau, mở lại web bằng cùng hồ sơ trình duyệt để dùng ngay. Khóa được kiểm tra với Google khi bạn gửi bài đầu tiên.
 2. Vào **Lộ trình**, nộp phiếu hoặc làm hai câu tự kiểm tra. Chọn **Gemini chữa bài** để xem các bài đã nộp của buổi. Bạn cũng có thể chữa một câu tại phiếu, bài luyện đọc, Sổ lỗi sai hoặc kết quả thi. Phần thi trắc nghiệm chỉ có nút chữa sau khi nộp. Trong **Phòng viết**, chọn **Gemini chấm bản nháp** để nhận điểm tham khảo theo từng tiêu chí hoặc **Gợi ý tư duy** để tự viết tiếp.
 3. Mở **Xem nội dung gửi** để kiểm tra câu hỏi, ngữ liệu và bài làm. Bạn có thể lọc câu sai, câu đã đổi đáp án hoặc phần viết. Mỗi lượt gửi tối đa 6 câu. Khi có lựa chọn đầu và lựa chọn chốt, Gemini được yêu cầu chỉ rõ căn cứ nào có thể khiến bạn đổi ý. Có thể bỏ chọn gửi lý do đã ghi.
 4. Nếu đề chỉ có trong tài liệu lớp, dán phần câu hỏi, phương án và ngữ liệu liên quan hoặc thêm ảnh JPG, PNG, WebP hay PDF mà bạn có quyền gửi. Có thể dán ảnh từ bộ nhớ tạm. Giới hạn 4 tệp với tổng dung lượng 10 MB. Web chỉ gửi phần mô tả hình của đề có sẵn, nên bạn có thể đính kèm hình gốc nếu câu hỏi phụ thuộc vào hình. Để chữa bài ngoài web, chọn **Chấm bài khác** trong cài đặt Gemini.
@@ -66,7 +66,9 @@ Bản GitHub Pages lưu tiến độ theo trình duyệt và địa chỉ web. K
 
 ### Quyền riêng tư và chi phí
 
-- Dùng khóa cá nhân trên máy riêng. Web giữ khóa trong bộ nhớ của tab và xóa khi bạn chọn **Quên khóa**, tải lại hoặc đóng trang. Không nhập khóa vào ô bài làm, mã truy cập máy chủ, địa chỉ web hoặc mã nguồn.
+- Trên máy riêng, **Lưu trên máy này** ghi khóa đã mã hóa bằng AES-GCM và mô hình vào IndexedDB của trình duyệt. Web không đặt hạn dùng. Việc xóa dữ liệu trang, dùng chế độ ẩn danh hoặc chuyển máy hay hồ sơ trình duyệt có thể khiến bạn cần nhập lại. Khóa vẫn phụ thuộc vào hiệu lực và hạn mức do Google cấp.
+- Web giữ khóa mã hóa Web Crypto ở dạng không cho xuất. Tính năng này tránh lưu API key dưới dạng văn bản rõ nhưng người dùng chung hồ sơ trình duyệt và mã chạy cùng nguồn web vẫn có thể sử dụng khóa. Trên máy chung, chọn **Chỉ dùng trong tab** để khóa tạm mất đi khi tải lại hoặc đóng trang.
+- Vào **Gemini** để đổi mô hình, thay khóa hoặc **Quên khóa**. Xóa khóa đã lưu sẽ cập nhật các tab đang mở và giữ nguyên bài làm. Để thu hồi khóa ở Google, hãy vào Google AI Studio. Không nhập khóa vào ô bài làm, mã truy cập máy chủ, địa chỉ web hoặc mã nguồn.
 - Với khóa cá nhân, chỉ khi bạn yêu cầu chấm hoặc gợi ý, trình duyệt mới gửi nội dung đã chọn và tệp đính kèm trực tiếp đến Gemini API. Web không tự đọc Google Drive, Google Sheets, tệp ghi chú video hay thông tin đăng nhập Google. Mỗi lượt có thể phát sinh phí và dùng hạn mức của dự án Google.
 - Web giữ tạm tối đa 15 phản hồi không có tệp để bạn xem lại trong tab. Điểm tham khảo và nhận xét theo tiêu chí của bài viết có thể được lưu trong lịch sử bản nháp và bản sao lưu trên thiết bị. Khóa cá nhân và tệp đính kèm không nằm trong bản sao lưu.
 - Nếu nhiều người dùng chung một khóa, giữ khóa trên máy chủ có xác thực. Đọc [hướng dẫn bảo vệ khóa của Google](https://aistudio.google.com/docs/api-key).
