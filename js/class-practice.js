@@ -386,6 +386,51 @@
     $('[data-wa=view]').setAttribute('aria-pressed',String(show));
     $('[data-wa=work]').setAttribute('aria-pressed',String(!show));
   }
+  const ai=window.HSCA_GEMINI;
+  function reviewRows(a,r,fields=getFields(a,r)){
+    return fields.map(f=>{
+      const q=read(r,f);
+      if(!q.answer.trim()||q.answer==='____')return null;
+      const key=r.done?solution(f,r):'';
+      const meta={number:String(f.no),first:q.first||'',reason:q.note||'',page:f.page?String(f.page):''};
+      if(a.bank&&f.mode==='mc'){
+        const item=a.bank.questions.find(item=>String(item.id)===String(f.no));
+        if(item)return ai.mc(item,a.bank.passages.find(p=>p.id===item.passageId),q.answer,meta);
+      }
+      const sample=activities.sample;
+      // These workshops explicitly work from the same H-SCA paper as the built-in test.
+      const section={write16:0,write22:1,write23:1,write24:1,write27:f.no==='V2'?1:0}[a.id];
+      const shared=a.src===sample.src&&Number.isInteger(section)?sample.bank.essays[section]:null;
+      const writing=shared||a.bank?.essays?.find((item,i)=>'V'+(i+1)===f.no);
+      const source=shared?[shared.prompt,ai.essaySource(shared)].filter(Boolean).join('\n'):writing?ai.essaySource(writing):'';
+      const prompt=[f.ask,f.words?'Mục tiêu khoảng '+f.words+' chữ':''].filter(Boolean).join(' · ');
+      return {...meta,kind:f.mode,prompt,answer:q.answer,options:ai.optionText(f.options),source,
+        key,keySource:key?(f.key?'Đáp án của đề':'Khóa bạn nhập'):'',
+        needSource:!a.bank&&!shared,guide:r.done?[f.hint,f.explain].filter(Boolean).join(' '):''};
+    }).filter(Boolean);
+  }
+  function submittedSets(owners){
+    const seen=new Set(),sets=[];
+    for(const owner of owners)for(const k of entryKeys(owner)){
+      if(seen.has(k))continue;
+      seen.add(k);
+      const store=load(k),r=store.current.done?store.current:store.past.find(x=>x.done);
+      if(!r)continue;
+      const a=forLesson(owner,k),rows=reviewRows(a,r);
+      if(rows.length)sets.push({title:a.title+(r!==store.current?' · Lần nộp trước':''),rows});
+    }
+    return sets;
+  }
+  function reviewButton(single){
+    if(!ai)return '';
+    const {a,r,fields}=ctx,f=field();
+    if(!r.done&&!['short','essay'].includes(f.mode))return '';
+    if(single&&r.done&&!read(r,f).answer.trim())return '';
+    return ai.button(single?(r.done?'Gemini chữa câu này':'Gemini xem bản nháp'):'Gemini chữa phiếu',()=>({
+      title:single?'Câu '+f.no+' · '+a.title:a.title,rows:reviewRows(a,r,single?[f]:fields),
+      empty:'Nhập câu trả lời vào phiếu trước khi yêu cầu nhận xét.'
+    }));
+  }
   function overview(){
     const {a,r,fields,old}=ctx;
     const c=count(fields,r);
@@ -397,6 +442,7 @@
       ${c.total>c.automatic?`<small>Tự đánh giá ${c.ok+c.again-fields.filter(f=>solution(f,r)&&complete(f,read(r,f))).length}/${c.total-c.automatic} câu · Câu chưa đối chiếu không tính điểm.</small>`:''}
       ${c.changed?`<small>Đã đổi ${c.changed} câu${c.automatic?' · '+c.gained+' sai → đúng · '+c.lost+' đúng → sai':''}</small>`:''}
       <div class="cw-review-bar">
+      ${reviewButton(false)}
       ${a.answer?btn('answer','Mở '+(a.id==='rebuild1'?'bảng chấm':'bản chữa'),'cw-light'):a.combined?btn('answer','Đối chiếu trong PDF','cw-light'):''}
       ${!a.answer&&!a.combined&&!a.bank&&!a.custom?btn('lecture','Chữa theo bài giảng','cw-light'):''}
       ${btn('filter','Cần ôn · '+(c.again+c.total-c.done),ctx.filter==='review'?'cw-primary':'','data-select="review" '+(c.again+c.total-c.done?'':'disabled'))}
@@ -518,6 +564,7 @@
       ${optionButtons(f,q)}
       ${reflect(f,q,r)}
       ${review(f,q)}
+      ${reviewButton(true)}
       <details class="cw-reason" ${q.note||changed(q)?'open':''}><summary>${r.done?'Ghi lại lỗi và cách sửa':'Ghi căn cứ hoặc lí do đổi ý'}</summary>
         <textarea data-w-note maxlength="2000" rows="3" aria-label="Ghi căn cứ" placeholder="Từ ngữ nào trong bài dẫn đến cách hiểu này? Vì sao mình loại phương án kia?" ${old?'readonly':''}>${esc(q.note)}</textarea></details>`;
     actions();syncPassage();wordLabel();
@@ -655,5 +702,5 @@
   });
   window.addEventListener('pagehide',pause);
   window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});
-  window.HSCA_CLASS_WORK={button,session,start,revisit,changes,validate,initial,getFields,count,choose,keyInput,grade,search:owner=>entryKeys(owner).map(k=>activities[k].title).join(' ')};
+  window.HSCA_CLASS_WORK={button,session,start,submittedSets,reviewRows,revisit,changes,validate,initial,getFields,count,choose,keyInput,grade,search:owner=>entryKeys(owner).map(k=>activities[k].title).join(' ')};
 })();

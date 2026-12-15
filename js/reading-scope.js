@@ -270,6 +270,10 @@
     return `<div tabindex="-1" role="status" class="sc-status">${status}</div>
       <div class="sc-line">${button('reveal',show ? 'Ẩn lời giải' : 'Xem lời giải và căn cứ','outline','aria-expanded="'+show+'"') }
         ${button('retry','Làm lại','ghost')}</div>
+      ${window.HSCA_GEMINI?window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(q,passages[q.passageId],v.pick,{
+        first:v.first,reason:v.note,scope:'Đã chọn '+areas[v.area][0]+' · '+q.quotes[v.proof].join(' / ')+
+        '. Gợi ý của bài luyện '+areas[q.area][0]+' · '+q.quotes[q.proof].join(' / ')+'. '+q.route
+      })):''}
       ${show ? solution(v) : ''}
       <div class="sc-line sc-submit">${next ? '<a href="#loi-pham-vi">Xem tiến độ</a>' : '<a href="#pham-vi-doc">Về bảng tra</a>'}
       ${next ? `<a class="btn btn-primary btn-sm" href="${practiceUrl(next)}">${group(q)===group(next) ? 'Câu ' + next.id : 'Nhóm tiếp theo'} →</a>` :

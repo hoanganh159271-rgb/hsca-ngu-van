@@ -40,7 +40,9 @@ js/bank.js                 # Tìm và lọc đề, tài liệu gốc, chế đ�
 js/tutor.js                # Luyện theo ngữ liệu, gợi ý và giải thích
 js/study.js                # Chuyên đề và luyện nhanh
 js/analytics.js            # Năng lực, sổ lỗi sai, xuất/nhập JSON
-js/essay-coach.js          # Chấm bản nháp và gợi ý tư duy trong Phòng viết
+js/essay-coach.js          # Điều khiển Phòng viết và mã truy cập máy chủ cũ
+js/gemini-engine.js        # Dựng yêu cầu và kiểm tra phản hồi Gemini
+js/gemini-review.js        # Cài đặt, chọn bài, xem trước và chữa bài
 js/study-plan.js           # Lộ trình, ghi chú, tiến độ, điều hướng
 assets/images/             # SVG đi kèm đề thi
 assets/fonts/              # Be Vietnam Pro, Literata và giấy phép SIL OFL
@@ -54,26 +56,38 @@ tests/regression.cjs      # Kiểm tra dữ liệu và logic lưu trữ
 
 Bản GitHub Pages lưu tiến độ theo trình duyệt và địa chỉ web. Khi chuyển sang máy chủ riêng, xuất bản sao lưu từ Pages rồi nhập vào địa chỉ mới để tiếp tục từ bản nháp hiện tại.
 
-## Gemini 4 Hydrogen trên máy chủ riêng
+## Chữa bài bằng Gemini
 
-Trên Windows, mở `Mo-HSCA.cmd` trong thư mục này với Node.js 22 trở lên. Lần đầu, dán khóa vào dấu nhắc ẩn và nhấn Enter. Các lần sau, chỉ cần mở lại `Mo-HSCA.cmd`. Khóa được Windows mã hóa theo tài khoản và lưu tại `%LOCALAPPDATA%\HSCA-NguVan\gemini-key.xml`. [Tạo khóa trong Google AI Studio](https://aistudio.google.com/api-keys).
+1. Mở [Cài đặt Gemini](https://hoanganh159271-rgb.github.io/hsca-ngu-van/?gemini=1#lo-trinh-B04) hoặc bấm biểu tượng ngôi sao cạnh nút chỉnh cỡ chữ. Dán khóa cá nhân từ [Google AI Studio](https://aistudio.google.com/api-keys), chọn mô hình và bấm **Dùng khóa trong tab này**. Khóa được kiểm tra với Google khi bạn gửi bài đầu tiên.
+2. Vào **Lộ trình**, nộp phiếu hoặc làm hai câu tự kiểm tra. Chọn **Gemini chữa bài** để xem các bài đã nộp của buổi. Bạn cũng có thể chữa một câu tại phiếu, bài luyện đọc, Sổ lỗi sai hoặc kết quả thi. Phần thi trắc nghiệm chỉ có nút chữa sau khi nộp. Trong **Phòng viết**, chọn **Gemini chấm bản nháp** để nhận điểm tham khảo theo từng tiêu chí hoặc **Gợi ý tư duy** để tự viết tiếp.
+3. Mở **Xem nội dung gửi** để kiểm tra câu hỏi, ngữ liệu và bài làm. Bạn có thể lọc câu sai, câu đã đổi đáp án hoặc phần viết. Mỗi lượt gửi tối đa 6 câu. Khi có lựa chọn đầu và lựa chọn chốt, Gemini được yêu cầu chỉ rõ căn cứ nào có thể khiến bạn đổi ý. Có thể bỏ chọn gửi lý do đã ghi.
+4. Nếu đề chỉ có trong tài liệu lớp, dán phần câu hỏi, phương án và ngữ liệu liên quan hoặc thêm ảnh JPG, PNG, WebP hay PDF mà bạn có quyền gửi. Có thể dán ảnh từ bộ nhớ tạm. Giới hạn 4 tệp với tổng dung lượng 10 MB. Web chỉ gửi phần mô tả hình của đề có sẵn, nên bạn có thể đính kèm hình gốc nếu câu hỏi phụ thuộc vào hình. Để chữa bài ngoài web, chọn **Chấm bài khác** trong cài đặt Gemini.
+5. Bấm **Gửi Gemini chấm**. Đọc phần căn cứ, nhận xét và cách sửa của từng câu. Web ưu tiên đáp án có sẵn và cảnh báo khi kết luận của AI khác khóa chấm. Nhận xét AI chỉ để tham khảo. Điểm trắc nghiệm và kết quả tự chấm được giữ nguyên.
 
-Nếu cần đổi khóa, mở PowerShell trong thư mục này và chạy `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\start-hsca.ps1 -ResetKey`. Giữ cửa sổ máy chủ mở khi dùng web.
+### Quyền riêng tư và chi phí
 
-Bạn cũng có thể khởi động từ PowerShell 7 với khóa chỉ dùng cho phiên hiện tại:
+- Dùng khóa cá nhân trên máy riêng. Web giữ khóa trong bộ nhớ của tab và xóa khi bạn chọn **Quên khóa**, tải lại hoặc đóng trang. Không nhập khóa vào ô bài làm, mã truy cập máy chủ, địa chỉ web hoặc mã nguồn.
+- Với khóa cá nhân, chỉ khi bạn yêu cầu chấm hoặc gợi ý, trình duyệt mới gửi nội dung đã chọn và tệp đính kèm trực tiếp đến Gemini API. Web không tự đọc Google Drive, Google Sheets, tệp ghi chú video hay thông tin đăng nhập Google. Mỗi lượt có thể phát sinh phí và dùng hạn mức của dự án Google.
+- Web giữ tạm tối đa 15 phản hồi không có tệp để bạn xem lại trong tab. Điểm tham khảo và nhận xét theo tiêu chí của bài viết có thể được lưu trong lịch sử bản nháp và bản sao lưu trên thiết bị. Khóa cá nhân và tệp đính kèm không nằm trong bản sao lưu.
+- Nếu nhiều người dùng chung một khóa, giữ khóa trên máy chủ có xác thực. Đọc [hướng dẫn bảo vệ khóa của Google](https://aistudio.google.com/docs/api-key).
+
+## Gemini trên máy chủ riêng
+
+Với Node.js 22 trở lên và PowerShell 7, chạy trong thư mục dự án để dùng khóa cho phiên hiện tại.
 
 ```powershell
 $env:GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
 try { node server.cjs } finally { Remove-Item Env:GEMINI_API_KEY }
 ```
 
-Mở [Phòng viết trên máy này](http://127.0.0.1:8787/) và chọn **Gemini 4 Hydrogen** dưới ô nhập bài. **Chấm bản nháp** trả điểm tham khảo theo từng tiêu chí. **Gợi ý tư duy** trả ba câu hỏi gợi mở, kể cả khi chưa có nháp. Hai nút gửi đề, ngữ liệu và bản nháp hiện tại tới Google. Khóa chỉ có trong tiến trình máy chủ, còn chi phí và hạn mức theo dự án Google AI Studio của bạn. [Tài liệu model](https://aistudio.google.com/docs/models/gemini-4-hydrogen).
+Mở [Văn H-SCA trên máy này](http://127.0.0.1:8787/). Khi máy chủ đã có khóa, các nút chấm dùng máy chủ riêng cho văn bản. Nếu bạn nhập khóa cá nhân trong tab, web chuyển sang gửi trực tiếp đến Google và cho phép đính kèm tệp.
+
 
 Máy chủ mặc định nghe trên `127.0.0.1:8787`. Nếu truy cập từ thiết bị khác qua reverse proxy, đặt `HSCA_ORIGIN` thành origin HTTPS của máy chủ và chuyển tiếp `Host` tương ứng. Đặt proxy sau xác thực để giới hạn người có thể gọi API bằng khóa của bạn. Có thể đổi cổng bằng `HSCA_PORT`.
 
 ### Gemini online qua Cloudflare Workers
 
-Repo có Worker riêng cho API. Đăng nhập Wrangler rồi triển khai `wrangler.jsonc`. Cấu hình hai secret `GEMINI_API_KEY` và `HSCA_ACCESS_CODE` trên Worker. Tạo mã truy cập ngẫu nhiên có ít nhất 32 ký tự và chỉ chia sẻ với người được dùng Gemini. `HSCA_WEB_ORIGIN` giới hạn origin của trang gọi API. [Tài liệu Cloudflare về secret](https://developers.cloudflare.com/workers/configuration/secrets/).
+Phòng viết vẫn hỗ trợ mã truy cập của máy chủ cũ. Để tự triển khai, dùng `worker.mjs` làm tệp đầu vào cho Cloudflare Workers. Cấu hình hai secret `GEMINI_API_KEY` và `HSCA_ACCESS_CODE` trên Worker. Tạo mã truy cập ngẫu nhiên có ít nhất 32 ký tự và chỉ chia sẻ với người được dùng Gemini. `HSCA_WEB_ORIGIN` giới hạn origin của trang gọi API. [Tài liệu Cloudflare về secret](https://developers.cloudflare.com/workers/configuration/secrets/).
 
 Sau khi Worker chạy, đặt `HSCA_GEMINI_ONLINE_URL` trong `js/gemini-config.js` thành URL HTTPS của Worker, kèm đường dẫn `/api/essay-coach`, rồi cập nhật GitHub Pages. Người dùng nhập mã truy cập một lần ngay trong Phòng viết. Trình duyệt lưu mã đó riêng với bản sao lưu tiến độ. Khóa Gemini được giữ trên Worker.
 
@@ -81,6 +95,7 @@ Sau khi Worker chạy, đặt `HSCA_GEMINI_ONLINE_URL` trong `js/gemini-config.j
 
 ```sh
 node tests/regression.cjs
+node --test tests/gemini-review.cjs
 node --test tests/essay-coach.cjs
 node --test tests/essay-coach-online.mjs
 node --test tests/today-review.cjs

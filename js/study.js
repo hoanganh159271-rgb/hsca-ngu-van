@@ -721,6 +721,7 @@
 
       if (picked) {
         html += '<p class="practice-instant-result" role="status"><strong>' + (picked === q.answer ? 'Đúng' : 'Sai') + '</strong></p>';
+        if (window.HSCA_GEMINI) html += window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(q,activePassage,picked));
         html += '<details class="practice-feedback"' + (isGraded ? ' open' : '') + '><summary>Xem lời giải &amp; phân tích bẫy</summary>';
         html += '<p><strong>Đáp án ' + escapeHtml(q.answer) + ':</strong> ' + escapeHtml(q.explanation) + '</p>';
         if (q.distractorNote) html += '<p><strong>Phân tích phương án nhiễu:</strong> ' + escapeHtml(q.distractorNote) + '</p>';

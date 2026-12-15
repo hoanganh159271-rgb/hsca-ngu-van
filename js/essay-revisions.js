@@ -146,8 +146,11 @@
   });
 
   function recordGrade(card, text, grade) {
-    if (!validGrade(grade)) return false;
-    var id = card.dataset.promptId, store = readStore(), record = recordFor(store, id);
+    return recordSubmittedGrade(card.dataset.promptId,text,grade,card);
+  }
+  function recordSubmittedGrade(id, text, grade, card) {
+    if (!validGrade(grade) || !shortText(text, MAX_DRAFT_LENGTH) || !text.trim()) return false;
+    var store = readStore(), record = recordFor(store, id);
     record.latest = { text: text, savedAt: new Date().toISOString(), grade: grade };
     ['base', 'revised'].forEach(function (name) {
       if (record[name] && record[name].text.trim() === text.trim()) record[name].grade = grade;
@@ -155,7 +158,7 @@
     store[id] = record;
     try {
       localStorage.setItem(KEY, JSON.stringify(store));
-      renderComparison(card, record);
+      if (card) renderComparison(card, record);
       return true;
     } catch (error) { return false; }
   }
@@ -195,7 +198,7 @@
   }
 
   window.HSCA_ESSAY_REVISIONS = {
-    validateStore: validateStore, panel: panel, recordGrade: recordGrade, renderExamples: renderExamples, seedSubmitted: seedSubmitted,
+    validateStore: validateStore, panel: panel, recordSubmittedGrade: recordSubmittedGrade, recordGrade: recordGrade, renderExamples: renderExamples, seedSubmitted: seedSubmitted,
     getGrade: function (id, text) { return matchingGrade(recordFor(readStore(), id), text); }
   };
 })();

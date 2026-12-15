@@ -63,6 +63,7 @@
       letters.filter(function (letter) { return letter !== question.answer; }).map(function (letter) {
         return '<li><strong>' + letter + '.</strong> ' + escape(question.distractors[letter]) + '</li>';
       }) .join('') + '</ul></details></details></div>';
+    if (window.HSCA_GEMINI) html += window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(question,currentPack(),chosen,{number:String(number)}));
     return html + '</article>';
   }
 

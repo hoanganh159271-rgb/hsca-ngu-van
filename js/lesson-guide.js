@@ -152,6 +152,29 @@
     const why=focus.rank===3?'Đã đổi từ đúng sang sai':focus.rank===2?'Cần sửa':'Đã ghim';
     return `<button type="button" class="lv-fix" data-lv="fix" data-lv-id="${id}">${cls.icon('next')}<span><b>${why}</b> · ${esc(focus.title)} · Câu ${esc(focus.no)}</span></button>`;
   }
+  const ai=window.HSCA_GEMINI;
+  function quizRows(id){
+    const quiz=session(id).quiz;
+    if(!quiz.submitted)return [];
+    return guides[id].questions.map((item,i)=>{
+      const opts=order(id,i,quiz),label=value=>letter(opts.indexOf(value));
+      return {number:String(i+1),kind:'mc',prompt:item.ask,answer:label(quiz.answers[i]),first:label(quiz.first[i]),
+        options:opts.map((v,j)=>letter(j)+'. '+item.choices[v]).join('\n'),reason:quiz.proof[i],key:label(0),
+        keySource:'Đáp án tự kiểm tra',guide:item.why};
+    });
+  }
+  function reviewSession(id){
+    const p=plan[id],g=guides[id];
+    const sets=work.submittedSets([g.work,id,...p.core,...p.extra]);
+    if(g.work==='exam'){
+      const test=window.HSCA_APP.getTests()[id==='B29'?1:id==='B30'?2:0];
+      const done=window.HSCA_APP.getHistory().find(a=>a.testId===test.id&&a.mode==='full90'&&a.diagramVersion===test.diagramVersion);
+      if(done)sets.unshift({title:test.code+' · Bài thi 90 phút',rows:ai.examRows(test,done)});
+    }
+    const quiz=quizRows(id);
+    if(quiz.length)sets.push({title:'Tự kiểm tra cuối buổi',rows:quiz});
+    return {title:'Buổi '+id.slice(1)+' · Chữa bài',sets,empty:'Nộp phiếu hoặc chấm hai câu tự kiểm tra để xem bài tại đây. Nếu làm trên giấy, chọn Chấm bài khác.'};
+  }
   function hub(id){
     const g=guides[id],s=session(id),a=cls.lecture(g.watch);
     const time=g.steps.reduce((sum,[n])=>sum+n,0);
@@ -161,7 +184,7 @@
     const workNow=btn(g.task,'work',id,g.work==='exam'?'exam':'pen',g.work==='exam'?'lv-main':'lv-task');
     const note=(other?'Tham khảo · ':'')+sourceName(g.watch)+' · '+(a.kind==='cell'?'Bấm liên kết trong ô D'+lessons[g.watch].row+' khi Sheet mở.':'Mở video trực tiếp trên Drive.');
     return `<section class="lv-hub" aria-label="Học nhanh buổi ${id.slice(1)}">
-      <div class="lv-actions">${g.work==='exam'?workNow+lecture:lecture+workNow}${btn(quizLabel(s.quiz),'quiz',id,'check','lv-quiz-trigger')}</div>
+      <div class="lv-actions">${g.work==='exam'?workNow+lecture:lecture+workNow}${btn(quizLabel(s.quiz),'quiz',id,'check','lv-quiz-trigger')}${ai?ai.button('Gemini chữa bài',()=>reviewSession(id)):''}</div>
       <p class="lv-note">${esc(note)}</p>
       ${window.HSCA_TIMELINE?.hero(id)||''}
       <details class="lv-steps"><summary>${cls.icon('clock')}Chia ${time} phút học <span data-lv-progress="${id}">${stepCount(s)}/4</span>${cls.icon('down')}</summary>
@@ -320,7 +343,7 @@
       btn('Chấm 2 câu','submit',id,'check','lv-main');
     const next=ready().find(k=>k!==id);
     frame(sessions[id].title,'Buổi '+id.slice(1)+' · Tự kiểm tra · Bài luyện thêm',intro+items+
-      `<div class="lv-inline">${actions}${done&&next?btn('Ôn tiếp buổi '+next.slice(1),'review',next):''}</div>
+      `<div class="lv-inline">${actions}${done&&ai?ai.button('Gemini chữa 2 câu',()=>({title:'Buổi '+id.slice(1)+' · Tự kiểm tra',rows:quizRows(id)})):''}${done&&next?btn('Ôn tiếp buổi '+next.slice(1),'review',next):''}</div>
        <p role="alert" class="lv-time-error"></p><p class="lv-note">${done&&n<2?'Ôn lại ngày mai vì còn câu sai. ':''}Khi đúng cả hai câu, khoảng cách giữa các lượt ôn lần lượt là 1, 3 và 7 ngày. Luyện sớm vẫn giữ lịch nếu làm đúng.</p>`);
   }
   function again(id){
@@ -408,5 +431,5 @@
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&today()!==lastDay){lastDay=today();refresh();}
   });
-  window.HSCA_LEARN={markTime,setMarkTime,hub,report,workLink,material,bookmark,checkLink,moduleBar,theoryLink,writing,queue,validate,refresh,ready,grade,freshQuiz,order,references};
+  window.HSCA_LEARN={quizRows,reviewSession,markTime,setMarkTime,hub,report,workLink,material,bookmark,checkLink,moduleBar,theoryLink,writing,queue,validate,refresh,ready,grade,freshQuiz,order,references};
 })();

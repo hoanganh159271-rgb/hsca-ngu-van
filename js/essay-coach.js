@@ -4,7 +4,6 @@
   var availability = document.documentElement.getAttribute('data-gemini');
   var onlineUrl = !availability && window.location && window.location.protocol === 'https:' &&
     /^https:\/\//.test(window.HSCA_GEMINI_ONLINE_URL) ? window.HSCA_GEMINI_ONLINE_URL : '';
-  var available = availability === 'ready' || Boolean(onlineUrl);
   var accessCode = '';
   var accessKey = 'geminiOnlineAccess';
   var googleKey = /^(?:AQ\.[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{20,})$/;
@@ -17,32 +16,29 @@
   }
 
   function entry() {
-    var actions = available ?
-      '<div class="test-actions">' +
-      '<a class="btn btn-outline btn-sm" href="#essay-coach-c1">Đến Câu 1</a>' +
-      '<a class="btn btn-outline btn-sm" href="#essay-coach-c2">Đến Câu 2</a>' +
-      '</div>' :
-      '<p class="questions-hint">Mở <strong>Mo-HSCA.cmd</strong> trên máy Windows để dùng Gemini với khóa đã lưu.</p>' +
-      '<div class="test-actions">' +
-      '<a class="btn btn-outline btn-sm" href="http://127.0.0.1:8787/#phong-viet">Mở Phòng viết trên máy</a>' +
-      '<a class="btn btn-ghost btn-sm" href="https://github.com/hoanganh159271-rgb/hsca-ngu-van#gemini-4-hydrogen-tr%C3%AAn-m%C3%A1y-ch%E1%BB%A7-ri%C3%AAng">Hướng dẫn bật Gemini</a>' +
-      '</div>';
     var accessForm = onlineUrl ?
       '<form class="test-actions" data-coach-access>' +
-      '<label>Mã truy cập Gemini <input type="password" name="access-code" required autocomplete="off"></label>' +
+      '<label>Mã truy cập máy chủ (khác API key) <input type="password" name="access-code" required autocomplete="off"></label>' +
       '<button class="btn btn-outline btn-sm" type="submit">Lưu mã</button>' +
       '<span class="questions-hint" role="status">' + (accessCode ? 'Đã lưu mã trên trình duyệt này.' : 'Nhập mã truy cập một lần để bật Gemini online.') + '</span>' +
       '</form>' : '';
-    return '<section class="rubric-checklist" aria-label="Gemini 4 Hydrogen">' +
-      '<h2 class="rubric-title">Gemini 4 Hydrogen</h2>' + accessForm + actions + '</section>';
+    return '<section class="rubric-checklist" aria-label="Gemini">' +
+      window.HSCA_GEMINI.opener('Cài API key cá nhân') +
+      (accessForm?'<details><summary>Mã máy chủ cho Phòng viết</summary>'+accessForm+'</details>':'')+'</section>';
   }
 
   function panel(slot) {
-    if (!available) return '';
-    return '<details id="essay-coach-' + slot + '" class="essay-outline-box essay-coach" open>' +
-      '<summary>Gemini 4 Hydrogen</summary>' +
+    var direct = '<section id="essay-coach-'+slot+'" class="ga-writing" aria-label="Chấm bài viết bằng Gemini">'+
+      '<div class="test-actions">'+window.HSCA_GEMINI.button('Gemini chấm bản nháp',function(b){
+        window.HSCA_GEMINI.writing(b.closest('.essay-card'),'grade');
+      })+window.HSCA_GEMINI.button('Gợi ý tư duy',function(b){
+        window.HSCA_GEMINI.writing(b.closest('.essay-card'),'hint');
+      })+'</div></section>';
+    if (!onlineUrl) return direct;
+    return direct+'<details class="essay-outline-box essay-coach">' +
+      '<summary>Dùng mã máy chủ Phòng viết</summary>' +
       '<div class="essay-outline-body">' +
-        '<p class="questions-hint">Khi bạn bấm một nút bên dưới, đề, ngữ liệu và bản nháp hiện tại được gửi tới Google. Yêu cầu có thể tính phí API.</p>' +
+        '<p class="questions-hint">Cách này dùng mã máy chủ cũ. Đề, ngữ liệu và bản nháp sẽ qua máy chủ Phòng viết rồi đến Google. Có thể phát sinh phí API.</p>' +
         '<div class="test-actions">' +
         '<button type="button" class="btn btn-outline btn-sm" data-coach-mode="grade">Chấm bản nháp</button>' +
         '<button type="button" class="btn btn-outline btn-sm" data-coach-mode="hint">Gợi ý tư duy</button>' +
@@ -120,7 +116,9 @@
     var draft = editor.value.trim();
     if (onlineUrl && !accessCode) {
       status.textContent = 'Hãy nhập mã ở mục Gemini đầu trang.';
-      studio.querySelector('[data-coach-access] input').focus();
+      var field=studio.querySelector('[data-coach-access] input');
+      for(var node=field.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+      field.focus();
       return;
     }
     if (mode === 'grade' && !draft) {

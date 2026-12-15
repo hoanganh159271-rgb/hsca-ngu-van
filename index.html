@@ -23,10 +23,12 @@
   <link rel="stylesheet" href="./css/class-practice.css?v=learn01">
   <link rel="stylesheet" href="./css/lesson-guide.css?v=learn01">
   <link rel="stylesheet" href="./css/lecture-notes.css?v=marks02">
+  <link rel="stylesheet" href="./css/gemini.css?v=ai01">
 </head>
 <body>
   <div id="app" class="app-shell">
     <svg class="ui-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+      <symbol id="ui-gemini" viewBox="0 0 24 24"><path d="M10.5 3.5C9.3 10 7.6 11.7 2 13c5.6 1.3 7.3 3 8.5 9 1.2-6 2.9-7.7 8.5-9-5.6-1.3-7.3-3-8.5-9.5Z"/><path d="M19 1v6m-3-3h6"/></symbol>
       <symbol id="ui-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
       <symbol id="ui-exam" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 11h8M8 15h6"/></symbol>
       <symbol id="ui-pen" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5ZM13 21h8"/></symbol>
@@ -65,6 +67,7 @@
           <button type="button" class="nav-tab" data-nav="plan" id="nav-tab-plan" aria-label="Lộ trình 10 tuần" title="Lộ trình 10 tuần"><svg class="ui-icon" aria-hidden="true"><use href="#ui-calendar"></use></svg><span class="nav-label">Lộ trình</span><span class="short-label" aria-hidden="true">Lộ trình</span></button>
         </nav>
         <div class="header-actions">
+          <button id="ga-top" type="button" data-ga-config aria-label="Cài đặt Gemini" title="Cài đặt Gemini"><svg class="ui-icon" aria-hidden="true"><use href="#ui-gemini"></use></svg><span>Gemini</span></button>
           <div class="ui-scale" role="group" aria-label="Cỡ chữ giao diện">
             <button type="button" id="display-smaller" aria-label="Giảm cỡ chữ giao diện" title="Giảm cỡ chữ giao diện">A−</button>
             <button type="button" id="display-reset" aria-live="polite" title="Khôi phục cỡ chữ mặc định">18</button>
@@ -303,6 +306,7 @@
 
         <div id="result-next"></div>
         <div id="result-changes"></div>
+        <div id="ga-exam"></div>
         <section class="section-block" id="res-writing-section" aria-labelledby="res-writing-heading" hidden>
           <h2 class="section-title" id="res-writing-heading">Tự luận · Điểm tham khảo theo bản đã nộp</h2>
           <div id="res-writing-summary" class="revision-grid"></div>
@@ -420,6 +424,9 @@
     </div>
   </div>
 
+  <div id="ga-notice" role="status" aria-live="polite"></div>
+  <dialog id="gemini-settings" class="ga-room" aria-label="Cài đặt Gemini"></dialog>
+  <dialog id="gemini-review" class="ga-room" aria-label="Chữa bài với Gemini"></dialog>
   <dialog id="clip-room" aria-labelledby="cn-title"></dialog>
   <dialog id="lv-modal" aria-labelledby="lv-title"></dialog>
   <dialog id="cw" aria-label="Làm bài theo tài liệu"></dialog>
@@ -438,20 +445,22 @@
   <script src="./data/class-links.js?v=learn01"></script>
   <script src="./data/class-practice.js?v=marks02"></script>
   <script src="./js/gemini-config.js"></script>
-  <script src="./js/essay-revisions.js"></script>
-  <script src="./js/essay-coach.js?v=4"></script>
-  <script src="./js/reading-packs.js?v=2"></script>
-  <script src="./js/tutor.js"></script>
-  <script src="./js/reading-logic.js?v=marks02"></script>
-  <script src="./js/reading-scope.js?v=1"></script>
+  <script src="./js/gemini-engine.js?v=ai01"></script>
+  <script src="./js/gemini-review.js?v=ai01"></script>
+  <script src="./js/essay-revisions.js?v=ai01"></script>
+  <script src="./js/essay-coach.js?v=ai01"></script>
+  <script src="./js/reading-packs.js?v=ai01"></script>
+  <script src="./js/tutor.js?v=ai01"></script>
+  <script src="./js/reading-logic.js?v=ai01"></script>
+  <script src="./js/reading-scope.js?v=ai01"></script>
   <script src="./js/bank.js?v=ui01"></script>
-  <script src="./js/app.js?v=ui01"></script>
-  <script src="./js/study.js?v=learn01"></script>
+  <script src="./js/app.js?v=ai01"></script>
+  <script src="./js/study.js?v=ai01"></script>
   <script src="./js/analytics.js?v=learn01"></script>
-  <script src="./js/class-practice.js?v=learn01"></script>
+  <script src="./js/class-practice.js?v=ai01"></script>
   <script src="./js/classroom.js?v=marks02"></script>
   <script src="./data/lesson-guides.js?v=marks02"></script>
-  <script src="./js/lesson-guide.js?v=marks02"></script>
+  <script src="./js/lesson-guide.js?v=ai01"></script>
   <script src="./js/lecture-pack.js?v=marks02"></script>
   <script src="./js/lecture-notes.js?v=marks02"></script>
   <script src="./js/study-plan.js?v=learn01"></script>

@@ -1043,7 +1043,16 @@
       return '<article class="revision-version"><h4>' + escapeHtml(essay.label) + ' · ' + maxScore + ' điểm</h4><p class="questions-hint">' +
         (hasText ? countWords(text) + ' chữ đã nộp' : 'Chưa có bài viết') + '</p><p>Tự chấm: <strong>' +
         (saved ? formatViDecimal(saved.score) + ' / ' + maxScore : 'Chưa tự chấm bản đã nộp') + '</strong></p><p>Gemini: <strong>' +
-        (grade ? formatViDecimal(grade.total) + ' / ' + maxScore : 'Chưa chấm bản đã nộp') + '</strong></p>' + original + '</article>';
+        (grade ? formatViDecimal(grade.total) + ' / ' + maxScore : 'Chưa chấm bản đã nộp') + '</strong></p>' + original +
+        (hasText && window.HSCA_GEMINI ? window.HSCA_GEMINI.button('Gemini chấm bài viết', function(){
+          return { title:essay.label, mode:'grade', slot:index===0?'c1':'c2',
+            rows:[{number:'V'+(index+1),kind:'essay',prompt:essay.prompt,source:window.HSCA_GEMINI.essaySource(essay),answer:text}],
+            saved:function(result){
+              if (!revisions || !revisions.recordSubmittedGrade(id,text,result)) return false;
+              renderSubmittedWriting(test,attempt);
+              return true;
+            } };
+        }) : '') + '</article>';
     }).join('');
   }
 
@@ -1063,6 +1072,9 @@
     $('res-score-10').textContent = formatScore10(attempt.correctCount, attempt.totalQuestions);
     $('res-duration').textContent = formatDuration(attempt.elapsedSeconds);
     $('result-changes').innerHTML = window.HSCA_LOGIC.changeSummary(test.questions, attempt.firstAnswers, attempt.answers);
+    if (window.HSCA_GEMINI) $('ga-exam').innerHTML = window.HSCA_GEMINI.button('Gemini chữa bài thi', function () {
+      return { title: test.code + ' · Bài đã nộp', rows: window.HSCA_GEMINI.examRows(test,attempt) };
+    });
     renderSubmittedWriting(test, attempt);
 
     var lvl = getDiagnosticLevel(attempt.correctCount, attempt.totalQuestions);
@@ -1215,6 +1227,7 @@
       html += '  </div>';
 
       html += window.HSCA_TUTOR.explanation(q, ps, userAns);
+      if (userAns && window.HSCA_GEMINI) html += window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(q,ps,userAns,{first:initial||''}));
       html += '</article>';
     }
 

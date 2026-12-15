@@ -136,7 +136,8 @@
         btn(k, '<b>' + k + '</b><span>' + escape(text) + '</span>', 'guide-option' +
           (k === choice ? (choice === q.answer ? ' good' : ' bad') : ''), choice ? 'disabled' : '')).join('') + '</div>' +
       (choice ? '<p role="status" class="guide-feedback ' + (choice === q.answer ? 'good">Đúng' : 'bad">Chưa đúng') +
-        ' · Bạn chọn ' + choice + '</p>' + explanation(q, ps, choice) : '') + '</div>' +
+        ' · Bạn chọn ' + choice + '</p>' + explanation(q, ps, choice) +
+        (window.HSCA_GEMINI ? window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(q,ps,choice)) : '') : '') + '</div>' +
       '<div class="guide-controls">' + btn('module','Ôn ' + category(ps),button) +
       (target >= 0 ? btn(target, index === list.length-1 ? 'Câu còn trống' : 'Câu tiếp →','btn btn-sm btn-primary') : btn('back','Về kho đề','btn btn-sm btn-primary')) +
       '</div>' + (full ? '<div class="guide-end">Đã hoàn thành · Đúng ' + total + '/' + list.length +

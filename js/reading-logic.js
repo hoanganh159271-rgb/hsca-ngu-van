@@ -163,7 +163,8 @@
       '</strong> → Chốt <strong>' + item.pick + '</strong>' +
       (item.first === q.answer ? ' · Đổi từ đúng sang sai' : pick === q.answer ? ' · Sửa đúng' : ' · Cả hai lựa chọn đều sai') + '</p>' : '';
     const note = item?.note.trim() ? '<p class="logic-note"><b>Căn cứ bạn ghi</b> · ' + esc(item.note) + '</p>' : '';
-    return first + note +
+    return (window.HSCA_GEMINI && !item ? window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(q,passages[q.passageId],q.comparison)) : '') +
+      first + note +
       (alt ? pair(alt, item && pick !== q.answer ? 'Bạn chọn' : 'Phương án dễ nhầm', 'logic-trap',
         alt === q.comparison ? q.why : q.distractors[alt]) : '') +
       (q.pivot ? '<div class="logic-pivot"><b>Thử hỏi lại</b> ' + esc(q.pivot) + '</div>' : '') +
@@ -186,6 +187,8 @@
       return '<div class="logic-feedback"><strong tabindex="-1" role="status" class="guide-feedback ' + (right ? 'good' : 'bad') + '">' +
         (right ? 'Đúng' : 'Chưa đúng') + (current.comparison ? ' theo đề' : '') + '</strong>' +
         '<button type="button" data-lc="show" aria-expanded="false" aria-controls="logic-solution" class="btn btn-outline btn-sm">Xem lời giải và căn cứ</button></div>' +
+        (window.HSCA_GEMINI ? window.HSCA_GEMINI.one(window.HSCA_GEMINI.mc(current,passages[current.passageId],item.pick,
+          {first:item.first,reason:item.note})) : '') +
         '<div id="logic-solution" hidden></div>';
     }
     const changed = item.first !== item.pick;
